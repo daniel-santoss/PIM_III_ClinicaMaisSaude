@@ -37,6 +37,7 @@ Os Requisitos Não Funcionais definem as premissas técnicas, restrições arqui
 *   **RNF02 - Frontend Web (SPA):** Desenvolvido em **React 19 com TypeScript**, utilizando **Vite** e **Tailwind CSS v3**.
 *   **RNF03 - Persistência:** Banco de dados relacional **SQL Server** mapeado via **Entity Framework Core** (migrations).
 *   **RNF04 - Mobile:** Desenvolvido em **React Native com Expo** (expo-router), consumindo a mesma API REST do web.
+*   **RNF15 - Horário de Brasília:** Todo horário do sistema (gravado no banco, comparado em regras, lembretes e vencimentos) é o de Brasília, lido do fuso IANA `America/Sao_Paulo` por um relógio único (`Domain/Common/Relogio`), com fallback fixo UTC-3. A API envia as datas com o deslocamento do fuso (ex.: `-03:00`). Única exceção: o vencimento do JWT, que o padrão exige em UTC.
 
 ### 2.2 Segurança
 *   **RNF05 - Autenticação JWT:** Tokens de acesso assinados digitalmente com HMAC-SHA256. Token de acesso válido por **15 minutos** e token de renovação (Refresh Token) por **7 dias**, de uso único e com rotação: os clientes renovam o acesso sozinhos, sem deslogar o usuário, e a janela de 7 dias se renova a cada uso. Durações configuráveis (`JwtConfig:AccessTokenMinutos` e `JwtConfig:RefreshTokenDias`).

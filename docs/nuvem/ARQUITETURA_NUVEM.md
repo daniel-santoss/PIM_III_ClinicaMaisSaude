@@ -152,6 +152,8 @@ Restrições encontradas e como foram contornadas:
   Brazil South, Canadá e Europa) → **Brazil South**. O Static Web Apps não existe nessas regiões → os
   front-ends rodam como **Web Apps no mesmo plano B1** da API (sem custo extra; o `pm2 serve --spa` devolve o
   `index.html` nas rotas da SPA).
+- O App Service roda em UTC; o horário da clínica vem do fuso `America/Sao_Paulo`, cuja base (`tzdata`) o
+  Dockerfile instala. Na inicialização, a API registra no log de qual base o fuso saiu.
 - O build de imagem no Azure (ACR Tasks) é bloqueado nesse tipo de assinatura → a imagem é buildada no
   **GitHub Actions** e publicada no **GHCR**; o App Service puxa de lá.
 - Tudo é reproduzível pelos scripts em [`infra/azure/`](../../infra/azure/README.md).
