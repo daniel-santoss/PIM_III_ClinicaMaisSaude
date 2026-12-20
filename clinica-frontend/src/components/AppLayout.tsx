@@ -1,3 +1,4 @@
+import { abasPermitidas, ehPaciente, type Aba } from "../lib/permissoes";
 import { Bell, LayoutDashboard, Users, CalendarDays, ShieldAlert, BarChart2, ClipboardList, Inbox, CalendarClock, LogOut, Menu, X } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import logoPng from '../assets/logo_clinica.png';
@@ -38,39 +39,24 @@ type AppLayoutProps = {
 const RAIL_W = 72; // sidebar recolhida (só ícones); expande p/ 248px no hover
 
 // ─── Itens de navegação por perfil ────────────────────────────────────────────
+// QUAIS abas cada perfil vê vem do módulo de permissões (lib/permissoes), o mesmo que protege as
+// páginas no App. Aqui fica só como cada aba aparece: rótulo e ícone.
 function getNavItems(tipoUsuario: string, isAdmin: boolean): NavItem[] {
-  if (isAdmin) {
-    return [
-      { id: 'pacientes',    label: 'Usuários',        icon: <Users size={18} /> },
-      { id: 'agendamentos', label: 'Agendamentos',    icon: <CalendarDays size={18} /> },
-      { id: 'escala',       label: 'Escala',          icon: <CalendarClock size={18} /> },
-      { id: 'relatorios',   label: 'Relatórios',      icon: <BarChart2 size={18} /> },
-      { id: 'solicitacoes', label: 'Solicitações',    icon: <Inbox size={18} /> },
-      { id: 'declaracao-saude', label: 'Declaração de Saúde', icon: <ClipboardList size={18} /> },
-      { id: 'violacoes',    label: 'Violações IA',    icon: <ShieldAlert size={18} /> },
-    ];
-  }
-  if (tipoUsuario === 'Enfermeira') {
-    return [
-      { id: 'pacientes',    label: 'Pacientes',       icon: <Users size={18} /> },
-      { id: 'agendamentos', label: 'Agendamentos',    icon: <CalendarDays size={18} /> },
-      { id: 'relatorios',   label: 'Relatórios',      icon: <BarChart2 size={18} /> },
-    ];
-  }
-  if (tipoUsuario === 'Medico') {
-    return [
-      { id: 'agendamentos', label: 'Agendamentos', icon: <CalendarDays size={18} /> },
-      { id: 'relatorios',   label: 'Relatórios',   icon: <BarChart2 size={18} /> },
-    ];
-  }
-  // Paciente
-  return [
-    { id: 'agendamentos',      label: 'Agendar Consulta',  icon: <CalendarDays size={18} /> },
-    { id: 'minhas-consultas', label: 'Minhas Consultas', icon: <LayoutDashboard size={18} /> },
-  ];
+  const sessao = { tipoUsuario, isAdmin };
+  const paciente = ehPaciente(sessao);
+  const aparencia: Record<Aba, { label: string; icon: React.ReactNode }> = {
+    'pacientes':        { label: isAdmin ? 'Usuários' : 'Pacientes',             icon: <Users size={18} /> },
+    'agendamentos':     { label: paciente ? 'Agendar Consulta' : 'Agendamentos', icon: <CalendarDays size={18} /> },
+    'minhas-consultas': { label: 'Minhas Consultas',    icon: <LayoutDashboard size={18} /> },
+    'escala':           { label: 'Escala',              icon: <CalendarClock size={18} /> },
+    'relatorios':       { label: 'Relatórios',          icon: <BarChart2 size={18} /> },
+    'solicitacoes':     { label: 'Solicitações',        icon: <Inbox size={18} /> },
+    'declaracao-saude': { label: 'Declaração de Saúde', icon: <ClipboardList size={18} /> },
+    'violacoes':        { label: 'Violações IA',        icon: <ShieldAlert size={18} /> },
+  };
+  return abasPermitidas(sessao).map(id => ({ id, ...aparencia[id] }));
 }
 
-// ─── Cabeçalho (topbar) por aba/perfil ────────────────────────────────────────
 function getHeader(abaAtiva: string, tipoUsuario: string, isAdmin: boolean): { titulo: string; subtitulo: string } {
   const isPaciente = tipoUsuario === 'Paciente';
   switch (abaAtiva) {
