@@ -95,6 +95,11 @@ builder.Services.AddSwaggerGen(c =>
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();
 
+builder.Services.AddHsts(options => options.MaxAge = TimeSpan.FromDays(365));
+
+// Não anuncia o servidor ("Server: Kestrel") nas respostas.
+builder.WebHost.ConfigureKestrel(options => options.AddServerHeader = false);
+
 // Rate limiting nativo do ASP.NET Core. Política "login" limita tentativas por IP
 // (proteção contra brute force distribuído, além do bloqueio por conta já existente).
 builder.Services.AddRateLimiter(options =>
@@ -247,8 +252,17 @@ var app = builder.Build();
 // Mostra no log de qual base saiu o fuso do relógio da clínica (IANA ou o fallback fixo UTC-3).
 app.Logger.LogInformation("Fuso horário da clínica: {Fuso} (base de fusos do sistema: {DoSistema})", Relogio.Fuso.Id, Relogio.FusoDoSistema);
 
+// Cabeçalhos de segurança (CSP, nosniff, X-Frame-Options...) em toda resposta, inclusive nas de erro.
+app.UseMiddleware<CabecalhosSegurancaMiddleware>();
+
 // Primeiro middleware do pipeline: captura exceções de toda a aplicação.
 app.UseExceptionHandler();
+
+// HSTS: o navegador passa a usar só HTTPS com a API por 1 ano. Fora de Development (localhost não usa).
+if (!app.Environment.IsDevelopment())
+{
+    app.UseHsts();
+}
 
 // Ativa a tela visual do Swagger apenas em ambiente de desenvolvimento
 if (app.Environment.IsDevelopment())
