@@ -18,6 +18,9 @@ namespace ClinicaMaisSaude.API.Middleware
     /// </summary>
     public class GlobalExceptionHandler : IExceptionHandler
     {
+        /// <summary>Status usado (convenção do nginx) quando o cliente fecha a conexão antes da resposta.</summary>
+        public const int StatusClienteDesistiu = 499;
+
         private readonly ILogger<GlobalExceptionHandler> _logger;
         private readonly IProblemDetailsService _problemas;
 
@@ -29,6 +32,15 @@ namespace ClinicaMaisSaude.API.Middleware
 
         public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception, CancellationToken cancellationToken)
         {
+            // O cliente desistiu (fechou a tela, cancelou o download): a consulta foi interrompida de
+            // propósito. Não é erro do sistema e não há para quem responder.
+            if (exception is OperationCanceledException && httpContext.RequestAborted.IsCancellationRequested)
+            {
+                _logger.LogInformation("Requisição cancelada pelo cliente.");
+                httpContext.Response.StatusCode = StatusClienteDesistiu;
+                return true;
+            }
+
             var (status, title, detail) = Mapear(exception);
 
             if (status >= 500)
