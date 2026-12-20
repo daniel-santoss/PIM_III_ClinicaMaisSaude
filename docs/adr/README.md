@@ -19,3 +19,4 @@ O objetivo é guardar o "porquê", que o código sozinho não conta.
 | [0009](0009-observabilidade-logs-rastreio-health.md) | Logs em JSON, id da requisição e health checks | Aceito |
 | [0010](0010-cancelamento-nas-consultas-pesadas.md) | CancellationToken só nas consultas pesadas | Aceito |
 | [0011](0011-divisao-do-agendamento-service.md) | Divisão do AgendamentoService guiada por testes de caracterização | Aceito |
+| [0012](0012-front-testes-permissoes-cliente-api.md) | Front: testes, permissões num módulo, cliente de API único e error boundary | Aceito |
