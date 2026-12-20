@@ -44,3 +44,11 @@ Opção 2, com estes mecanismos:
   - Os testes de banco dependem do LocalDB no PC, que às vezes cai; nesse caso, reinicie o LocalDB.
 - Pendências que dependem do dono do repositório, nas configurações do GitHub: proteção da branch `main`
   exigindo a CI verde, e "Secret scanning" + "Push protection" + "Dependabot security updates".
+
+## Atualização (20/12/2026): Dependabot com menos barulho
+Na primeira semana, o Dependabot abriu um PR por pacote: mais de 25 PRs, inclusive versões maiores
+(.NET 11). O `dependabot.yml` passou a:
+- agrupar as correções de segurança num PR por área (`applies-to: security-updates`), inclusive no
+  mobile (`open-pull-requests-limit: 0`: sem atualizações de versão, só segurança);
+- ignorar versões maiores no NuGet e no portal. Trocar de versão principal (.NET, React) é um projeto
+  planejado. Os alertas continuam visíveis em Security.
