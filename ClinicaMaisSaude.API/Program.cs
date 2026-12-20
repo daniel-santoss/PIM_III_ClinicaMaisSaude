@@ -36,7 +36,8 @@ builder.Services.AddControllers()
         // Datas no horário de Brasília, com o deslocamento do fuso (ex.: -03:00) na saída
         options.JsonSerializerOptions.Converters.Add(new BrasiliaDateTimeJsonConverter());
     });
-builder.Services.AddHttpClient();
+// Cliente HTTP do Gemini com novas tentativas, timeouts e disjuntor (docs/adr/0008).
+builder.Services.AdicionarClienteGemini();
 
 // Cache distribuído para rate-limit/anti-abuso da IA.
 // - Com Redis configurado (ConnectionStrings:Redis), os contadores ficam num store
