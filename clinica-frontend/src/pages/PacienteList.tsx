@@ -5,7 +5,7 @@ import { perfis, type TipoUsuario } from "../constants/perfis";
 import { useEffect, useState } from "react";
 import { mascaraCpf, mascaraTelefone } from "../utils/validators";
 import { AlertCircle, Users, UserCheck, Activity, Clock, Search, Filter, RefreshCw, Inbox, Pencil, Key, Trash, Check, Copy, X } from 'lucide-react';
-import type { PacienteResponse } from "../types/PacienteResponse";
+import type { PacienteResponse } from "../lib/api-contrato";
 import { useScrollBlock } from "../hooks/useScrollBlock";
 import { useToast } from "../hooks/useToast";
 import ConfirmModal from "../components/ConfirmModal";
@@ -153,9 +153,9 @@ export default function PacienteList({
     setEditandoTipo(p.tipo ?? perfis.paciente);
     // O calendário abre no próximo plantão da pessoa (o início, se ainda não chegou).
     const inicio = p.inicioPlantoes ? proximoPlantao(p.inicioPlantoes) : null;
-    setForm({ nome: p.nome, cpf: p.cpf, telefone: p.telefone, email: p.email, inicioPlantoes: inicio });
+    setForm({ nome: p.nome ?? "", cpf: p.cpf ?? "", telefone: p.telefone ?? "", email: p.email ?? "", inicioPlantoes: inicio });
     setInicioAoAbrir(inicio);
-    setEmailAoAbrir(p.email);
+    setEmailAoAbrir(p.email ?? "");
   };
 
   const fecharModal = () => {
@@ -495,7 +495,7 @@ export default function PacienteList({
                             {p.fotoBase64 ? (
                               <img src={p.fotoBase64} alt="avatar" className="w-full h-full object-cover" />
                             ) : (
-                              p.nome.charAt(0)
+                              (p.nome ?? "?").charAt(0)
                             )}
                           </div>
                           <div className="flex flex-col min-w-0">
@@ -540,7 +540,7 @@ export default function PacienteList({
                             <button
                               title="Redefinir senha"
                               className="w-8 h-8 grid place-items-center bg-white border border-line rounded-md text-body hover:bg-canvas transition-colors"
-                              onClick={() => setPacienteReset({ id: p.id, usuarioId: p.usuarioId!, nome: p.nome })}
+                              onClick={() => setPacienteReset({ id: p.id, usuarioId: p.usuarioId!, nome: p.nome ?? "" })}
                             >
                               <Key className="w-[15px] h-[15px]" />
                             </button>
@@ -549,7 +549,7 @@ export default function PacienteList({
                             <button
                               title="Excluir usuário"
                               className="w-8 h-8 grid place-items-center bg-white border border-line rounded-md text-danger hover:bg-danger-tint hover:border-danger-border transition-colors"
-                              onClick={() => abrirModalExclusao(p.id, p.nome, p.tipo ?? perfis.paciente)}
+                              onClick={() => abrirModalExclusao(p.id, p.nome ?? "", p.tipo ?? perfis.paciente)}
                             >
                               <Trash className="w-[15px] h-[15px]" />
                             </button>
