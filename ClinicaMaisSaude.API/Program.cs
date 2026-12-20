@@ -145,6 +145,9 @@ builder.Services.AddRateLimiter(options =>
             }));
 });
 
+// A flag que loga códigos de verificação é só para desenvolvimento: fora dele, a API nem sobe.
+CodigoDevLog.ExigirSoEmDesenvolvimento(builder.Configuration, builder.Environment.IsDevelopment());
+
 // String de conexão com o banco de dados
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
 builder.Services.AddDbContext<ClinicaDbContext>(options => options.UseSqlServer(connectionString));

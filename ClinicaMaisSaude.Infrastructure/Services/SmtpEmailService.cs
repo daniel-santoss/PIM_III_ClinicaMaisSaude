@@ -16,7 +16,7 @@ namespace ClinicaMaisSaude.Infrastructure.Services
     /// (Brevo/SendGrid/Gmail etc.), configurado por EmailConfig:* (user-secrets/env).
     ///
     /// Fallback de desenvolvimento: se EmailConfig:Host não estiver configurado, o e-mail NÃO é
-    /// enviado — o conteúdo (incluindo o código) é logado, permitindo testar o fluxo sem SMTP.
+    /// enviado. O conteúdo (incluindo o código) só é logado com Security:ExporCodigosDev ligado (desenvolvimento).
     /// </summary>
     public class SmtpEmailService : IEmailService
     {
@@ -45,9 +45,14 @@ namespace ClinicaMaisSaude.Infrastructure.Services
             if (string.IsNullOrWhiteSpace(host))
             {
                 // Sem SMTP configurado: não falha o fluxo, apenas registra (dev/banca).
-                _logger.LogWarning(
-                    "[E-mail NÃO enviado — EmailConfig:Host ausente] Para: {Para} | Assunto: {Assunto}\n{Corpo}",
-                    destinatario, assunto, corpoTexto ?? corpoHtml);
+                // O corpo pode ter código de verificação e dados pessoais: só vai para o log com a flag
+                // de desenvolvimento ligada (Security:ExporCodigosDev, que o Program.cs só aceita em Development).
+                if (CodigoDevLog.Ligado(_configuration))
+                    _logger.LogWarning(
+                        "[E-mail NÃO enviado — EmailConfig:Host ausente] Para: {Para} | Assunto: {Assunto}\n{Corpo}",
+                        destinatario, assunto, corpoTexto ?? corpoHtml);
+                else
+                    _logger.LogWarning("[E-mail NÃO enviado — EmailConfig:Host ausente] Assunto: {Assunto}", assunto);
                 return;
             }
 
