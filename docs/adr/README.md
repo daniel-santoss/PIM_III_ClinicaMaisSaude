@@ -13,3 +13,8 @@ O objetivo é guardar o "porquê", que o código sozinho não conta.
 | [0003](0003-cabecalhos-de-seguranca-so-na-api.md) | Cabeçalhos de segurança aplicados pela API | Aceito |
 | [0004](0004-testes-com-sql-server-real.md) | Testes que dependem do banco rodam em SQL Server real | Aceito |
 | [0005](0005-qualidade-garantida-pela-ci.md) | Regras de qualidade verificadas pela CI | Aceito |
+| [0006](0006-formato-unico-de-erro-e-excecoes.md) | Formato único de erro (ProblemDetails) e exceções para erro de negócio | Aceito |
+| [0007](0007-configuracao-validada-na-subida.md) | Configuração obrigatória validada na subida | Aceito |
+| [0008](0008-resiliencia-na-chamada-ao-gemini.md) | Novas tentativas, timeouts e disjuntor no Gemini | Aceito |
+| [0009](0009-observabilidade-logs-rastreio-health.md) | Logs em JSON, id da requisição e health checks | Aceito |
+| [0010](0010-cancelamento-nas-consultas-pesadas.md) | CancellationToken só nas consultas pesadas | Aceito |

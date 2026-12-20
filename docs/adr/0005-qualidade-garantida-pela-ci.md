@@ -39,8 +39,8 @@ Opção 2, com estes mecanismos:
 - Uma quebra de regra aparece no push, antes do merge.
 - O passivo existente continua visível nas listas e é corrigido aos poucos (Fases 3 e 4).
 - Pontos cegos conhecidos:
-  - O ArchUnitNET não enxerga código gerado para lambdas. O middleware de conta bloqueada, escrito como
-    lambda no `Program.cs`, usa o DbContext sem ser detectado; na Fase 3 ele vira uma classe.
+  - O ArchUnitNET não enxerga código gerado para lambdas, por isso middlewares ficam em classes. (O
+    middleware de conta bloqueada, que era uma lambda, virou classe na Fase 3.)
   - Os testes de banco dependem do LocalDB no PC, que às vezes cai; nesse caso, reinicie o LocalDB.
 - Pendências que dependem do dono do repositório, nas configurações do GitHub: proteção da branch `main`
   exigindo a CI verde, e "Secret scanning" + "Push protection" + "Dependabot security updates".

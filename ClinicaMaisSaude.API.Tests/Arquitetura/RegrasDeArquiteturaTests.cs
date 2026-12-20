@@ -94,9 +94,9 @@ namespace ClinicaMaisSaude.API.Tests.Arquitetura
             "ClinicaMaisSaude.Infrastructure.Services.RecuperacaoSenhaService",
             "ClinicaMaisSaude.Infrastructure.Services.VerificacaoEmailService",
             "ClinicaMaisSaude.API.Services.NotificacaoBackgroundService",
-            // Ponto cego: o middleware de conta bloqueada, escrito como lambda no Program.cs, também usa o
-            // DbContext, mas o ArchUnitNET ignora o código gerado para lambdas. Na Fase 3 ele vira uma classe
-            // de middleware e passa a ser visto por esta regra.
+            // Atenção: o ArchUnitNET ignora o código gerado para lambdas. Uma lambda no Program.cs que use o
+            // DbContext não é vista por esta regra; por isso middlewares ficam em classes (ex.: ContaBloqueadaMiddleware).
+            // Os seeders (Infrastructure.Data) rodam no Program.cs e já estão cobertos pela linha de Data.
         };
 
         private static string[] TiposQueUsamODbContext() =>
