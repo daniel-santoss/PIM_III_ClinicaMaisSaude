@@ -1,9 +1,11 @@
-# Dependabot: abre pull requests semanais com atualizações de dependências (ver docs/adr/0005).
-# Atualizações menores e de correção vêm agrupadas num PR só por ecossistema, para não gerar ruído.
+# Dependabot (ver docs/adr/0005): mantém as dependências atualizadas com o mínimo de barulho.
 #
-# O app mobile (clinica-mobile) fica FORA das atualizações de versão de propósito: as versões do Expo
-# andam juntas por SDK e devem ser atualizadas com "npx expo install --fix". Para ele valem só os
-# alertas e as correções de segurança do Dependabot (ligados nas configurações do repositório).
+# - Atualizações de versão: semanais, num PR por área (backend, portal, ações da CI).
+# - Correções de segurança: também num PR por área, em vez de um PR por pacote.
+# - Versões MAIORES (ex.: .NET 11, React 20) ficam de fora: trocar de versão principal é um projeto
+#   planejado, não um PR semanal. Os alertas de segurança continuam aparecendo em Security.
+# - App mobile: sem atualizações de versão, porque as versões do Expo andam juntas por SDK (atualize com
+#   "npx expo install --fix"). Recebe só as correções de segurança, agrupadas.
 version: 2
 updates:
   - package-ecosystem: nuget
@@ -12,9 +14,16 @@ updates:
       interval: weekly
       day: monday
     open-pull-requests-limit: 5
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
     groups:
       nuget-menores:
+        applies-to: version-updates
         update-types: [minor, patch]
+      nuget-seguranca:
+        applies-to: security-updates
+        patterns: ["*"]
 
   - package-ecosystem: npm
     directory: "/clinica-frontend"
@@ -22,9 +31,28 @@ updates:
       interval: weekly
       day: monday
     open-pull-requests-limit: 5
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
     groups:
       web-menores:
+        applies-to: version-updates
         update-types: [minor, patch]
+      web-seguranca:
+        applies-to: security-updates
+        patterns: ["*"]
+
+  - package-ecosystem: npm
+    directory: "/clinica-mobile"
+    schedule:
+      interval: weekly
+      day: monday
+    # 0 = nenhuma atualização de versão; as correções de segurança continuam, agrupadas.
+    open-pull-requests-limit: 0
+    groups:
+      mobile-seguranca:
+        applies-to: security-updates
+        patterns: ["*"]
 
   - package-ecosystem: github-actions
     directory: "/"
