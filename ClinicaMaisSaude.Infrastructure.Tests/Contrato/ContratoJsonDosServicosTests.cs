@@ -128,7 +128,7 @@ namespace ClinicaMaisSaude.Infrastructure.Tests.Contrato
                 .AtualizarAsync(medico.Id, new ProfissionalUpdateRequest { Nome = "Ana Lima Souza" });
 
             Assert.Equal(
-                Esperado("""{"id":@id,"nome":"Ana Lima Souza","cpf":"52998224725","telefone":"11999998888","email":"ana@clinicamaissaude.com.br","tipoProfissional":null,"escala":@escala,"inicioPlantoes":@inicio}""",
+                Esperado("""{"id":@id,"nome":"Ana Lima Souza","cpf":"52998224725","telefone":"11999998888","email":"ana@clinicamaissaude.com.br","tipoProfissional":"Medico","escala":@escala,"inicioPlantoes":@inicio}""",
                     ("@id", medico.Id), ("@escala", (int)medico.Escala), ("@inicio", medico.InicioPlantoes)),
                 Json(prof));
         }

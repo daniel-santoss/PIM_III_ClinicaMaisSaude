@@ -73,6 +73,7 @@ namespace ClinicaMaisSaude.Infrastructure.Services
         {
             var prof = await _context.Profissionais
                 .Include(p => p.Pessoa)
+                .Include(p => p.Usuario) // a resposta traz o tipoProfissional, que vem do papel da conta
                 .FirstOrDefaultAsync(p => p.Id == id)
                 ?? throw new NotFoundException("Profissional não encontrado.");
             var emailAntigo = prof.Pessoa?.Email;
