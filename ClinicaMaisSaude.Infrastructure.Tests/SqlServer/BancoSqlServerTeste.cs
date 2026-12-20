@@ -45,12 +45,17 @@ namespace ClinicaMaisSaude.Infrastructure.Tests.SqlServer
         }
     }
 
-    /// <summary>[Fact] que só roda quando há SQL Server (LocalDB no Windows ou TESTES_SQLSERVER).</summary>
+    /// <summary>
+    /// [Fact] que precisa de SQL Server (LocalDB no Windows ou TESTES_SQLSERVER). Fora da CI, sem banco,
+    /// o teste é pulado. Na CI (variável CI=true, definida pelo GitHub Actions) ele nunca é pulado: se o
+    /// banco não estiver configurado, falha, para o problema não passar despercebido.
+    /// </summary>
     public sealed class FactSqlServerAttribute : FactAttribute
     {
         public FactSqlServerAttribute()
         {
-            if (BancoSqlServerTeste.ConexaoDoServidor() == null)
+            var naCi = string.Equals(Environment.GetEnvironmentVariable("CI"), "true", StringComparison.OrdinalIgnoreCase);
+            if (BancoSqlServerTeste.ConexaoDoServidor() == null && !naCi)
                 Skip = "Sem SQL Server: defina TESTES_SQLSERVER (no Windows, usa o LocalDB).";
         }
     }
