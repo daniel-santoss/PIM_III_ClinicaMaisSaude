@@ -16,6 +16,7 @@ using FluentValidation;
 using FluentValidation.AspNetCore;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
@@ -165,6 +166,11 @@ CodigoDevLog.ExigirSoEmDesenvolvimento(builder.Configuration, builder.Environmen
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
 builder.Services.AddDbContext<ClinicaDbContext>(options => options.UseSqlServer(connectionString));
 
+// Health checks: /health/live diz só se o processo responde; /health/ready também testa o banco.
+// O orquestrador (App Service, Kubernetes, docker compose) usa o ready para saber quando mandar tráfego.
+builder.Services.AddHealthChecks()
+    .AddDbContextCheck<ClinicaDbContext>("banco", tags: new[] { "pronto" });
+
 // Configuração do JWT Authentication
 var secretKey = builder.Configuration[ConfigKeys.JwtSecret] ?? throw new InvalidOperationException("JwtConfig:Secret não configurado. Defina em appsettings.json ou User Secrets.");
 var jwtIssuer = builder.Configuration[ConfigKeys.JwtIssuer] ?? ConfigKeys.JwtIssuerPadrao;
@@ -306,6 +312,10 @@ app.UseAuthorization();  // <-- Exigido pra aplicar políticas (ex: [Authorize])
 
 // Mapeia as rotas (Endpoints)
 app.MapControllers();
+
+// Públicos de propósito (o orquestrador não tem token) e sem detalhes na resposta: só Healthy/Unhealthy.
+app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false }).AllowAnonymous();
+app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = check => check.Tags.Contains("pronto") }).AllowAnonymous();
 
 // Endpoint do canal de tempo real. O cliente conecta em /hubs/notificacoes
 // passando o JWT via query string (ver JwtBearerEvents.OnMessageReceived).
