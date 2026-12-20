@@ -36,7 +36,7 @@ namespace ClinicaMaisSaude.API.Controllers
         // Leitura pública do formulário (sem rate-limit: recarregar não deve punir).
         [HttpGet("declaracao")]
         [AllowAnonymous]
-        public async Task<IActionResult> ObterDeclaracao()
+        public async Task<ActionResult<ModeloDeclaracaoSaudeResponse>> ObterDeclaracao()
         {
             var modelo = await _service.ObterDeclaracaoVigenteAsync();
             if (modelo == null)
@@ -49,7 +49,7 @@ namespace ClinicaMaisSaude.API.Controllers
         [HttpPost("verificar-email/solicitar")]
         [AllowAnonymous]
         [EnableRateLimiting("recuperacao")]
-        public async Task<IActionResult> SolicitarVerificacaoEmail([FromBody] SolicitarVerificacaoEmailRequest request)
+        public async Task<ActionResult<MensagemResponse>> SolicitarVerificacaoEmail([FromBody] SolicitarVerificacaoEmailRequest request)
         {
             await _verificacaoEmail.SolicitarAsync(request);
             return Ok(new MensagemResponse { Mensagem = "Se o e-mail for válido, enviamos um código de confirmação." });
@@ -58,7 +58,7 @@ namespace ClinicaMaisSaude.API.Controllers
         [HttpPost("verificar-email/confirmar")]
         [AllowAnonymous]
         [EnableRateLimiting("recuperacao")]
-        public async Task<IActionResult> ConfirmarVerificacaoEmail([FromBody] ConfirmarVerificacaoEmailRequest request)
+        public async Task<ActionResult<VerificacaoEmailTokenResponse>> ConfirmarVerificacaoEmail([FromBody] ConfirmarVerificacaoEmailRequest request)
         {
             var response = await _verificacaoEmail.ConfirmarAsync(request);
             return Ok(response);
@@ -67,12 +67,12 @@ namespace ClinicaMaisSaude.API.Controllers
         [HttpPost("solicitar")]
         [AllowAnonymous]
         [EnableRateLimiting("autocadastro")]
-        public async Task<IActionResult> Solicitar([FromBody] SolicitacaoCadastroRequest request)
+        public async Task<ActionResult<MensagemResponse>> Solicitar([FromBody] SolicitacaoCadastroRequest request)
         {
             var resultado = await _service.SolicitarAsync(request);
             if (!resultado.Sucesso)
                 throw new BusinessRuleException(resultado.Mensagem);
-            return Ok(new { Mensagem = resultado.Mensagem });
+            return Ok(new MensagemResponse { Mensagem = resultado.Mensagem });
         }
 
         // ----------------- Fila de aprovação, histórico e retificação (ADMIN, D3) -----------------
@@ -80,7 +80,7 @@ namespace ClinicaMaisSaude.API.Controllers
         /// <summary>Solicitações de um status: EmAnalise (padrão), Aprovada ou Recusada.</summary>
         [HttpGet("solicitacoes")]
         [Authorize]
-        public async Task<IActionResult> ListarSolicitacoes([FromQuery] string? status, [FromQuery] string? busca,
+        public async Task<ActionResult<SolicitacoesPaginadasResponse>> ListarSolicitacoes([FromQuery] string? status, [FromQuery] string? busca,
             [FromQuery] int page = 1, [FromQuery] int pageSize = 10)
         {
             ExigirAdmin();
@@ -96,36 +96,36 @@ namespace ClinicaMaisSaude.API.Controllers
 
         [HttpPost("solicitacoes/{id}/aprovar")]
         [Authorize]
-        public async Task<IActionResult> Aprovar(Guid id)
+        public async Task<ActionResult<MensagemResponse>> Aprovar(Guid id)
         {
             ExigirAdmin();
             var resultado = await _service.AprovarAsync(id, UsuarioLogadoId);
             if (!resultado.Sucesso)
                 throw new BusinessRuleException(resultado.Mensagem);
-            return Ok(new { Mensagem = resultado.Mensagem });
+            return Ok(new MensagemResponse { Mensagem = resultado.Mensagem });
         }
 
         [HttpPost("solicitacoes/{id}/recusar")]
         [Authorize]
-        public async Task<IActionResult> Recusar(Guid id, [FromBody] RecusarSolicitacaoRequest request)
+        public async Task<ActionResult<MensagemResponse>> Recusar(Guid id, [FromBody] RecusarSolicitacaoRequest request)
         {
             ExigirAdmin();
             var resultado = await _service.RecusarAsync(id, request?.Motivo ?? string.Empty, UsuarioLogadoId);
             if (!resultado.Sucesso)
                 throw new BusinessRuleException(resultado.Mensagem);
-            return Ok(new { Mensagem = resultado.Mensagem });
+            return Ok(new MensagemResponse { Mensagem = resultado.Mensagem });
         }
 
         /// <summary>Inverte uma decisão já tomada (Aprovada ↔ Recusada), com motivo obrigatório.</summary>
         [HttpPost("solicitacoes/{id}/retificar")]
         [Authorize]
-        public async Task<IActionResult> Retificar(Guid id, [FromBody] RetificarSolicitacaoRequest request)
+        public async Task<ActionResult<MensagemResponse>> Retificar(Guid id, [FromBody] RetificarSolicitacaoRequest request)
         {
             ExigirAdmin();
             var resultado = await _service.RetificarAsync(id, request?.Motivo ?? string.Empty, UsuarioLogadoId);
             if (!resultado.Sucesso)
                 throw new BusinessRuleException(resultado.Mensagem);
-            return Ok(new { Mensagem = resultado.Mensagem });
+            return Ok(new MensagemResponse { Mensagem = resultado.Mensagem });
         }
 
         private void ExigirAdmin()
@@ -141,7 +141,7 @@ namespace ClinicaMaisSaude.API.Controllers
         [HttpPost("primeiro-acesso/solicitar")]
         [AllowAnonymous]
         [EnableRateLimiting("recuperacao")]
-        public async Task<IActionResult> SolicitarPrimeiroAcesso([FromBody] SolicitarPrimeiroAcessoRequest request)
+        public async Task<ActionResult<MensagemResponse>> SolicitarPrimeiroAcesso([FromBody] SolicitarPrimeiroAcessoRequest request)
         {
             if (string.IsNullOrWhiteSpace(request?.Identificador))
                 throw new ValidationException("Informe o CPF ou e-mail cadastrado.");
@@ -156,7 +156,7 @@ namespace ClinicaMaisSaude.API.Controllers
         [HttpPost("primeiro-acesso/confirmar")]
         [AllowAnonymous]
         [EnableRateLimiting("recuperacao")]
-        public async Task<IActionResult> ConfirmarPrimeiroAcesso([FromBody] ConfirmarPrimeiroAcessoRequest request)
+        public async Task<ActionResult<ValidarCodigoResponse>> ConfirmarPrimeiroAcesso([FromBody] ConfirmarPrimeiroAcessoRequest request)
         {
             var response = await _primeiroAcesso.ConfirmarAsync(request);
             return Ok(response);
@@ -165,7 +165,7 @@ namespace ClinicaMaisSaude.API.Controllers
         [HttpPost("primeiro-acesso/definir-senha")]
         [AllowAnonymous]
         [EnableRateLimiting("recuperacao")]
-        public async Task<IActionResult> DefinirSenhaPrimeiroAcesso([FromBody] DefinirSenhaPrimeiroAcessoRequest request)
+        public async Task<ActionResult<MensagemResponse>> DefinirSenhaPrimeiroAcesso([FromBody] DefinirSenhaPrimeiroAcessoRequest request)
         {
             await _primeiroAcesso.DefinirSenhaAsync(request);
             return Ok(new MensagemResponse { Mensagem = "Conta criada com sucesso. Você já pode fazer login." });

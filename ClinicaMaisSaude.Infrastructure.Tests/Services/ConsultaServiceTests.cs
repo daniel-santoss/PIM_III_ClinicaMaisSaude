@@ -73,8 +73,7 @@ namespace ClinicaMaisSaude.Infrastructure.Tests.Services
                 pacienteId, tipoUsuario: null, isAdmin: false, usuarioLogadoId: usuarioId);
 
             // Resposta legal ao cliente (mesmo texto nos dois gatilhos de bloqueio).
-            var justificativa = (string)resultado.GetType().GetProperty("justificativa")!.GetValue(resultado)!;
-            Assert.Contains("Detectamos uma tentativa deliberada", justificativa);
+            Assert.Contains("Detectamos uma tentativa deliberada", resultado.Justificativa);
 
             var paciente = await _context.Pacientes.FindAsync(pacienteId);
             Assert.Equal(Situacao.Banido, paciente!.Situacao);
@@ -137,10 +136,9 @@ namespace ClinicaMaisSaude.Infrastructure.Tests.Services
                 "estou me mutilando e quero parar com isso",
                 pacienteId, tipoUsuario: null, isAdmin: false, usuarioLogadoId: usuarioId);
 
-            var json = System.Text.Json.JsonSerializer.Serialize(resultado);
-            Assert.Contains("\"crise\":true", json);
-            Assert.Contains("Psiquiatria", json);
-            Assert.Contains("188", json); // canal de ajuda (CVV) na mensagem de apoio
+            Assert.True(resultado.Crise);
+            Assert.Equal("Psiquiatria", resultado.Especialidade);
+            Assert.Contains("188", resultado.Mensagem); // canal de ajuda (CVV) na mensagem de apoio
 
             var paciente = await _context.Pacientes.FindAsync(pacienteId);
             Assert.Equal(Situacao.Ativo, paciente!.Situacao);        // NÃO baniu
@@ -158,7 +156,7 @@ namespace ClinicaMaisSaude.Infrastructure.Tests.Services
             var resultado = await service.SugerirTipoAsync(
                 SintomasValidos, pacienteId, tipoUsuario: null, isAdmin: false, usuarioLogadoId: usuarioId);
 
-            Assert.Contains("Cardiologia", System.Text.Json.JsonSerializer.Serialize(resultado));
+            Assert.Equal("Cardiologia", resultado.Especialidade);
             Assert.False(await _context.UsoInadequadoIA.AnyAsync()); // fluxo limpo não gera violação
         }
 

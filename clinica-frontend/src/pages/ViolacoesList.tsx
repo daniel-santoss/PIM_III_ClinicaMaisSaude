@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { api, mensagemDeErro } from "../lib/api";
+import type { ViolacaoIaResponse } from "../lib/api-contrato";
 import { AlertOctagon, AlertTriangle, ShieldAlert, Search, ShieldCheck, ShieldOff, RefreshCw, Lock } from "lucide-react";
 import { getRealDate } from '../utils/dates';
 
@@ -7,21 +8,8 @@ import { useToast } from "../hooks/useToast";
 import ConfirmModal from "../components/ConfirmModal";
 import Badge from "../components/ui/Badge";
 
-type Violacao = {
-  id: string;
-  pacienteId: string;
-  pacienteNome: string;
-  pacienteCpf: string;
-  pacienteTipo: string;
-  pacienteFotoBase64?: string;
-  tipoViolacao: string;
-  textoInserido: string;
-  dtCriado: string;
-  penalidadeRemovidaAguardandoLogin: boolean;
-  iaBloqueadaAte: string | null;
-  contaBloqueadaAte: string | null;
-  banidoPermanente: boolean;
-};
+// Formato vindo do contrato da API (contrato/openapi.json, ADR 0013).
+type Violacao = ViolacaoIaResponse;
 
 export default function ViolacoesList({ buscaInicial = "", onLimparBusca }: { buscaInicial?: string; onLimparBusca?: () => void }) {
   const [violacoes, setViolacoes] = useState<Violacao[]>([]);
@@ -94,8 +82,8 @@ export default function ViolacoesList({ buscaInicial = "", onLimparBusca }: { bu
 
   const violacoesFiltradas = violacoes.filter((v) => {
     const matchBusca =
-      v.pacienteNome.toLowerCase().includes(busca.toLowerCase()) ||
-      v.pacienteCpf.includes(busca);
+      (v.pacienteNome ?? "").toLowerCase().includes(busca.toLowerCase()) ||
+      (v.pacienteCpf ?? "").includes(busca);
 
     let matchGravidade = true;
     if (filtro === "graves") matchGravidade = v.tipoViolacao === "Injecao";
@@ -266,7 +254,7 @@ export default function ViolacoesList({ buscaInicial = "", onLimparBusca }: { bu
                         {v.pacienteFotoBase64 ? (
                           <img src={v.pacienteFotoBase64} alt="avatar" className="w-full h-full object-cover" />
                         ) : (
-                          getInitials(v.pacienteNome)
+                          getInitials(v.pacienteNome ?? "?")
                         )}
                       </div>
 
@@ -336,7 +324,7 @@ export default function ViolacoesList({ buscaInicial = "", onLimparBusca }: { bu
                       </span>
                     ) : (
                       <button
-                        onClick={() => setConfirmarPaciente({ id: v.pacienteId, nome: v.pacienteNome })}
+                        onClick={() => setConfirmarPaciente({ id: v.pacienteId, nome: v.pacienteNome ?? "" })}
                         disabled={removendoPenalidade[v.pacienteId]}
                         className="inline-flex items-center justify-center gap-2 h-9 px-3.5 rounded-md text-[13px] font-semibold bg-white text-brand-600 border border-brand-600 hover:bg-brand-50 transition-colors disabled:opacity-50 disabled:cursor-wait"
                       >

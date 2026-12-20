@@ -1,3 +1,4 @@
+using ClinicaMaisSaude.Application.DTOs.Especialidade;
 using ClinicaMaisSaude.Application.Exceptions;
 using ClinicaMaisSaude.Application.Interfaces;
 using ClinicaMaisSaude.Domain.Entities;
@@ -16,10 +17,10 @@ namespace ClinicaMaisSaude.Infrastructure.Services
             _context = context;
         }
 
-        public List<object> ListarTodas()
+        public List<EspecialidadeResponse> ListarTodas()
         {
             return Enum.GetValues<EspecialidadeMedica>()
-                .Select(e => (object)new { id = (int)e, nome = FormatarNome(e) })
+                .Select(e => new EspecialidadeResponse { Id = (int)e, Nome = FormatarNome(e) })
                 .ToList();
         }
 
@@ -32,7 +33,7 @@ namespace ClinicaMaisSaude.Infrastructure.Services
                 .ToListAsync();
         }
 
-        public async Task<object?> ObterMinhasAsync(Guid profissionalId)
+        public async Task<List<EspecialidadeResponse>?> ObterMinhasAsync(Guid profissionalId)
         {
             var prof = await _context.Profissionais
                 .AsNoTracking()
@@ -44,12 +45,10 @@ namespace ClinicaMaisSaude.Infrastructure.Services
             if (EhEnfermeira(prof))
                 throw new BusinessRuleException("Enfermeiras não possuem especialidades.");
 
-            return prof.Especialidades
-                .Select(e => new { id = (int)e.EspecialidadeId, nome = FormatarNome(e.EspecialidadeId) })
-                .ToList();
+            return prof.Especialidades.Select(Resposta).ToList();
         }
 
-        public async Task<object?> AtualizarMinhasAsync(Guid profissionalId, List<int> especialidadeIds)
+        public async Task<List<EspecialidadeResponse>?> AtualizarMinhasAsync(Guid profissionalId, List<int> especialidadeIds)
         {
             var prof = await _context.Profissionais
                 .Include(p => p.Usuario)
@@ -75,8 +74,11 @@ namespace ClinicaMaisSaude.Infrastructure.Services
             }
 
             await _context.SaveChangesAsync();
-            return prof.Especialidades.Select(e => new { id = (int)e.EspecialidadeId, nome = FormatarNome(e.EspecialidadeId) });
+            return prof.Especialidades.Select(Resposta).ToList();
         }
+
+        private static EspecialidadeResponse Resposta(ProfissionalEspecialidade e) =>
+            new() { Id = (int)e.EspecialidadeId, Nome = FormatarNome(e.EspecialidadeId) };
 
         // Categoria do profissional a partir do papel unificado (Role é a fonte única — Fase A3b).
         private static bool EhEnfermeira(Profissional prof) =>

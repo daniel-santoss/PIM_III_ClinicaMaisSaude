@@ -1,3 +1,4 @@
+using ClinicaMaisSaude.Application.DTOs.Especialidade;
 using ClinicaMaisSaude.Application.Exceptions;
 using ClinicaMaisSaude.Application.Interfaces;
 using Microsoft.AspNetCore.Authorization;
@@ -20,20 +21,20 @@ namespace ClinicaMaisSaude.API.Controllers
 
         [HttpGet("lista")]
         [AllowAnonymous]
-        public IActionResult ListarTodas()
+        public ActionResult<List<EspecialidadeResponse>> ListarTodas()
         {
             return Ok(_especialidadeService.ListarTodas());
         }
 
         [HttpGet("disponiveis")]
         [AllowAnonymous]
-        public async Task<IActionResult> ListarDisponiveis()
+        public async Task<ActionResult<List<int>>> ListarDisponiveis()
         {
             return Ok(await _especialidadeService.ListarDisponiveisAsync());
         }
 
         [HttpGet("minhas")]
-        public async Task<IActionResult> ObterMinhas()
+        public async Task<ActionResult<List<EspecialidadeResponse>>> ObterMinhas()
         {
             var profissionalId = ProfissionalIdToken;
             if (profissionalId == null)
@@ -45,7 +46,7 @@ namespace ClinicaMaisSaude.API.Controllers
         }
 
         [HttpPut("minhas")]
-        public async Task<IActionResult> AtualizarMinhas([FromBody] List<int> especialidadeIds)
+        public async Task<ActionResult<List<EspecialidadeResponse>>> AtualizarMinhas([FromBody] List<int> especialidadeIds)
         {
             var profissionalId = ProfissionalIdToken;
             if (profissionalId == null)

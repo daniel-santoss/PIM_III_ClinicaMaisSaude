@@ -6,7 +6,7 @@ import { statusCod } from "../constants/codigos";
 import { useEffect, useState } from "react";
 import { mascaraCpf, mascaraTelefone } from "../utils/validators";
 import { AlertTriangle, Calendar, Plus, User, X, FileText, Mail, Phone, Pencil } from 'lucide-react';
-import type { PacienteResponse } from "../types/PacienteResponse";
+import type { PacienteResponse } from "../lib/api-contrato";
 import AgendamentoFiltros from "../components/AgendamentoFiltros";
 import AgendamentoFormCriar from "../components/AgendamentoFormCriar";
 import ModalRemarcar from "../components/ModalRemarcar";
@@ -598,7 +598,7 @@ export default function AgendamentoList({ agendamentoDestaque }: { agendamentoDe
                   {pacienteDetalhesModal.fotoBase64 ? (
                     <img src={pacienteDetalhesModal.fotoBase64} alt="avatar" className="w-full h-full object-cover" />
                   ) : (
-                    pacienteDetalhesModal.nome.charAt(0).toUpperCase()
+                    (pacienteDetalhesModal.nome ?? "?").charAt(0).toUpperCase()
                   )}
                 </div>
                 <div>

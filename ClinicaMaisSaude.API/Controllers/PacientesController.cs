@@ -25,7 +25,8 @@ namespace ClinicaMaisSaude.API.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> CriarPaciente([FromBody] PacienteRequest request)
+        [ProducesResponseType(StatusCodes.Status201Created)]
+        public async Task<ActionResult<PacienteResponse>> CriarPaciente([FromBody] PacienteRequest request)
         {
             var resultado = await _pacienteService.AdicionarAsync(request);
             return Created("", resultado);
@@ -34,7 +35,7 @@ namespace ClinicaMaisSaude.API.Controllers
         // O paciente lê só a própria ficha; a enfermeira (recepção) lê qualquer uma.
         // Sem permissão responde 404, para não revelar que o paciente existe.
         [HttpGet("{id}")]
-        public async Task<IActionResult> ObterPorId(Guid id)
+        public async Task<ActionResult<PacienteResponse>> ObterPorId(Guid id)
         {
             var paciente = await _pacienteService.ObterPorIdAsync(id);
             if (paciente == null
@@ -46,7 +47,7 @@ namespace ClinicaMaisSaude.API.Controllers
 
         [HttpGet]
         [Authorize(Roles = PerfisUsuario.Enfermeira)]
-        public async Task<IActionResult> ObterTodos([FromQuery] string? nome, [FromQuery] string? cpf, [FromQuery] int page = 1, [FromQuery] int pageSize = 20)
+        public async Task<ActionResult<PagedResult<PacienteResponse>>> ObterTodos([FromQuery] string? nome, [FromQuery] string? cpf, [FromQuery] int page = 1, [FromQuery] int pageSize = 20)
         {
             var result = await _pacienteService.ObterTodosPaginadoAsync(nome, cpf, IsAdmin, page, pageSize);
 
@@ -57,7 +58,7 @@ namespace ClinicaMaisSaude.API.Controllers
         // que não expõe o TemProblemaMemoria (dado que alimenta o cálculo de risco de falta).
         [HttpPut("{id}")]
         [Authorize(Roles = PerfisUsuario.Enfermeira)]
-        public async Task<IActionResult> AtualizarPaciente(Guid id, [FromBody] PacienteRequest request)
+        public async Task<ActionResult<PacienteResponse>> AtualizarPaciente(Guid id, [FromBody] PacienteRequest request)
         {
             var resultado = await _pacienteService.AtualizarAsync(id, request);
             return Ok(resultado);
@@ -65,6 +66,7 @@ namespace ClinicaMaisSaude.API.Controllers
 
         [HttpDelete("{id}")]
         [Authorize(Roles = PerfisUsuario.Admin)]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
         public async Task<IActionResult> DesativarPaciente(Guid id)
         {
             await _pacienteService.DesativarAsync(id);
@@ -72,7 +74,7 @@ namespace ClinicaMaisSaude.API.Controllers
         }
         [HttpGet("inativos")]
         [Authorize(Roles = PerfisUsuario.Enfermeira)]
-        public async Task<IActionResult> ObterInativos([FromQuery] int dias = 60)
+        public async Task<ActionResult<IEnumerable<PacienteResponse>>> ObterInativos([FromQuery] int dias = 60)
         {
             var pacientes = await _pacienteService.ObterInativosAsync(dias);
             return Ok(pacientes);

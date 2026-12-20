@@ -24,7 +24,7 @@ import DeclaracaoSaudeEditor from "./pages/DeclaracaoSaudeEditor";
 import SolicitacoesCadastroList from "./pages/SolicitacoesCadastroList";
 import ControleEscala from "./pages/ControleEscala";
 import Relatorios from "./pages/Relatorios";
-import type { PacienteResponse } from "./types/PacienteResponse";
+import type { PacienteResponse } from "./lib/api-contrato";
 import { useScrollBlock } from "./hooks/useScrollBlock";
 import HomePage from "./pages/HomePage";
 

@@ -27,7 +27,7 @@ namespace ClinicaMaisSaude.API.Controllers
 
         [HttpPost("cadastro")]
         [Authorize(Roles = PerfisUsuario.Enfermeira)]
-        public async Task<IActionResult> CadastroAdmin([FromBody] CadastroRequest request)
+        public async Task<ActionResult<MensagemResponse>> CadastroAdmin([FromBody] CadastroRequest request)
         {
             if (!IsAdmin && request.TipoUsuario != PerfisUsuario.Paciente)
             {
@@ -41,12 +41,12 @@ namespace ClinicaMaisSaude.API.Controllers
                 throw new BusinessRuleException(resultado.Mensagem);
             }
 
-            return Ok(new { Mensagem = resultado.Mensagem });
+            return Ok(new MensagemResponse { Mensagem = resultado.Mensagem });
         }
 
         [HttpGet("usuarios")]
         [Authorize(Roles = PerfisUsuario.Enfermeira)]
-        public async Task<IActionResult> ListarUsuarios()
+        public async Task<ActionResult<IEnumerable<UsuarioResponse>>> ListarUsuarios()
         {
             var usuarios = await _cadastroService.ListarUsuariosAsync();
             return Ok(usuarios);
@@ -56,7 +56,7 @@ namespace ClinicaMaisSaude.API.Controllers
         // conta inexistente ou fora do alcance responde 404, sem revelar que existe.
         [HttpPatch("{id}/reset-senha")]
         [Authorize(Roles = PerfisUsuario.Enfermeira)]
-        public async Task<IActionResult> ResetarSenha(Guid id, [FromBody] ResetSenhaRequest request)
+        public async Task<ActionResult<MensagemResponse>> ResetarSenha(Guid id, [FromBody] ResetSenhaRequest request)
         {
             var role = await _cadastroService.ObterRoleAsync(id);
             if (role == null
@@ -75,7 +75,7 @@ namespace ClinicaMaisSaude.API.Controllers
                 throw new BusinessRuleException(resultado.Mensagem);
             }
 
-            return Ok(new { Mensagem = resultado.Mensagem });
+            return Ok(new MensagemResponse { Mensagem = resultado.Mensagem });
         }
 
         // Limpeza dos dados criados pela homologação E2E. Só existe em desenvolvimento:
@@ -83,13 +83,13 @@ namespace ClinicaMaisSaude.API.Controllers
         // (que não expõe a mensagem interna da exceção).
         [HttpDelete("purge-tests")]
         [Authorize(Roles = PerfisUsuario.Admin)]
-        public async Task<IActionResult> PurgeTests()
+        public async Task<ActionResult<MensagemResponse>> PurgeTests()
         {
             if (!_ambiente.IsDevelopment())
                 return NotFound();
 
             await _cadastroService.PurgeTestsAsync();
-            return Ok(new { Mensagem = "Restauração completa de banco de dados (Pristine Purge) executada com sucesso!" });
+            return Ok(new MensagemResponse { Mensagem = "Restauração completa de banco de dados (Pristine Purge) executada com sucesso!" });
         }
 
     }

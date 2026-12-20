@@ -1,12 +1,12 @@
-using ClinicaMaisSaude.Domain.Enums;
+using ClinicaMaisSaude.Application.DTOs.Especialidade;
 
 namespace ClinicaMaisSaude.Application.Interfaces
 {
     public interface IEspecialidadeService
     {
-        List<object> ListarTodas();
+        List<EspecialidadeResponse> ListarTodas();
         Task<List<int>> ListarDisponiveisAsync();
-        Task<object?> ObterMinhasAsync(Guid profissionalId);
-        Task<object?> AtualizarMinhasAsync(Guid profissionalId, List<int> especialidadeIds);
+        Task<List<EspecialidadeResponse>?> ObterMinhasAsync(Guid profissionalId);
+        Task<List<EspecialidadeResponse>?> AtualizarMinhasAsync(Guid profissionalId, List<int> especialidadeIds);
     }
 }

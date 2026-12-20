@@ -198,8 +198,8 @@ export default function DadosPessoaisScreen() {
                     </>
                   ) : (
                     <>
-                      <Linha rotulo="Nome" valor={perfil.nome} />
-                      <Linha rotulo="E-mail" valor={perfil.email} />
+                      <Linha rotulo="Nome" valor={perfil.nome ?? '—'} />
+                      <Linha rotulo="E-mail" valor={perfil.email ?? '—'} />
                       <Linha rotulo="Telefone" valor={mascaraTelefone(perfil.telefone) || '—'} />
                       <Linha rotulo="CPF" valor={mascaraCpf(perfil.cpf)} />
                       <Linha rotulo="Acompanhamento de memória" valor={perfil.temProblemaMemoria ? 'Ativo' : 'Não'} ultima />

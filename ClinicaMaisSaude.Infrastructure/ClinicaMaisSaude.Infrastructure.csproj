@@ -29,6 +29,9 @@
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <!-- Nulo onde o tipo diz que não pode: o contrato da API (contrato/openapi.json) usa essas anotações
+         para dizer ao front o que pode vir null, então elas não podem mentir (ADR 0013). -->
+    <WarningsAsErrors>$(WarningsAsErrors);CS8600;CS8601;CS8603;CS8618;CS8625</WarningsAsErrors>
   </PropertyGroup>
 
 </Project>

@@ -6,7 +6,8 @@ import tseslint from 'typescript-eslint'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
-  globalIgnores(['dist']),
+  // api-contrato.ts é gerado do contrato da API (npm run tipos:api).
+  globalIgnores(['dist', 'src/lib/api-contrato.ts']),
   {
     files: ['**/*.{ts,tsx}'],
     extends: [

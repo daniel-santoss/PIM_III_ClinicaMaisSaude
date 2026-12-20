@@ -1,15 +1,19 @@
-// Subconjunto do AgendamentoResponse relevante para o paciente no mobile.
-export interface Agendamento {
-  id: string;
-  dataHoraConsulta: string;
-  tipoConsulta: string;
-  status: string;
-  nomeProfissional: string;
-  profissionalId?: string;
-  especialidade?: string;
-  agendamentoOrigemId?: string;
+import type { AgendamentoResponse } from '@/lib/api-contrato';
+
+// Subconjunto do AgendamentoResponse relevante para o paciente no mobile. Os campos vêm do contrato
+// da API (contrato/openapi.json, ADR 0013): se o back renomear ou mudar um deles, o tsc acusa aqui.
+export type Agendamento = Pick<
+  AgendamentoResponse,
+  | 'id'
+  | 'dataHoraConsulta'
+  | 'tipoConsulta'
+  | 'status'
+  | 'nomeProfissional'
+  | 'profissionalId'
+  | 'especialidade'
+  | 'agendamentoOrigemId'
   // Acompanhamento de resultado de exame (informativo para o paciente).
-  exigeResultadoPosterior?: boolean;
-  resultadoDisponivel?: boolean;
-  resultadoRetirado?: boolean;
-}
+  | 'exigeResultadoPosterior'
+  | 'resultadoDisponivel'
+  | 'resultadoRetirado'
+>;

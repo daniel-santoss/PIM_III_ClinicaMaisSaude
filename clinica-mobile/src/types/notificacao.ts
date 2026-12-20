@@ -1,10 +1,2 @@
-// Espelha o NotificacaoResponse do backend (JSON camelCase).
-export interface Notificacao {
-  id: string;
-  titulo: string;
-  mensagem: string;
-  agendamentoId: string | null;
-  link: string | null;
-  lida: boolean;
-  dtCriado: string;
-}
+// NotificacaoResponse do contrato da API (contrato/openapi.json, ADR 0013).
+export type { NotificacaoResponse as Notificacao } from '@/lib/api-contrato';

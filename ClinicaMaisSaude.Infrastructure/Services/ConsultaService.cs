@@ -1,3 +1,4 @@
+using ClinicaMaisSaude.Application.DTOs.Consulta;
 using ClinicaMaisSaude.Application.Interfaces;
 using ClinicaMaisSaude.Application.Exceptions;
 using ClinicaMaisSaude.Domain.Entities;
@@ -83,7 +84,7 @@ namespace ClinicaMaisSaude.Infrastructure.Services
             });
         }
 
-        public async Task<object> SugerirTipoAsync(string sintomas, Guid? pacienteId, string? tipoUsuario, bool isAdmin, Guid usuarioLogadoId)
+        public async Task<SugestaoTriagemResponse> SugerirTipoAsync(string sintomas, Guid? pacienteId, string? tipoUsuario, bool isAdmin, Guid usuarioLogadoId)
         {
             var agora = Relogio.Agora;
 
@@ -153,29 +154,30 @@ namespace ClinicaMaisSaude.Infrastructure.Services
             // Crise emocional / automutilação / ideação suicida: acolhe, sem punir. Devolve a mensagem de
             // apoio e a sugestão de Psiquiatria (o front decide se pergunta e encaminha ao agendamento).
             if (textoResposta != null && textoResposta.Contains(MarcadorCrise))
-                return new
+                return new SugestaoTriagemResponse
                 {
-                    crise = true,
-                    mensagem = MensagemApoioCrise,
-                    tipoProfissional = "Medico",
-                    especialidade = "Psiquiatria",
-                    tipoConsulta = "Consulta Médica",
-                    tipo = "Consulta Médica"
+                    Crise = true,
+                    Mensagem = MensagemApoioCrise,
+                    TipoProfissional = "Medico",
+                    Especialidade = "Psiquiatria",
+                    TipoConsulta = "Consulta Médica",
+                    Tipo = "Consulta Médica"
                 };
 
             // Sintomas irrelevantes à saúde: penalidade progressiva (só para paciente) e recusa.
             if (paciente != null && textoResposta != null && textoResposta.Contains("Sintomas inválidos"))
                 await PenalizarSintomasInvalidosAsync(paciente, sintomas); // lança ValidationException
 
-            var serializeOptions = new JsonSerializerOptions { AllowTrailingCommas = true, ReadCommentHandling = JsonCommentHandling.Skip };
-            return JsonSerializer.Deserialize<object>(textoResposta!, serializeOptions)!;
+            // Opções web: o JSON da IA vem em camelCase (ver o formato pedido no prompt do gateway).
+            var serializeOptions = new JsonSerializerOptions(JsonSerializerDefaults.Web) { AllowTrailingCommas = true, ReadCommentHandling = JsonCommentHandling.Skip };
+            return JsonSerializer.Deserialize<SugestaoTriagemResponse>(textoResposta!, serializeOptions)!;
         }
 
         // Punição por injeção de prompt / recusa de segurança. Unifica os dois gatilhos (SAFETY sem
         // texto e marcador de injeção no texto), que antes eram blocos idênticos duplicados:
         // ban permanente (paciente) ou bloqueio de conta (staff), auditoria, cancelamento em cascata
         // dos agendamentos e alerta aos admins. Devolve o texto legal para o cliente.
-        private async Task<object> PunirInjecaoAsync(Guid usuarioLogadoId, string sintomas)
+        private async Task<SugestaoTriagemResponse> PunirInjecaoAsync(Guid usuarioLogadoId, string sintomas)
         {
             var userObj = await _context.Usuarios.Include(u => u.Pessoa).FirstOrDefaultAsync(u => u.Id == usuarioLogadoId);
             if (userObj != null)
@@ -207,7 +209,7 @@ namespace ClinicaMaisSaude.Infrastructure.Services
                 await PushRealtimeAsync(notificacoes);
             }
 
-            return new { justificativa = MensagemInjecao };
+            return new SugestaoTriagemResponse { Justificativa = MensagemInjecao };
         }
 
         // Penalidade por sintomas irrelevantes à saúde (uso indevido, não injeção). Progressiva por
@@ -280,14 +282,14 @@ namespace ClinicaMaisSaude.Infrastructure.Services
             await _notificadorTempoReal.NotificarAsync(notificacao);
         }
 
-        public async Task<IEnumerable<object>> ObterViolacoesAsync()
+        public async Task<List<ViolacaoIaResponse>> ObterViolacoesAsync()
         {
             var violacoes = await _context.UsoInadequadoIA
                 .AsNoTracking()
                 .Include(a => a.Usuario)
-                .Select(a => new
+                .Select(a => new ViolacaoIaResponse
                 {
-                    a.Id,
+                    Id = a.Id,
                     PacienteId = a.UsuarioId,
                     // Identidade a partir da Pessoa (fonte única — Thread B); demais campos são da conta.
                     PacienteNome = a.Usuario.Pessoa!.Nome,
@@ -299,8 +301,8 @@ namespace ClinicaMaisSaude.Infrastructure.Services
                                    : PerfisUsuario.Paciente,
                     PacienteFotoBase64 = a.Usuario.Foto != null ? a.Usuario.Foto.FotoBase64 : null,
                     TipoViolacao = a.TipoViolacao.ToString(),
-                    a.TextoInserido,
-                    a.DtCriado,
+                    TextoInserido = a.TextoInserido,
+                    DtCriado = a.DtCriado,
                     // Flag "avisar no login" deixou de existir (Fase 6): o aviso virou notificação.
                     // Mantido no contrato como false para não quebrar a ViolacoesList do front.
                     PenalidadeRemovidaAguardandoLogin = false,
@@ -314,24 +316,24 @@ namespace ClinicaMaisSaude.Infrastructure.Services
                 .OrderByDescending(a => a.DtCriado)
                 .ToListAsync();
 
-            return violacoes.Cast<object>();
+            return violacoes;
         }
 
-        public async Task<IEnumerable<object>> ObterViolacoesDebugAsync()
+        public async Task<List<ViolacaoIaResumoResponse>> ObterViolacoesDebugAsync()
         {
             var violacoes = await _context.UsoInadequadoIA
                 .AsNoTracking()
-                .Select(a => new
+                .Select(a => new ViolacaoIaResumoResponse
                 {
-                    a.Id,
+                    Id = a.Id,
                     PacienteId = a.UsuarioId,
                     TipoViolacao = a.TipoViolacao.ToString(),
-                    a.TextoInserido,
-                    a.DtCriado
+                    TextoInserido = a.TextoInserido,
+                    DtCriado = a.DtCriado
                 })
                 .ToListAsync();
 
-            return violacoes.Cast<object>();
+            return violacoes;
         }
 
         private async Task<List<Notificacao>> CancelarAgendamentosENotificarAsync(Guid usuarioId)

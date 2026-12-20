@@ -20,3 +20,4 @@ O objetivo é guardar o "porquê", que o código sozinho não conta.
 | [0010](0010-cancelamento-nas-consultas-pesadas.md) | CancellationToken só nas consultas pesadas | Aceito |
 | [0011](0011-divisao-do-agendamento-service.md) | Divisão do AgendamentoService guiada por testes de caracterização | Aceito |
 | [0012](0012-front-testes-permissoes-cliente-api.md) | Front: testes, permissões num módulo, cliente de API único e error boundary | Aceito |
+| [0013](0013-contrato-tipado-entre-api-e-fronts.md) | Contrato tipado entre a API e os fronts | Aceito |

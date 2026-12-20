@@ -2,7 +2,7 @@ import { API_URL, MAX_PROMPT_LENGTH } from "../constants/api";
 import { useEffect, useState } from "react";
 import { mascaraCpf } from "../utils/validators";
 import { obterMinDate, getRealDate } from "../utils/dates";
-import type { PacienteResponse } from "../types/PacienteResponse";
+import type { PacienteResponse } from "../lib/api-contrato";
 import { X, Lightbulb, AlertTriangle, Search } from 'lucide-react';
 import { useScrollBlock } from "../hooks/useScrollBlock";
 import { useToast } from "../hooks/useToast";
@@ -369,7 +369,7 @@ export default function AgendamentoFormCriar({
                       className="p-4 hover:bg-brand-50 cursor-pointer border-b border-line last:border-0 transition-colors flex flex-col gap-1"
                       onClick={() => {
                         setPacienteSelecionado(p.id);
-                        setBuscaPaciente(p.nome);
+                        setBuscaPaciente(p.nome ?? "");
                         setMostrarListaPacientes(false);
                       }}
                     >

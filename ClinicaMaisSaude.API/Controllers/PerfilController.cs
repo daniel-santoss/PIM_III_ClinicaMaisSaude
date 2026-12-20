@@ -1,5 +1,6 @@
-using ClinicaMaisSaude.Application.Exceptions;
+using ClinicaMaisSaude.Application.DTOs.Auth;
 using ClinicaMaisSaude.Application.DTOs.Perfil;
+using ClinicaMaisSaude.Application.Exceptions;
 using ClinicaMaisSaude.Application.Interfaces;
 using ClinicaMaisSaude.Domain.Constants;
 using Microsoft.AspNetCore.Authorization;
@@ -21,7 +22,7 @@ namespace ClinicaMaisSaude.API.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> ObterPerfil()
+        public async Task<ActionResult<PerfilResponse>> ObterPerfil()
         {
             var usuarioId = ObterUsuarioId();
             if (usuarioId == null) throw new UnauthorizedException("Sessão inválida. Entre novamente.");
@@ -33,7 +34,7 @@ namespace ClinicaMaisSaude.API.Controllers
         }
 
         [HttpPatch]
-        public async Task<IActionResult> AtualizarPerfil([FromBody] PerfilUpdateRequest request)
+        public async Task<ActionResult<MensagemResponse>> AtualizarPerfil([FromBody] PerfilUpdateRequest request)
         {
             var usuarioId = ObterUsuarioId();
             if (usuarioId == null) throw new UnauthorizedException("Sessão inválida. Entre novamente.");
@@ -41,23 +42,23 @@ namespace ClinicaMaisSaude.API.Controllers
             var tipoUsuario = TipoUsuario;
             var erro = await _perfilService.AtualizarPerfilAsync(usuarioId.Value, tipoUsuario ?? "", request.Nome, request.Email, request.Telefone);
             if (erro != null) throw new BusinessRuleException(erro);
-            return Ok(new { Mensagem = "Perfil atualizado com sucesso." });
+            return Ok(new MensagemResponse { Mensagem = "Perfil atualizado com sucesso." });
         }
 
         [HttpPatch("senha")]
-        public async Task<IActionResult> AlterarSenha([FromBody] AlterarSenhaRequest request)
+        public async Task<ActionResult<MensagemResponse>> AlterarSenha([FromBody] AlterarSenhaRequest request)
         {
             var usuarioId = ObterUsuarioId();
             if (usuarioId == null) throw new UnauthorizedException("Sessão inválida. Entre novamente.");
 
             var erro = await _perfilService.AlterarSenhaAsync(usuarioId.Value, request.SenhaAtual, request.NovaSenha);
             if (erro != null) throw new BusinessRuleException(erro);
-            return Ok(new { Mensagem = "Senha alterada com sucesso." });
+            return Ok(new MensagemResponse { Mensagem = "Senha alterada com sucesso." });
         }
 
         [HttpPost("foto")]
         [RequestSizeLimit(3_000_000)]
-        public async Task<IActionResult> AtualizarFoto(IFormFile? foto)
+        public async Task<ActionResult<FotoAtualizadaResponse>> AtualizarFoto(IFormFile? foto)
         {
             var usuarioId = ObterUsuarioId();
             if (usuarioId == null) throw new UnauthorizedException("Sessão inválida. Entre novamente.");
@@ -79,11 +80,11 @@ namespace ClinicaMaisSaude.API.Controllers
             var erro = await _perfilService.AtualizarFotoAsync(usuarioId.Value, base64);
             if (erro != null) throw new BusinessRuleException(erro);
 
-            return Ok(new { Mensagem = "Foto atualizada com sucesso.", FotoBase64 = base64 });
+            return Ok(new FotoAtualizadaResponse { Mensagem = "Foto atualizada com sucesso.", FotoBase64 = base64 });
         }
 
         [HttpDelete("foto")]
-        public async Task<IActionResult> RemoverFoto()
+        public async Task<ActionResult<MensagemResponse>> RemoverFoto()
         {
             var usuarioId = ObterUsuarioId();
             if (usuarioId == null) throw new UnauthorizedException("Sessão inválida. Entre novamente.");
@@ -91,11 +92,11 @@ namespace ClinicaMaisSaude.API.Controllers
             var erro = await _perfilService.RemoverFotoAsync(usuarioId.Value);
             if (erro != null) throw new BusinessRuleException(erro);
 
-            return Ok(new { Mensagem = "Foto removida com sucesso." });
+            return Ok(new MensagemResponse { Mensagem = "Foto removida com sucesso." });
         }
 
         [HttpDelete]
-        public async Task<IActionResult> ExcluirConta([FromBody] ExcluirContaRequest request)
+        public async Task<ActionResult<MensagemResponse>> ExcluirConta([FromBody] ExcluirContaRequest request)
         {
             var usuarioId = ObterUsuarioId();
             if (usuarioId == null) throw new UnauthorizedException("Sessão inválida. Entre novamente.");
@@ -104,7 +105,7 @@ namespace ClinicaMaisSaude.API.Controllers
             var erro = await _perfilService.ExcluirContaAsync(usuarioId.Value, tipoUsuario ?? "", request.Senha);
             if (erro != null) throw new BusinessRuleException(erro);
 
-            return Ok(new { Mensagem = "Conta excluída com sucesso." });
+            return Ok(new MensagemResponse { Mensagem = "Conta excluída com sucesso." });
         }
 
         private Guid? ObterUsuarioId()

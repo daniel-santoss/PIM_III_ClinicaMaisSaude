@@ -20,7 +20,7 @@ namespace ClinicaMaisSaude.Infrastructure.Services
             _avisoConta = avisoConta;
         }
 
-        public async Task<object?> ObterPorIdAsync(Guid id)
+        public async Task<ProfissionalResponse?> ObterPorIdAsync(Guid id)
         {
             var prof = await _context.Profissionais
                 .AsNoTracking()
@@ -30,18 +30,18 @@ namespace ClinicaMaisSaude.Infrastructure.Services
 
             if (prof == null) return null;
 
-            return new
+            return new ProfissionalResponse
             {
-                prof.Id,
+                Id = prof.Id,
                 // Identidade a partir da Pessoa (fonte única — Thread B).
                 Nome = prof.Pessoa?.Nome,
-                prof.Crm,
-                prof.UfCrm,
+                Crm = prof.Crm,
+                UfCrm = prof.UfCrm,
                 // Categoria do profissional a partir do papel unificado (Role é a fonte única — Fase A3b).
                 TipoProfissional = prof.Usuario?.Role.ToString(),
                 Email = prof.Pessoa?.Email,
                 Escala = (int)prof.Escala,
-                prof.InicioPlantoes
+                InicioPlantoes = prof.InicioPlantoes
             };
         }
 
@@ -69,10 +69,11 @@ namespace ClinicaMaisSaude.Infrastructure.Services
         // Edição cadastral do profissional (tela de usuários). A identidade vive na
         // Pessoa (fonte única), então atualizamos lá — espelha PacienteService.AtualizarAsync.
         // O CPF é inalterável.
-        public async Task<object> AtualizarAsync(Guid id, ProfissionalUpdateRequest request)
+        public async Task<ProfissionalAtualizadoResponse> AtualizarAsync(Guid id, ProfissionalUpdateRequest request)
         {
             var prof = await _context.Profissionais
                 .Include(p => p.Pessoa)
+                .Include(p => p.Usuario) // a resposta traz o tipoProfissional, que vem do papel da conta
                 .FirstOrDefaultAsync(p => p.Id == id)
                 ?? throw new NotFoundException("Profissional não encontrado.");
             var emailAntigo = prof.Pessoa?.Email;
@@ -119,16 +120,16 @@ namespace ClinicaMaisSaude.Infrastructure.Services
             if (prof.Pessoa != null && emailAntigo != null && prof.Pessoa.Email != emailAntigo)
                 await _avisoConta.AvisarTrocaDeEmailAsync(prof.Pessoa.Nome, emailAntigo, prof.Pessoa.Email);
 
-            return new
+            return new ProfissionalAtualizadoResponse
             {
-                prof.Id,
+                Id = prof.Id,
                 Nome = prof.Pessoa?.Nome,
                 Cpf = prof.Pessoa?.Cpf,
                 Telefone = prof.Pessoa?.Telefone,
                 Email = prof.Pessoa?.Email,
                 TipoProfissional = prof.Usuario?.Role.ToString(),
                 Escala = (int)prof.Escala,
-                prof.InicioPlantoes
+                InicioPlantoes = prof.InicioPlantoes
             };
         }
     }

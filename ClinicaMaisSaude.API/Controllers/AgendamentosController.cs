@@ -1,5 +1,8 @@
 using ClinicaMaisSaude.API.Authorization;
+using ClinicaMaisSaude.Application.DTOs;
 using ClinicaMaisSaude.Application.DTOs.Agendamento;
+using ClinicaMaisSaude.Application.DTOs.AgendamentoHistorico;
+using ClinicaMaisSaude.Application.DTOs.Auth;
 using ClinicaMaisSaude.Application.Exceptions;
 using ClinicaMaisSaude.Application.Interfaces;
 using ClinicaMaisSaude.Domain.Constants;
@@ -48,7 +51,8 @@ namespace ClinicaMaisSaude.API.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> CriarAgendamento([FromBody] AgendamentoRequest request)
+        [ProducesResponseType(StatusCodes.Status201Created)]
+        public async Task<ActionResult<AgendamentoResponse>> CriarAgendamento([FromBody] AgendamentoRequest request)
         {
             // Bloqueia a criação por médicos, exceto o Admin ou se for um agendamento de Retorno
             if (EhMedico && !IsAdmin && request.TipoConsulta != (int)ClinicaMaisSaude.Domain.Enums.TipoConsulta.Retorno)
@@ -62,7 +66,7 @@ namespace ClinicaMaisSaude.API.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> ObterTodos([FromQuery] int page = 1, [FromQuery] int pageSize = 20, [FromQuery] string? busca = null, [FromQuery] string? data = null, [FromQuery] string? status = null, [FromQuery] bool riscoAltoApenas = false, [FromQuery] string ordem = "asc")
+        public async Task<ActionResult<PagedResult<AgendamentoResponse>>> ObterTodos([FromQuery] int page = 1, [FromQuery] int pageSize = 20, [FromQuery] string? busca = null, [FromQuery] string? data = null, [FromQuery] string? status = null, [FromQuery] bool riscoAltoApenas = false, [FromQuery] string ordem = "asc")
         {
             Guid? filtroProf = null;
             Guid? filtroPac = null;
@@ -80,14 +84,14 @@ namespace ClinicaMaisSaude.API.Controllers
         }
 
         [HttpGet("{id}")]
-        public async Task<IActionResult> ObterPorId(Guid id)
+        public async Task<ActionResult<AgendamentoResponse>> ObterPorId(Guid id)
         {
             var agendamento = await BuscarAutorizadoAsync(id, OperacoesAgendamento.Ler);
             return Ok(agendamento);
         }
 
         [HttpGet("horarios-disponiveis")]
-        public async Task<IActionResult> ObterHorariosDisponiveis([FromQuery] DateTime data, [FromQuery] int tipoConsulta, [FromQuery] int? especialidadeId = null, [FromQuery] Guid? origemId = null, [FromQuery] Guid? profissionalId = null)
+        public async Task<ActionResult<List<string>>> ObterHorariosDisponiveis([FromQuery] DateTime data, [FromQuery] int tipoConsulta, [FromQuery] int? especialidadeId = null, [FromQuery] Guid? origemId = null, [FromQuery] Guid? profissionalId = null)
         {
             var horarios = await _agenda.ObterHorariosDisponiveisAsync(data, tipoConsulta, especialidadeId, origemId, profissionalId);
             return Ok(horarios);
@@ -95,7 +99,7 @@ namespace ClinicaMaisSaude.API.Controllers
 
         // Calendário do app: dias do mês com ao menos um horário livre (mesma regra de horarios-disponiveis).
         [HttpGet("dias-disponiveis")]
-        public async Task<IActionResult> ObterDiasDisponiveis([FromQuery] int ano, [FromQuery] int mes, [FromQuery] int tipoConsulta, [FromQuery] int? especialidadeId = null, [FromQuery] Guid? origemId = null, [FromQuery] Guid? profissionalId = null)
+        public async Task<ActionResult<List<string>>> ObterDiasDisponiveis([FromQuery] int ano, [FromQuery] int mes, [FromQuery] int tipoConsulta, [FromQuery] int? especialidadeId = null, [FromQuery] Guid? origemId = null, [FromQuery] Guid? profissionalId = null)
         {
             var dias = await _agenda.ObterDiasDisponiveisAsync(ano, mes, tipoConsulta, especialidadeId, origemId, profissionalId);
             return Ok(dias);
@@ -103,7 +107,7 @@ namespace ClinicaMaisSaude.API.Controllers
 
         [Authorize(Roles = PerfisUsuario.Medico + "," + PerfisUsuario.Enfermeira)]
         [HttpPut("{id}")]
-        public async Task<IActionResult> AtualizarAgendamento(Guid id, [FromBody] AgendamentoRequest request)
+        public async Task<ActionResult<AgendamentoResponse>> AtualizarAgendamento(Guid id, [FromBody] AgendamentoRequest request)
         {
             await BuscarAutorizadoAsync(id, OperacoesAgendamento.Gerenciar);
             var resultado = await _agendamentoService.AtualizarAsync(id, request, UsuarioLogadoId);
@@ -112,7 +116,7 @@ namespace ClinicaMaisSaude.API.Controllers
 
         [Authorize]
         [HttpPatch("{id}/status")]
-        public async Task<IActionResult> AlterarStatus(Guid id, [FromBody] int novoStatus)
+        public async Task<ActionResult<AgendamentoResponse>> AlterarStatus(Guid id, [FromBody] int novoStatus)
         {
             // Enum, não número: desde a Fase 22 os status começam em 1 e o 6 passou a ser Faltou.
             if (EhPaciente && novoStatus != (int)StatusAgendamento.Cancelado)
@@ -126,7 +130,7 @@ namespace ClinicaMaisSaude.API.Controllers
 
         [HttpPatch("{id}/remarcar")]
         [Authorize]
-        public async Task<IActionResult> RemarcarAgendamento(Guid id, [FromBody] RemarcarAgendamentoRequest request)
+        public async Task<ActionResult<AgendamentoResponse>> RemarcarAgendamento(Guid id, [FromBody] RemarcarAgendamentoRequest request)
         {
             await BuscarAutorizadoAsync(id, OperacoesAgendamento.Remarcar);
 
@@ -136,6 +140,7 @@ namespace ClinicaMaisSaude.API.Controllers
 
         [Authorize(Roles = PerfisUsuario.Medico + "," + PerfisUsuario.Enfermeira)]
         [HttpDelete("{id}")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
         public async Task<IActionResult> DeletarAgendamento(Guid id)
         {
             await BuscarAutorizadoAsync(id, OperacoesAgendamento.Gerenciar);
@@ -144,7 +149,7 @@ namespace ClinicaMaisSaude.API.Controllers
         }
 
         [HttpGet("{id}/historico")]
-        public async Task<IActionResult> ObterHistorico(Guid id)
+        public async Task<ActionResult<IEnumerable<AgendamentoHistoricoResponse>>> ObterHistorico(Guid id)
         {
             await BuscarAutorizadoAsync(id, OperacoesAgendamento.Ler);
             var historico = await _agenda.ObterHistoricoAsync(id);
@@ -153,39 +158,39 @@ namespace ClinicaMaisSaude.API.Controllers
 
         [Authorize(Roles = PerfisUsuario.Medico + "," + PerfisUsuario.Enfermeira)]
         [HttpPatch("{id}/concluir-exame")]
-        public async Task<IActionResult> ConcluirExame(Guid id, [FromBody] bool exigeResultadoPosterior)
+        public async Task<ActionResult<MensagemResponse>> ConcluirExame(Guid id, [FromBody] bool exigeResultadoPosterior)
         {
             await BuscarAutorizadoAsync(id, OperacoesAgendamento.Gerenciar);
             await _ciclo.ConcluirExameAsync(id, exigeResultadoPosterior, UsuarioLogadoId);
-            return Ok(new { Mensagem = "Exame concluído." });
+            return Ok(new MensagemResponse { Mensagem = "Exame concluído." });
         }
 
         [Authorize(Roles = PerfisUsuario.Medico + "," + PerfisUsuario.Enfermeira)]
         [HttpPatch("{id}/resultado-disponivel")]
-        public async Task<IActionResult> MarcarResultadoDisponivel(Guid id)
+        public async Task<ActionResult<MensagemResponse>> MarcarResultadoDisponivel(Guid id)
         {
             await BuscarAutorizadoAsync(id, OperacoesAgendamento.Gerenciar);
             await _ciclo.MarcarResultadoDisponivelAsync(id);
-            return Ok(new { Mensagem = "Resultado marcado como disponível." });
+            return Ok(new MensagemResponse { Mensagem = "Resultado marcado como disponível." });
         }
 
         [Authorize(Roles = PerfisUsuario.Medico + "," + PerfisUsuario.Enfermeira)]
         [HttpPatch("{id}/resultado-retirado")]
-        public async Task<IActionResult> MarcarResultadoRetirado(Guid id)
+        public async Task<ActionResult<MensagemResponse>> MarcarResultadoRetirado(Guid id)
         {
             await BuscarAutorizadoAsync(id, OperacoesAgendamento.Gerenciar);
             await _ciclo.MarcarResultadoRetiradoAsync(id);
-            return Ok(new { Mensagem = "Resultado marcado como retirado." });
+            return Ok(new MensagemResponse { Mensagem = "Resultado marcado como retirado." });
         }
 
         [HttpGet("{agendamentoId}/probabilidade-falta")]
-        public async Task<IActionResult> ObterProbabilidadeFalta(Guid agendamentoId)
+        public async Task<ActionResult<ProbabilidadeFaltaResponse>> ObterProbabilidadeFalta(Guid agendamentoId)
         {
             var agendamento = await BuscarAutorizadoAsync(agendamentoId, OperacoesAgendamento.VerRisco);
 
             var (probabilidade, nivel) = await _probabilidadeFaltaService.CalcularProbabilidadeAsync(agendamento.PacienteId, agendamento.DataHoraConsulta);
 
-            return Ok(new
+            return Ok(new ProbabilidadeFaltaResponse
             {
                 AgendamentoId = agendamentoId,
                 Probabilidade = probabilidade,
