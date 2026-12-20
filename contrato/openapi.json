@@ -3815,6 +3815,19 @@
   "components": {
     "schemas": {
       "AgendamentoHistoricoResponse": {
+        "required": [
+          "agendamentoId",
+          "dataAnterior",
+          "dataNova",
+          "dtCriado",
+          "id",
+          "nomeRealizadoPor",
+          "observacao",
+          "realizadoPor",
+          "statusAnterior",
+          "statusNovo",
+          "tipoEvento"
+        ],
         "type": "object",
         "properties": {
           "id": {
@@ -3867,6 +3880,10 @@
         "additionalProperties": false
       },
       "AgendamentoPorDiaDto": {
+        "required": [
+          "data",
+          "total"
+        ],
         "type": "object",
         "properties": {
           "data": {
@@ -3913,6 +3930,27 @@
         "additionalProperties": false
       },
       "AgendamentoResponse": {
+        "required": [
+          "agendamentoOrigemId",
+          "dataHoraConsulta",
+          "dtCriado",
+          "especialidade",
+          "exigeResultadoPosterior",
+          "id",
+          "nivelProbabilidadeFalta",
+          "nomeProfissional",
+          "pacienteFotoBase64",
+          "pacienteId",
+          "pacienteNome",
+          "probabilidadeFalta",
+          "profissionalFotoBase64",
+          "profissionalId",
+          "resultadoDisponivel",
+          "resultadoRetirado",
+          "status",
+          "tipoConsulta",
+          "tipoProfissional"
+        ],
         "type": "object",
         "properties": {
           "id": {
@@ -3993,6 +4031,13 @@
         "additionalProperties": false
       },
       "AgendamentoResponsePagedResult": {
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "totalCount",
+          "totalPages"
+        ],
         "type": "object",
         "properties": {
           "items": {
@@ -4037,6 +4082,11 @@
         "additionalProperties": false
       },
       "AuditoriaIADto": {
+        "required": [
+          "bloqueados",
+          "totalInjecoes",
+          "totalUsoIndevido"
+        ],
         "type": "object",
         "properties": {
           "totalInjecoes": {
@@ -4055,6 +4105,16 @@
         "additionalProperties": false
       },
       "AusenciaResponse": {
+        "required": [
+          "data",
+          "dtCriado",
+          "id",
+          "motivo",
+          "profissional",
+          "profissionalId",
+          "registradoPor",
+          "tipoProfissional"
+        ],
         "type": "object",
         "properties": {
           "id": {
@@ -4139,6 +4199,11 @@
         "additionalProperties": false
       },
       "ComposicaoEscala": {
+        "required": [
+          "enfermeiras",
+          "escala",
+          "medicos"
+        ],
         "type": "object",
         "properties": {
           "escala": {
@@ -4185,6 +4250,15 @@
         "additionalProperties": false
       },
       "ConsultaARemarcar": {
+        "required": [
+          "dataHoraConsulta",
+          "id",
+          "motivo",
+          "paciente",
+          "profissional",
+          "profissionalId",
+          "tipoConsulta"
+        ],
         "type": "object",
         "properties": {
           "id": {
@@ -4232,6 +4306,17 @@
         "additionalProperties": false
       },
       "DashboardEstatisticasDto": {
+        "required": [
+          "agendamentosPorDia",
+          "agendamentosPorProfissional",
+          "agendamentosPorStatus",
+          "auditoriaIA",
+          "especialidadesMaisProcuradas",
+          "fluxoExames",
+          "pacientesNovosVsRecorrentes",
+          "taxaAbsenteismo",
+          "totalAgendamentos"
+        ],
         "type": "object",
         "properties": {
           "totalAgendamentos": {
@@ -4302,6 +4387,10 @@
         "additionalProperties": false
       },
       "DetalhesProfissionalDto": {
+        "required": [
+          "distribuicaoPorStatus",
+          "ultimosAgendamentos"
+        ],
         "type": "object",
         "properties": {
           "distribuicaoPorStatus": {
@@ -4323,6 +4412,12 @@
         "additionalProperties": false
       },
       "DiaDoProfissional": {
+        "required": [
+          "ausencia",
+          "consultas",
+          "data",
+          "plantao"
+        ],
         "type": "object",
         "properties": {
           "data": {
@@ -4343,6 +4438,15 @@
         "additionalProperties": false
       },
       "EscalaDiaResponse": {
+        "required": [
+          "ausencias",
+          "consultasARemarcar",
+          "data",
+          "enfermeiras",
+          "escala",
+          "medicos",
+          "profissionais"
+        ],
         "type": "object",
         "properties": {
           "data": {
@@ -4382,6 +4486,14 @@
         "additionalProperties": false
       },
       "EscalaDiaResumo": {
+        "required": [
+          "ausencias",
+          "consultasARemarcar",
+          "data",
+          "enfermeiras",
+          "escala",
+          "medicos"
+        ],
         "type": "object",
         "properties": {
           "data": {
@@ -4412,6 +4524,13 @@
         "additionalProperties": false
       },
       "EscalaMesResponse": {
+        "required": [
+          "ano",
+          "composicao",
+          "dias",
+          "hoje",
+          "mes"
+        ],
         "type": "object",
         "properties": {
           "ano": {
@@ -4443,6 +4562,14 @@
         "additionalProperties": false
       },
       "EscalaProfissionalResponse": {
+        "required": [
+          "dias",
+          "escala",
+          "id",
+          "inicioPlantoes",
+          "nome",
+          "tipo"
+        ],
         "type": "object",
         "properties": {
           "id": {
@@ -4476,6 +4603,9 @@
         "additionalProperties": false
       },
       "EspecialidadeDoPerfilResponse": {
+        "required": [
+          "id"
+        ],
         "type": "object",
         "properties": {
           "id": {
@@ -4486,6 +4616,10 @@
         "additionalProperties": false
       },
       "EspecialidadeRankingDto": {
+        "required": [
+          "nome",
+          "total"
+        ],
         "type": "object",
         "properties": {
           "nome": {
@@ -4500,6 +4634,10 @@
         "additionalProperties": false
       },
       "EspecialidadeResponse": {
+        "required": [
+          "id",
+          "nome"
+        ],
         "type": "object",
         "properties": {
           "id": {
@@ -4524,6 +4662,11 @@
         "additionalProperties": false
       },
       "FluxoExamesDto": {
+        "required": [
+          "liberados",
+          "pendentes",
+          "total"
+        ],
         "type": "object",
         "properties": {
           "total": {
@@ -4542,6 +4685,10 @@
         "additionalProperties": false
       },
       "FotoAtualizadaResponse": {
+        "required": [
+          "fotoBase64",
+          "mensagem"
+        ],
         "type": "object",
         "properties": {
           "mensagem": {
@@ -4556,6 +4703,13 @@
         "additionalProperties": false
       },
       "HistoricoSolicitacaoItem": {
+        "required": [
+          "dt",
+          "motivo",
+          "realizadoPor",
+          "statusAnterior",
+          "statusNovo"
+        ],
         "type": "object",
         "properties": {
           "statusAnterior": {
@@ -4596,6 +4750,17 @@
         "additionalProperties": false
       },
       "LoginResponse": {
+        "required": [
+          "fotoBase64",
+          "isAdmin",
+          "nome",
+          "pacienteId",
+          "profissionalId",
+          "refreshToken",
+          "tipoUsuario",
+          "token",
+          "usuarioId"
+        ],
         "type": "object",
         "properties": {
           "token": {
@@ -4639,6 +4804,9 @@
         "additionalProperties": false
       },
       "MensagemResponse": {
+        "required": [
+          "mensagem"
+        ],
         "type": "object",
         "properties": {
           "mensagem": {
@@ -4649,6 +4817,11 @@
         "additionalProperties": false
       },
       "ModeloDeclaracaoSaudeResponse": {
+        "required": [
+          "modeloId",
+          "nome",
+          "perguntas"
+        ],
         "type": "object",
         "properties": {
           "modeloId": {
@@ -4670,6 +4843,13 @@
         "additionalProperties": false
       },
       "ModeloDetalheResponse": {
+        "required": [
+          "id",
+          "modeloPadrao",
+          "nome",
+          "perguntas",
+          "possuiSolicitacoes"
+        ],
         "type": "object",
         "properties": {
           "id": {
@@ -4697,6 +4877,14 @@
         "additionalProperties": false
       },
       "ModeloResumoResponse": {
+        "required": [
+          "dtCriado",
+          "id",
+          "modeloPadrao",
+          "nome",
+          "possuiSolicitacoes",
+          "qtdPerguntas"
+        ],
         "type": "object",
         "properties": {
           "id": {
@@ -4725,6 +4913,15 @@
         "additionalProperties": false
       },
       "NotificacaoResponse": {
+        "required": [
+          "agendamentoId",
+          "dtCriado",
+          "id",
+          "lida",
+          "link",
+          "mensagem",
+          "titulo"
+        ],
         "type": "object",
         "properties": {
           "id": {
@@ -4784,6 +4981,21 @@
         "additionalProperties": false
       },
       "PacienteResponse": {
+        "required": [
+          "cpf",
+          "email",
+          "escala",
+          "fotoBase64",
+          "id",
+          "inicioPlantoes",
+          "isBanidoPermanente",
+          "nome",
+          "telefone",
+          "temProblemaMemoria",
+          "tipo",
+          "ultimoAcesso",
+          "usuarioId"
+        ],
         "type": "object",
         "properties": {
           "id": {
@@ -4844,6 +5056,13 @@
         "additionalProperties": false
       },
       "PacienteResponsePagedResult": {
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "totalCount",
+          "totalPages"
+        ],
         "type": "object",
         "properties": {
           "items": {
@@ -4874,6 +5093,11 @@
         "additionalProperties": false
       },
       "PacientesNovosVsRecorrentesDto": {
+        "required": [
+          "mes",
+          "novos",
+          "recorrentes"
+        ],
         "type": "object",
         "properties": {
           "mes": {
@@ -4892,6 +5116,12 @@
         "additionalProperties": false
       },
       "PaginaProfissionaisPlantao": {
+        "required": [
+          "itens",
+          "pagina",
+          "tamanhoPagina",
+          "total"
+        ],
         "type": "object",
         "properties": {
           "itens": {
@@ -4917,6 +5147,14 @@
         "additionalProperties": false
       },
       "PerfilResponse": {
+        "required": [
+          "cpf",
+          "email",
+          "fotoBase64",
+          "nome",
+          "telefone",
+          "tipo"
+        ],
         "type": "object",
         "properties": {
           "tipo": {
@@ -4980,6 +5218,11 @@
         "additionalProperties": false
       },
       "PerguntaAdminResponse": {
+        "required": [
+          "id",
+          "ordem",
+          "pergunta"
+        ],
         "type": "object",
         "properties": {
           "id": {
@@ -4998,6 +5241,11 @@
         "additionalProperties": false
       },
       "PerguntaDeclaracaoResponse": {
+        "required": [
+          "ordem",
+          "pergunta",
+          "perguntaId"
+        ],
         "type": "object",
         "properties": {
           "perguntaId": {
@@ -5044,6 +5292,11 @@
         "additionalProperties": false
       },
       "ProbabilidadeFaltaResponse": {
+        "required": [
+          "agendamentoId",
+          "nivel",
+          "probabilidade"
+        ],
         "type": "object",
         "properties": {
           "agendamentoId": {
@@ -5062,6 +5315,16 @@
         "additionalProperties": false
       },
       "ProfissionalAtualizadoResponse": {
+        "required": [
+          "cpf",
+          "email",
+          "escala",
+          "id",
+          "inicioPlantoes",
+          "nome",
+          "telefone",
+          "tipoProfissional"
+        ],
         "type": "object",
         "properties": {
           "id": {
@@ -5100,6 +5363,11 @@
         "additionalProperties": false
       },
       "ProfissionalCargaDto": {
+        "required": [
+          "id",
+          "nome",
+          "total"
+        ],
         "type": "object",
         "properties": {
           "id": {
@@ -5118,6 +5386,13 @@
         "additionalProperties": false
       },
       "ProfissionalPlantao": {
+        "required": [
+          "ausencia",
+          "consultas",
+          "id",
+          "nome",
+          "tipo"
+        ],
         "type": "object",
         "properties": {
           "id": {
@@ -5143,6 +5418,16 @@
         "additionalProperties": false
       },
       "ProfissionalResponse": {
+        "required": [
+          "crm",
+          "email",
+          "escala",
+          "id",
+          "inicioPlantoes",
+          "nome",
+          "tipoProfissional",
+          "ufCrm"
+        ],
         "type": "object",
         "properties": {
           "id": {
@@ -5181,6 +5466,11 @@
         "additionalProperties": false
       },
       "ProfissionalResumo": {
+        "required": [
+          "id",
+          "nome",
+          "tipo"
+        ],
         "type": "object",
         "properties": {
           "id": {
@@ -5278,6 +5568,10 @@
         "additionalProperties": false
       },
       "RegistrarAusenciaResponse": {
+        "required": [
+          "ausencia",
+          "consultasARemarcar"
+        ],
         "type": "object",
         "properties": {
           "ausencia": {
@@ -5325,6 +5619,12 @@
         "additionalProperties": false
       },
       "RespostaAdminItem": {
+        "required": [
+          "detalhe",
+          "ordem",
+          "pergunta",
+          "resposta"
+        ],
         "type": "object",
         "properties": {
           "pergunta": {
@@ -5373,6 +5673,23 @@
         "additionalProperties": false
       },
       "SolicitacaoAdminResponse": {
+        "required": [
+          "cpf",
+          "decididaEm",
+          "decididaPor",
+          "dtCriado",
+          "email",
+          "historico",
+          "motivoNaoRetificavel",
+          "motivoRecusa",
+          "nome",
+          "podeRetificar",
+          "respostas",
+          "solicitacaoId",
+          "status",
+          "telefone",
+          "temProblemaMemoria"
+        ],
         "type": "object",
         "properties": {
           "solicitacaoId": {
@@ -5487,6 +5804,17 @@
         "additionalProperties": false
       },
       "SolicitacoesPaginadasResponse": {
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "totalAprovadas",
+          "totalCount",
+          "totalEmAnalise",
+          "totalPages",
+          "totalRecusadas",
+          "totalRequerApoio"
+        ],
         "type": "object",
         "properties": {
           "items": {
@@ -5607,6 +5935,11 @@
         "additionalProperties": false
       },
       "UltimoAgendamentoDto": {
+        "required": [
+          "data",
+          "paciente",
+          "status"
+        ],
         "type": "object",
         "properties": {
           "data": {
@@ -5625,6 +5958,13 @@
         "additionalProperties": false
       },
       "UsuarioResponse": {
+        "required": [
+          "cpf",
+          "email",
+          "id",
+          "nome",
+          "tipoUsuario"
+        ],
         "type": "object",
         "properties": {
           "id": {
@@ -5665,6 +6005,9 @@
         "additionalProperties": false
       },
       "ValidarCodigoResponse": {
+        "required": [
+          "resetToken"
+        ],
         "type": "object",
         "properties": {
           "resetToken": {
@@ -5675,6 +6018,9 @@
         "additionalProperties": false
       },
       "VerificacaoEmailTokenResponse": {
+        "required": [
+          "token"
+        ],
         "type": "object",
         "properties": {
           "token": {
@@ -5685,6 +6031,21 @@
         "additionalProperties": false
       },
       "ViolacaoIaResponse": {
+        "required": [
+          "banidoPermanente",
+          "contaBloqueadaAte",
+          "dtCriado",
+          "iaBloqueadaAte",
+          "id",
+          "pacienteCpf",
+          "pacienteFotoBase64",
+          "pacienteId",
+          "pacienteNome",
+          "pacienteTipo",
+          "penalidadeRemovidaAguardandoLogin",
+          "textoInserido",
+          "tipoViolacao"
+        ],
         "type": "object",
         "properties": {
           "id": {
@@ -5743,6 +6104,13 @@
         "additionalProperties": false
       },
       "ViolacaoIaResumoResponse": {
+        "required": [
+          "dtCriado",
+          "id",
+          "pacienteId",
+          "textoInserido",
+          "tipoViolacao"
+        ],
         "type": "object",
         "properties": {
           "id": {

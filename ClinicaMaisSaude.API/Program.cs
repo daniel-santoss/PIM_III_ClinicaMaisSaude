@@ -13,6 +13,7 @@ using ClinicaMaisSaude.API.Services;
 using ClinicaMaisSaude.API.Hubs;
 using ClinicaMaisSaude.API.Converters;
 using ClinicaMaisSaude.API.Middleware;
+using ClinicaMaisSaude.API.OpenApi;
 using ClinicaMaisSaude.Infrastructure.Repositories;
 using FluentValidation;
 using FluentValidation.AspNetCore;
@@ -23,8 +24,8 @@ using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
-using System.Text;
 using System.Reflection;
+using System.Text;
 using System.Threading.RateLimiting;
 
 QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community;
@@ -116,6 +117,8 @@ builder.Services.AddSwaggerGen(c =>
     {
         [new OpenApiSecuritySchemeReference("Bearer", documento)] = []
     });
+    // Campos que a API sempre envia nas respostas saem como obrigatórios no contrato (ADR 0013).
+    c.SchemaFilter<CamposSempreEnviadosSchemaFilter>();
 });
 
 // Formato único de erro (docs/adr/0006): exceções, validação, 401/403/404/429 e conta bloqueada
