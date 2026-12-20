@@ -24,11 +24,17 @@ using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using System.Text;
+using System.Reflection;
 using System.Threading.RateLimiting;
 
 QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// O build gera o openapi.json executando este Program e subindo o host (docs/adr/0013). Nessa hora não há
+// banco nem segredos, então a validação de configuração na subida, o serviço em segundo plano e o seed
+// ficam de fora. Fora dessa geração, nada muda.
+var gerandoOpenApiNoBuild = Assembly.GetEntryAssembly()?.GetName().Name == "GetDocument.Insider";
 
 // Fora de desenvolvimento, logs em JSON no stdout (o formato que provedores de nuvem e containers
 // indexam). IncludeScopes põe o TraceId da requisição em cada linha; o mesmo id volta no cabeçalho
@@ -193,18 +199,15 @@ builder.Services.AddHealthChecks()
 
 // Configurações validadas na subida (docs/adr/0007): sem o segredo do JWT, com limites fora da faixa
 // ou sem o pepper dos códigos, a API nem inicia e o log diz qual chave falta.
-builder.Services.AddOptions<ConfiguracaoJwt>()
-    .Bind(builder.Configuration.GetSection(ConfiguracaoJwt.Secao))
-    .ValidateDataAnnotations()
-    .ValidateOnStart();
-builder.Services.AddOptions<ConfiguracaoAgendamento>()
-    .Bind(builder.Configuration.GetSection(ConfiguracaoAgendamento.Secao))
-    .ValidateDataAnnotations()
-    .ValidateOnStart();
-builder.Services.AddOptions<ConfiguracaoSeguranca>()
-    .Bind(builder.Configuration.GetSection(ConfiguracaoSeguranca.Secao))
-    .ValidateDataAnnotations()
-    .ValidateOnStart();
+void Configuracao<T>(string secao) where T : class
+{
+    var opcoes = builder.Services.AddOptions<T>().Bind(builder.Configuration.GetSection(secao)).ValidateDataAnnotations();
+    if (!gerandoOpenApiNoBuild)
+        opcoes.ValidateOnStart();
+}
+Configuracao<ConfiguracaoJwt>(ConfiguracaoJwt.Secao);
+Configuracao<ConfiguracaoAgendamento>(ConfiguracaoAgendamento.Secao);
+Configuracao<ConfiguracaoSeguranca>(ConfiguracaoSeguranca.Secao);
 
 // Configuração do JWT Authentication. Os parâmetros que dependem da ConfiguracaoJwt são lidos dela
 // (já validada), e não direto do IConfiguration.
@@ -312,7 +315,8 @@ builder.Services.AddScoped<IDashboardService, DashboardService>();
 builder.Services.AddScoped<ITriagemIaGateway, GeminiTriagemGateway>();
 builder.Services.AddScoped<IConsultaService, ConsultaService>();
 
-builder.Services.AddHostedService<NotificacaoBackgroundService>();
+if (!gerandoOpenApiNoBuild)
+    builder.Services.AddHostedService<NotificacaoBackgroundService>();
 
 var app = builder.Build();
 
@@ -369,8 +373,9 @@ app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = check 
 app.MapHub<NotificacaoHub>("/hubs/notificacoes");
 
 // Garante o administrador inicial (senha vinda da configuração; ver AdminSeeder).
-using (var scope = app.Services.CreateScope())
+if (!gerandoOpenApiNoBuild)
 {
+    using var scope = app.Services.CreateScope();
     var services = scope.ServiceProvider;
     await AdminSeeder.SeedAdminAsync(
         services.GetRequiredService<ClinicaDbContext>(),

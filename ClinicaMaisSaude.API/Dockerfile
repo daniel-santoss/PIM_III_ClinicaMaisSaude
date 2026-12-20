@@ -16,9 +16,10 @@ COPY ClinicaMaisSaude.Infrastructure/*.csproj ClinicaMaisSaude.Infrastructure/
 COPY ClinicaMaisSaude.API/*.csproj ClinicaMaisSaude.API/
 RUN dotnet restore ClinicaMaisSaude.API/ClinicaMaisSaude.API.csproj
 
-# Código + publish (self-contained=false; usa o runtime da imagem base).
+# Código + publish (self-contained=false; usa o runtime da imagem base). O openapi.json não é
+# gerado aqui: ele já vem commitado em contrato/ (ADR 0013).
 COPY . .
-RUN dotnet publish ClinicaMaisSaude.API/ClinicaMaisSaude.API.csproj -c Release -o /app/publish --no-restore
+RUN dotnet publish ClinicaMaisSaude.API/ClinicaMaisSaude.API.csproj -c Release -o /app/publish --no-restore -p:OpenApiGenerateDocumentsOnBuild=false
 
 # ---------- runtime ----------
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime

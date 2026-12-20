@@ -53,6 +53,15 @@ jobs:
       - name: Build (Release)
         run: dotnet build ClinicaMaisSaude.slnx --no-restore -c Release
 
+      # O build regera contrato/openapi.json (ADR 0013). Se ele mudou, o PR mudou o contrato da API
+      # sem commitar o arquivo, e os tipos do web e do mobile ficariam desatualizados.
+      - name: Contrato da API (contrato/openapi.json) commitado e atualizado
+        run: |
+          if ! git diff --exit-code -- contrato/ || [ -n "$(git status --porcelain -- contrato/)" ]; then
+            echo "::error::O contrato da API mudou. Rode 'dotnet build' e commite contrato/openapi.json (ver docs/adr/0013)."
+            exit 1
+          fi
+
       - name: Testes (unitários, arquitetura e SQL Server)
         run: dotnet test ClinicaMaisSaude.slnx --no-build -c Release --verbosity normal
         env:
