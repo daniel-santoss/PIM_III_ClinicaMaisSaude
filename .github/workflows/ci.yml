@@ -82,6 +82,9 @@ jobs:
       - name: Lint (ESLint)
         run: npm run lint
 
+      - name: Testes (Vitest)
+        run: npm test
+
       - name: Build (tsc + vite)
         run: npm run build
 
