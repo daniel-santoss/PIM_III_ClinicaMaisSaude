@@ -6,6 +6,7 @@ using ClinicaMaisSaude.Application.DTOs.Agendamento;
 using ClinicaMaisSaude.Application.DTOs.Auth;
 using ClinicaMaisSaude.Application.Interfaces;
 using ClinicaMaisSaude.Application.Services;
+using ClinicaMaisSaude.Application.Services.Agendamentos;
 using ClinicaMaisSaude.Domain.Common;
 using ClinicaMaisSaude.Domain.Constants;
 using ClinicaMaisSaude.Domain.Entities;
@@ -88,25 +89,30 @@ namespace ClinicaMaisSaude.Infrastructure.Tests.Agendamentos
                 throw new InvalidOperationException($"Cadastro de teste falhou: {resultado.Mensagem}");
         }
 
-        /// <summary>Serviço de agendamento montado como na API, com um DbContext novo.</summary>
-        public IAgendamentoService Agendamentos()
+        // Os três serviços montados como no Program.cs, cada chamada com um DbContext novo.
+        public IAgendamentoService Agendamentos() => Montar().Agendamentos;
+        public ICicloAgendamentoService Ciclo() => Montar().Ciclo;
+        public IAgendaService Agenda() => Montar().Agenda;
+
+        private (IAgendamentoService Agendamentos, ICicloAgendamentoService Ciclo, IAgendaService Agenda) Montar()
         {
             var db = Banco.NovoContexto();
             var agendamentos = new AgendamentoRepository(db);
             var pacientes = new PacienteRepository(db);
             var profissionais = new ProfissionalRepository(db);
             var conflitos = new ConflitoHorarioService(agendamentos);
-            return new AgendamentoService(
-                agendamentos,
-                pacientes,
-                profissionais,
-                new UsuarioRepository(db),
-                new ProbabilidadeFaltaService(agendamentos, pacientes),
-                new NotificacaoRepository(db, new NotificadorSemTempoReal()),
-                conflitos,
-                new DelegacaoProfissionalService(profissionais, agendamentos, conflitos),
-                new UnitOfWork(db),
-                Options.Create(new ConfiguracaoAgendamento()));
+            var probabilidade = new ProbabilidadeFaltaService(agendamentos, pacientes);
+            var unidade = new UnitOfWork(db);
+            var horarios = new RegrasDeHorarioAgendamento(profissionais, conflitos,
+                new DelegacaoProfissionalService(profissionais, agendamentos, conflitos));
+            var avisos = new NotificacoesDeAgendamento(new NotificacaoRepository(db, new NotificadorSemTempoReal()));
+            var resposta = new RespostaDeAgendamento(pacientes, profissionais, probabilidade);
+
+            return (
+                new AgendamentoService(agendamentos, pacientes, profissionais, probabilidade, unidade, horarios, avisos, resposta,
+                    Options.Create(new ConfiguracaoAgendamento())),
+                new CicloAgendamentoService(agendamentos, pacientes, profissionais, unidade, avisos, resposta),
+                new AgendaService(agendamentos, profissionais, new UsuarioRepository(db), conflitos, resposta));
         }
 
         /// <summary>DbContext novo para conferir o que ficou gravado.</summary>

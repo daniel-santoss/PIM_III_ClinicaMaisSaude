@@ -175,7 +175,7 @@ namespace ClinicaMaisSaude.Infrastructure.Tests.Agendamentos
             using var c = await CenarioAgenda.CriarAsync();
             var a = await c.Agendamentos().AdicionarAsync(c.ConsultaMedica(c.Em(c.DiaDePlantao, 9)), c.PacienteUsuarioId);
 
-            var r = await c.Agendamentos().AlterarStatusAsync(a.Id, (int)StatusAgendamento.Cancelado, c.PacienteUsuarioId);
+            var r = await c.Ciclo().AlterarStatusAsync(a.Id, (int)StatusAgendamento.Cancelado, c.PacienteUsuarioId);
 
             Assert.Equal("Cancelado", r.Status);
             using var db = c.Ler();
@@ -190,7 +190,7 @@ namespace ClinicaMaisSaude.Infrastructure.Tests.Agendamentos
             using var c = await CenarioAgenda.CriarAsync();
             var a = await c.Agendamentos().AdicionarAsync(c.ConsultaMedica(c.Em(c.DiaDePlantao, 9)), c.PacienteUsuarioId);
 
-            var erro = await Falha<ValidationException>(() => c.Agendamentos().AlterarStatusAsync(a.Id, 99, c.PacienteUsuarioId));
+            var erro = await Falha<ValidationException>(() => c.Ciclo().AlterarStatusAsync(a.Id, 99, c.PacienteUsuarioId));
 
             Assert.Equal("Status inválido.", erro.Message);
         }
@@ -201,8 +201,8 @@ namespace ClinicaMaisSaude.Infrastructure.Tests.Agendamentos
             using var c = await CenarioAgenda.CriarAsync();
             var a = await c.Agendamentos().AdicionarAsync(c.ConsultaMedica(c.Em(c.DiaDePlantao, 9)), c.PacienteUsuarioId);
 
-            await c.Agendamentos().DeletarAsync(a.Id, c.EnfermeiraUsuarioId);
-            await c.Agendamentos().DeletarAsync(a.Id, c.EnfermeiraUsuarioId);
+            await c.Ciclo().DeletarAsync(a.Id, c.EnfermeiraUsuarioId);
+            await c.Ciclo().DeletarAsync(a.Id, c.EnfermeiraUsuarioId);
 
             using var db = c.Ler();
             Assert.Equal(StatusAgendamento.Cancelado, db.Agendamentos.Single(x => x.Id == a.Id).Status);
@@ -215,7 +215,7 @@ namespace ClinicaMaisSaude.Infrastructure.Tests.Agendamentos
             using var c = await CenarioAgenda.CriarAsync();
             var a = await c.Agendamentos().AdicionarAsync(c.ConsultaMedica(c.Em(c.DiaDePlantao, 9)), c.PacienteUsuarioId);
 
-            var erro = await Falha<BusinessRuleException>(() => c.Agendamentos().ConcluirExameAsync(a.Id, false, c.EnfermeiraUsuarioId));
+            var erro = await Falha<BusinessRuleException>(() => c.Ciclo().ConcluirExameAsync(a.Id, false, c.EnfermeiraUsuarioId));
 
             Assert.Equal("Endpoint exclusivo para exames.", erro.Message);
         }
@@ -226,7 +226,7 @@ namespace ClinicaMaisSaude.Infrastructure.Tests.Agendamentos
             using var c = await CenarioAgenda.CriarAsync();
             var exame = await c.Agendamentos().AdicionarAsync(c.Exame(c.Em(c.DiaDePlantao, 9)), c.EnfermeiraUsuarioId);
 
-            var erro = await Falha<BusinessRuleException>(() => c.Agendamentos().MarcarResultadoDisponivelAsync(exame.Id));
+            var erro = await Falha<BusinessRuleException>(() => c.Ciclo().MarcarResultadoDisponivelAsync(exame.Id));
 
             Assert.Equal(c.EnfermeiraId, exame.ProfissionalId);
             Assert.Equal("O exame precisa estar finalizado para marcar resultado disponível.", erro.Message);
@@ -257,7 +257,7 @@ namespace ClinicaMaisSaude.Infrastructure.Tests.Agendamentos
         {
             using var c = await CenarioAgenda.CriarAsync();
             var a = await c.Agendamentos().AdicionarAsync(c.ConsultaMedica(c.Em(c.DiaDePlantao, 9)), c.PacienteUsuarioId);
-            await c.Agendamentos().AlterarStatusAsync(a.Id, (int)StatusAgendamento.Cancelado, c.PacienteUsuarioId);
+            await c.Ciclo().AlterarStatusAsync(a.Id, (int)StatusAgendamento.Cancelado, c.PacienteUsuarioId);
 
             var erro = await Falha<BusinessRuleException>(() => c.Agendamentos().RemarcarAsync(a.Id,
                 new RemarcarAgendamentoRequest { NovaDataHora = c.Em(c.DiaDePlantao.AddDays(2), 9), Observacao = "Tentativa" }, c.PacienteUsuarioId));
@@ -284,10 +284,10 @@ namespace ClinicaMaisSaude.Infrastructure.Tests.Agendamentos
         {
             using var c = await CenarioAgenda.CriarAsync();
             var consulta = (int)TipoConsulta.ConsultaMedica;
-            var antes = await c.Agendamentos().ObterHorariosDisponiveisAsync(c.DiaDePlantao, consulta);
+            var antes = await c.Agenda().ObterHorariosDisponiveisAsync(c.DiaDePlantao, consulta);
 
             await c.Agendamentos().AdicionarAsync(c.ConsultaMedica(c.Em(c.DiaDePlantao, 9)), c.PacienteUsuarioId);
-            var depois = await c.Agendamentos().ObterHorariosDisponiveisAsync(c.DiaDePlantao, consulta);
+            var depois = await c.Agenda().ObterHorariosDisponiveisAsync(c.DiaDePlantao, consulta);
 
             Assert.Contains("09:00", antes);
             Assert.DoesNotContain("12:00", antes); // pausa do almoço
@@ -300,7 +300,7 @@ namespace ClinicaMaisSaude.Infrastructure.Tests.Agendamentos
         {
             using var c = await CenarioAgenda.CriarAsync();
 
-            var horarios = await c.Agendamentos().ObterHorariosDisponiveisAsync(c.DiaDeFolga, (int)TipoConsulta.ConsultaMedica);
+            var horarios = await c.Agenda().ObterHorariosDisponiveisAsync(c.DiaDeFolga, (int)TipoConsulta.ConsultaMedica);
 
             Assert.Empty(horarios);
         }
@@ -310,7 +310,7 @@ namespace ClinicaMaisSaude.Infrastructure.Tests.Agendamentos
         {
             using var c = await CenarioAgenda.CriarAsync();
 
-            var erro = await Falha<NotFoundException>(() => c.Agendamentos().BuscarPorIdAsync(Guid.NewGuid()));
+            var erro = await Falha<NotFoundException>(() => c.Agenda().BuscarPorIdAsync(Guid.NewGuid()));
 
             Assert.Equal("Agendamento não encontrado.", erro.Message);
         }
@@ -320,9 +320,9 @@ namespace ClinicaMaisSaude.Infrastructure.Tests.Agendamentos
         {
             using var c = await CenarioAgenda.CriarAsync();
             var a = await c.Agendamentos().AdicionarAsync(c.ConsultaMedica(c.Em(c.DiaDePlantao, 9)), c.PacienteUsuarioId);
-            await c.Agendamentos().AlterarStatusAsync(a.Id, (int)StatusAgendamento.Cancelado, c.EnfermeiraUsuarioId);
+            await c.Ciclo().AlterarStatusAsync(a.Id, (int)StatusAgendamento.Cancelado, c.EnfermeiraUsuarioId);
 
-            var historico = (await c.Agendamentos().ObterHistoricoAsync(a.Id)).ToList();
+            var historico = (await c.Agenda().ObterHistoricoAsync(a.Id)).ToList();
 
             Assert.Equal(2, historico.Count);
             Assert.Contains(historico, h => h.TipoEvento == "Criacao" && h.NomeRealizadoPor == "Maria Paciente");

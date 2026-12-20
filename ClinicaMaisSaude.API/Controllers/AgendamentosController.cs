@@ -20,12 +20,17 @@ namespace ClinicaMaisSaude.API.Controllers
     public class AgendamentosController : ClinicaControllerBase
     {
         private readonly IAgendamentoService _agendamentoService;
+        private readonly ICicloAgendamentoService _ciclo;
+        private readonly IAgendaService _agenda;
         private readonly IProbabilidadeFaltaService _probabilidadeFaltaService;
         private readonly IAuthorizationService _authorizationService;
 
-        public AgendamentosController(IAgendamentoService agendamentoService, IProbabilidadeFaltaService probabilidadeFaltaService, IAuthorizationService authorizationService)
+        public AgendamentosController(IAgendamentoService agendamentoService, ICicloAgendamentoService ciclo, IAgendaService agenda,
+            IProbabilidadeFaltaService probabilidadeFaltaService, IAuthorizationService authorizationService)
         {
             _agendamentoService = agendamentoService;
+            _ciclo = ciclo;
+            _agenda = agenda;
             _probabilidadeFaltaService = probabilidadeFaltaService;
             _authorizationService = authorizationService;
         }
@@ -35,7 +40,7 @@ namespace ClinicaMaisSaude.API.Controllers
         // Sem permissão também responde 404 (e não 403), para não revelar que o agendamento existe.
         private async Task<AgendamentoResponse> BuscarAutorizadoAsync(Guid id, OperationAuthorizationRequirement operacao)
         {
-            var agendamento = await _agendamentoService.BuscarPorIdAsync(id);
+            var agendamento = await _agenda.BuscarPorIdAsync(id);
             var autorizacao = await _authorizationService.AuthorizeAsync(User, agendamento, operacao);
             if (!autorizacao.Succeeded)
                 throw new NotFoundException("Agendamento não encontrado.");
@@ -70,7 +75,7 @@ namespace ClinicaMaisSaude.API.Controllers
                 filtroProf = ProfissionalIdToken;
             // Admin: sem filtro de ID, vê tudo (sujeito aos parâmetros de busca)
 
-            var result = await _agendamentoService.ObterTodosPaginadoAsync(page, pageSize, filtroProf, filtroPac, busca, data, status, riscoAltoApenas, ordem);
+            var result = await _agenda.ObterTodosPaginadoAsync(page, pageSize, filtroProf, filtroPac, busca, data, status, riscoAltoApenas, ordem);
             return Ok(result);
         }
 
@@ -84,7 +89,7 @@ namespace ClinicaMaisSaude.API.Controllers
         [HttpGet("horarios-disponiveis")]
         public async Task<IActionResult> ObterHorariosDisponiveis([FromQuery] DateTime data, [FromQuery] int tipoConsulta, [FromQuery] int? especialidadeId = null, [FromQuery] Guid? origemId = null, [FromQuery] Guid? profissionalId = null)
         {
-            var horarios = await _agendamentoService.ObterHorariosDisponiveisAsync(data, tipoConsulta, especialidadeId, origemId, profissionalId);
+            var horarios = await _agenda.ObterHorariosDisponiveisAsync(data, tipoConsulta, especialidadeId, origemId, profissionalId);
             return Ok(horarios);
         }
 
@@ -92,7 +97,7 @@ namespace ClinicaMaisSaude.API.Controllers
         [HttpGet("dias-disponiveis")]
         public async Task<IActionResult> ObterDiasDisponiveis([FromQuery] int ano, [FromQuery] int mes, [FromQuery] int tipoConsulta, [FromQuery] int? especialidadeId = null, [FromQuery] Guid? origemId = null, [FromQuery] Guid? profissionalId = null)
         {
-            var dias = await _agendamentoService.ObterDiasDisponiveisAsync(ano, mes, tipoConsulta, especialidadeId, origemId, profissionalId);
+            var dias = await _agenda.ObterDiasDisponiveisAsync(ano, mes, tipoConsulta, especialidadeId, origemId, profissionalId);
             return Ok(dias);
         }
 
@@ -115,7 +120,7 @@ namespace ClinicaMaisSaude.API.Controllers
 
             await BuscarAutorizadoAsync(id, OperacoesAgendamento.AlterarStatus);
 
-            var resultado = await _agendamentoService.AlterarStatusAsync(id, novoStatus, UsuarioLogadoId);
+            var resultado = await _ciclo.AlterarStatusAsync(id, novoStatus, UsuarioLogadoId);
             return Ok(resultado);
         }
 
@@ -134,7 +139,7 @@ namespace ClinicaMaisSaude.API.Controllers
         public async Task<IActionResult> DeletarAgendamento(Guid id)
         {
             await BuscarAutorizadoAsync(id, OperacoesAgendamento.Gerenciar);
-            await _agendamentoService.DeletarAsync(id, UsuarioLogadoId);
+            await _ciclo.DeletarAsync(id, UsuarioLogadoId);
             return NoContent();
         }
 
@@ -142,7 +147,7 @@ namespace ClinicaMaisSaude.API.Controllers
         public async Task<IActionResult> ObterHistorico(Guid id)
         {
             await BuscarAutorizadoAsync(id, OperacoesAgendamento.Ler);
-            var historico = await _agendamentoService.ObterHistoricoAsync(id);
+            var historico = await _agenda.ObterHistoricoAsync(id);
             return Ok(historico);
         }
 
@@ -151,7 +156,7 @@ namespace ClinicaMaisSaude.API.Controllers
         public async Task<IActionResult> ConcluirExame(Guid id, [FromBody] bool exigeResultadoPosterior)
         {
             await BuscarAutorizadoAsync(id, OperacoesAgendamento.Gerenciar);
-            await _agendamentoService.ConcluirExameAsync(id, exigeResultadoPosterior, UsuarioLogadoId);
+            await _ciclo.ConcluirExameAsync(id, exigeResultadoPosterior, UsuarioLogadoId);
             return Ok(new { Mensagem = "Exame concluído." });
         }
 
@@ -160,7 +165,7 @@ namespace ClinicaMaisSaude.API.Controllers
         public async Task<IActionResult> MarcarResultadoDisponivel(Guid id)
         {
             await BuscarAutorizadoAsync(id, OperacoesAgendamento.Gerenciar);
-            await _agendamentoService.MarcarResultadoDisponivelAsync(id);
+            await _ciclo.MarcarResultadoDisponivelAsync(id);
             return Ok(new { Mensagem = "Resultado marcado como disponível." });
         }
 
@@ -169,7 +174,7 @@ namespace ClinicaMaisSaude.API.Controllers
         public async Task<IActionResult> MarcarResultadoRetirado(Guid id)
         {
             await BuscarAutorizadoAsync(id, OperacoesAgendamento.Gerenciar);
-            await _agendamentoService.MarcarResultadoRetiradoAsync(id);
+            await _ciclo.MarcarResultadoRetiradoAsync(id);
             return Ok(new { Mensagem = "Resultado marcado como retirado." });
         }
 

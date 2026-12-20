@@ -1,6 +1,7 @@
 using ClinicaMaisSaude.Application.Configuracao;
 using ClinicaMaisSaude.Application.Interfaces;
 using ClinicaMaisSaude.Application.Services;
+using ClinicaMaisSaude.Application.Services.Agendamentos;
 using ClinicaMaisSaude.Infrastructure.Services;
 using ClinicaMaisSaude.Infrastructure.Gateways;
 using ClinicaMaisSaude.Application.Validators;
@@ -282,7 +283,14 @@ builder.Services.AddScoped<IUsuarioRepository, UsuarioRepository>();
 builder.Services.AddScoped<IPacienteService, PacienteService>();
 builder.Services.AddScoped<IConflitoHorarioService, ConflitoHorarioService>();
 builder.Services.AddScoped<IDelegacaoProfissionalService, DelegacaoProfissionalService>();
+// Agendamento dividido por responsabilidade (docs/adr/0011): agendar/remarcar, ciclo de vida e leitura,
+// mais as peças de regra que eles compartilham.
+builder.Services.AddScoped<RegrasDeHorarioAgendamento>();
+builder.Services.AddScoped<NotificacoesDeAgendamento>();
+builder.Services.AddScoped<RespostaDeAgendamento>();
 builder.Services.AddScoped<IAgendamentoService, AgendamentoService>();
+builder.Services.AddScoped<ICicloAgendamentoService, CicloAgendamentoService>();
+builder.Services.AddScoped<IAgendaService, AgendaService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<ICadastroService, CadastroService>();
 builder.Services.AddScoped<IAutoCadastroService, AutoCadastroService>();
