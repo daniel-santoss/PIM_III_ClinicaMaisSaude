@@ -156,7 +156,7 @@ Restrições encontradas e como foram contornadas:
   Dockerfile instala. Na inicialização, a API registra no log de qual base o fuso saiu.
 - O build de imagem no Azure (ACR Tasks) é bloqueado nesse tipo de assinatura → a imagem é buildada no
   **GitHub Actions** e publicada no **GHCR**; o App Service puxa de lá.
-- Tudo é reproduzível pelos scripts em [`infra/azure/`](../../infra/azure/README.md).
+- Tudo é reproduzível pelos scripts em [`arquivo-morto/infra-azure/`](../../arquivo-morto/infra-azure/README.md).
 
 ---
 
@@ -218,6 +218,10 @@ O plano de observabilidade combina o que já existe no código com os recursos d
 
 ## 9. Publicação
 
+> **Ambiente desativado em 20/12/2026.** A hospedagem no Azure foi temporária, só para a entrega e a
+> apresentação do PIM IV. O grupo de recursos foi apagado, as URLs abaixo não respondem mais e os scripts
+> foram para [`arquivo-morto/infra-azure/`](../../arquivo-morto/infra-azure/README.md).
+
 Publicado em 25/10/2026 e republicado em 10/11/2026 em outra assinatura (ver a lição no §5):
 
 | | Endereço |
@@ -229,7 +233,7 @@ Publicado em 25/10/2026 e republicado em 10/11/2026 em outra assinatura (ver a l
 - [x] Provedor escolhido e conta criada (§5).
 - [x] Banco gerenciado provisionado e migrations aplicadas.
 - [x] Segredos nas configurações do App Service (gerados pelo script ou copiados do `user-secrets`).
-- [x] Imagem da API pelo `cd.yml` (GHCR); troca do container e migrations pelo `infra/azure/publicar.ps1`.
+- [x] Imagem da API pelo `cd.yml` (GHCR); troca do container e migrations pelo `arquivo-morto/infra-azure/publicar.ps1`.
 - [x] `VITE_API_URL` e `EXPO_PUBLIC_API_URL` apontando para a URL pública.
 - [ ] APK pelo EAS (app instalável no Android).
 - [ ] Automatizar no `cd.yml` a troca do container e as migrations (hoje são passos do script local).

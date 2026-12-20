@@ -140,7 +140,7 @@ Registro dos *sprints* executados, derivado do histórico real de commits (abr�
 ## Sprint 12 — Publicação em Nuvem (25–26/out/2026)
 **Meta:** colocar o sistema no ar e preparar a demonstração.
 - E8-05 — **publicação no Azure**: App Service B1 (API), Azure SQL gratuito, Static Web Apps (portal e app
-  web), imagem gerada pelo GitHub Actions no GHCR; scripts reproduzíveis em `infra/azure/`.
+  web), imagem gerada pelo GitHub Actions no GHCR; scripts reproduzíveis em `arquivo-morto/infra-azure/`.
 - E6-09 — versão web do app mobile (SPA com largura de celular).
 - Pacotes com vulnerabilidades conhecidas atualizados; botão *Authorize* no Swagger.
 - E4-10 — fila de solicitações paginada com busca e DS recolhida.

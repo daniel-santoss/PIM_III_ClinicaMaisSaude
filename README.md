@@ -122,7 +122,7 @@ graph TD
 | [`requisitos_e_regras.md`](requisitos_e_regras.md) | Requisitos funcionais/não funcionais e regras de negócio |
 | [`clinica-context.md`](clinica-context.md) | Convenções de código e de trabalho |
 | [`DEPLOY.md`](DEPLOY.md) | Variáveis de ambiente, Docker e checklist de publicação |
-| [`infra/azure/`](infra/azure/README.md) | Scripts de publicação no Azure (portal: https://clinicamaissaude.azurewebsites.net · app: https://clinicamaissaude-app.azurewebsites.net) |
+| [`arquivo-morto/`](arquivo-morto/README.md) | Material desativado: scripts da hospedagem temporária no Azure (apagada em 20/12/2026) |
 | [`docs/`](docs/) | Artefatos do PIM IV: banco de dados, gestão ágil, acessibilidade, nuvem e monografia |
 
 ---
