@@ -66,6 +66,8 @@ namespace ClinicaMaisSaude.Infrastructure.Tests.Contrato
                 Json(perfil));
         }
 
+        // Única mudança da troca por DTO (ADR 0013): crm e ufCrm nulos não vão mais para o JSON,
+        // como já acontecia no perfil do paciente. Nenhuma tela lê esses campos do perfil.
         [Fact]
         public async Task Perfil_da_enfermeira()
         {
@@ -74,11 +76,23 @@ namespace ClinicaMaisSaude.Infrastructure.Tests.Contrato
             var perfil = await new PerfilService(_context, new AvisoContaFake()).ObterPerfilAsync(enfermeira.UsuarioId, "Enfermeira");
 
             Assert.Equal(
-                """{"tipo":"Enfermeira","nome":"Ana Lima","email":"ana@clinicamaissaude.com.br","telefone":"11999998888","cpf":"52998224725","crm":null,"ufCrm":null,"especialidades":[],"fotoBase64":null}""",
+                """{"tipo":"Enfermeira","nome":"Ana Lima","email":"ana@clinicamaissaude.com.br","telefone":"11999998888","cpf":"52998224725","especialidades":[],"fotoBase64":null}""",
                 Json(perfil));
         }
 
-        // ---- Especialidades do médico ----
+        // ---- Especialidades ----
+
+        [Fact]
+        public void Lista_de_todas_as_especialidades()
+        {
+            var lista = JsonNode.Parse(Json(new EspecialidadeService(_context).ListarTodas()))!.AsArray();
+
+            Assert.Equal(Enum.GetValues<EspecialidadeMedica>().Length, lista.Count);
+            var primeira = lista[0]!.AsObject();
+            Assert.Equal(new[] { "id", "nome" }, primeira.Select(p => p.Key));
+            Assert.Equal((int)EspecialidadeMedica.ClinicaGeral, primeira["id"]!.GetValue<int>());
+            Assert.Equal("Clínica Geral", primeira["nome"]!.GetValue<string>());
+        }
 
         [Fact]
         public async Task Minhas_especialidades()

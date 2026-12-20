@@ -1,3 +1,4 @@
+using ClinicaMaisSaude.Application.DTOs.Perfil;
 using ClinicaMaisSaude.Application.Interfaces;
 using ClinicaMaisSaude.Domain.Common;
 using ClinicaMaisSaude.Domain.Constants;
@@ -17,7 +18,7 @@ namespace ClinicaMaisSaude.Infrastructure.Services
             _avisoConta = avisoConta;
         }
 
-        public async Task<object?> ObterPerfilAsync(Guid usuarioId, string tipoUsuario)
+        public async Task<PerfilResponse?> ObterPerfilAsync(Guid usuarioId, string tipoUsuario)
         {
             if (tipoUsuario == PerfisUsuario.Paciente)
             {
@@ -28,7 +29,15 @@ namespace ClinicaMaisSaude.Infrastructure.Services
 
                 // Identidade (Thread B): Nome/Email/Telefone/Cpf vêm da Pessoa; a foto continua na conta.
                 var usuario = await _context.Usuarios.AsNoTracking().Include(u => u.Foto).Include(u => u.Pessoa).FirstOrDefaultAsync(u => u.Id == usuarioId);
-                return new { tipo = PerfisUsuario.Paciente, usuario?.Pessoa?.Nome, usuario?.Pessoa?.Email, usuario?.Pessoa?.Telefone, usuario?.Pessoa?.Cpf, FotoBase64 = usuario?.FotoBase64 };
+                return new PerfilResponse
+                {
+                    Tipo = PerfisUsuario.Paciente,
+                    Nome = usuario?.Pessoa?.Nome,
+                    Email = usuario?.Pessoa?.Email,
+                    Telefone = usuario?.Pessoa?.Telefone,
+                    Cpf = usuario?.Pessoa?.Cpf,
+                    FotoBase64 = usuario?.FotoBase64
+                };
             }
 
             var profissional = await _context.Profissionais
@@ -40,18 +49,18 @@ namespace ClinicaMaisSaude.Infrastructure.Services
 
             if (profissional == null) return null;
 
-            return new
+            return new PerfilResponse
             {
                 // Categoria a partir do papel unificado (Role é a fonte única — Fase A3b).
-                tipo = profissional.Usuario?.Role.ToString(),
+                Tipo = profissional.Usuario?.Role.ToString(),
                 // Identidade (Thread B): Nome/Email/Telefone/Cpf vêm da Pessoa; a foto continua na conta.
                 Nome = profissional.Pessoa?.Nome,
                 Email = profissional.Pessoa?.Email,
                 Telefone = profissional.Pessoa?.Telefone,
                 Cpf = profissional.Pessoa?.Cpf,
-                profissional.Crm,
-                profissional.UfCrm,
-                Especialidades = profissional.Especialidades.Select(e => new { id = (int)e.EspecialidadeId }),
+                Crm = profissional.Crm,
+                UfCrm = profissional.UfCrm,
+                Especialidades = profissional.Especialidades.Select(e => new EspecialidadeDoPerfilResponse { Id = (int)e.EspecialidadeId }).ToList(),
                 FotoBase64 = profissional.Usuario?.FotoBase64
             };
         }
