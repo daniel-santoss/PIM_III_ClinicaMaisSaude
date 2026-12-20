@@ -37,4 +37,8 @@ COPY --from=build /app/publish .
 ENV ASPNETCORE_HTTP_PORTS=8080
 EXPOSE 8080
 
+# Roda sem root: o usuário "app" (UID $APP_UID = 1654) já vem na imagem base do .NET.
+# A porta 8080 não exige privilégio, e a API não grava arquivos na pasta /app.
+USER $APP_UID
+
 ENTRYPOINT ["dotnet", "ClinicaMaisSaude.API.dll"]

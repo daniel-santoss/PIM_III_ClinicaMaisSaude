@@ -2,6 +2,7 @@ using ClinicaMaisSaude.API.Controllers;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Routing;
+using Microsoft.AspNetCore.RateLimiting;
 using System;
 using System.Linq;
 using System.Reflection;
@@ -47,6 +48,23 @@ namespace ClinicaMaisSaude.API.Tests.Authorization
         {
             var esperadas = AnonimasPermitidas.OrderBy(n => n, StringComparer.Ordinal).ToArray();
             Assert.Equal(esperadas, AcoesAnonimas());
+        }
+
+        [Fact]
+        public void Toda_rota_anonima_que_recebe_dados_tem_rate_limit()
+        {
+            // As rotas anônimas de escrita (login, códigos, cadastro, refresh) são alvo de força bruta.
+            // Só as leituras públicas (lista de especialidades, formulário da declaração) ficam sem teto.
+            var semLimite = typeof(AuthController).Assembly.GetTypes()
+                .Where(t => typeof(ControllerBase).IsAssignableFrom(t) && !t.IsAbstract)
+                .SelectMany(t => t.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly)
+                    .Where(m => m.IsDefined(typeof(AllowAnonymousAttribute)))
+                    .Where(m => !m.IsDefined(typeof(HttpGetAttribute)))
+                    .Where(m => !m.IsDefined(typeof(EnableRateLimitingAttribute)))
+                    .Select(m => $"{t.Name}.{m.Name}"))
+                .ToArray();
+
+            Assert.Empty(semLimite);
         }
 
         [Fact]

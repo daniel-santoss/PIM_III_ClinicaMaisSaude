@@ -117,6 +117,18 @@ builder.Services.AddRateLimiter(options =>
                 QueueLimit = 0
             }));
 
+    // Renovação de sessão (anônima, recebe o refresh token): o token tem 256 bits, então força bruta
+    // não é viável; o teto por IP só corta abuso em volume. 30/min sobra para várias abas abertas.
+    options.AddPolicy("refresh", httpContext =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            partitionKey: httpContext.Connection.RemoteIpAddress?.ToString() ?? "sem-ip",
+            factory: _ => new FixedWindowRateLimiterOptions
+            {
+                Window = TimeSpan.FromMinutes(1),
+                PermitLimit = 30,
+                QueueLimit = 0
+            }));
+
     // Recuperação de senha (3 endpoints anônimos): teto por IP contra brute force de código.
     // 10/min cobre o fluxo legítimo (solicitar + algumas validações + redefinir); o limite de
     // 5 tentativas por código é a trava fina por-conta.
