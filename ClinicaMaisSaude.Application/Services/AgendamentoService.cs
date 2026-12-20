@@ -11,7 +11,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using ClinicaMaisSaude.Application.DTOs.AgendamentoHistorico;
-using Microsoft.Extensions.Configuration;
+using ClinicaMaisSaude.Application.Configuracao;
+using Microsoft.Extensions.Options;
 using ClinicaMaisSaude.Domain.Common;
 
 namespace ClinicaMaisSaude.Application.Services
@@ -27,7 +28,7 @@ namespace ClinicaMaisSaude.Application.Services
         private readonly IConflitoHorarioService _conflitoService;
         private readonly IDelegacaoProfissionalService _delegacaoService;
         private readonly IUnitOfWork _unitOfWork;
-        private readonly IConfiguration _configuration;
+        private readonly ConfiguracaoAgendamento _limites;
 
         public AgendamentoService(
             IAgendamentoRepository repository,
@@ -39,7 +40,7 @@ namespace ClinicaMaisSaude.Application.Services
             IConflitoHorarioService conflitoService,
             IDelegacaoProfissionalService delegacaoService,
             IUnitOfWork unitOfWork,
-            IConfiguration configuration)
+            IOptions<ConfiguracaoAgendamento> limites)
         {
             _repository = repository;
             _pacienteRepository = pacienteRepository;
@@ -50,7 +51,7 @@ namespace ClinicaMaisSaude.Application.Services
             _conflitoService = conflitoService;
             _delegacaoService = delegacaoService;
             _unitOfWork = unitOfWork;
-            _configuration = configuration;
+            _limites = limites.Value;
         }
 
         // Carrega a entidade pelo id ou lança 404. Convenção do projeto: Buscar* garante
@@ -90,8 +91,8 @@ namespace ClinicaMaisSaude.Application.Services
             bool ehProprioPaciente = paciente.UsuarioId == usuarioLogadoId;
             if (ehProprioPaciente)
             {
-                var maxConsultasNoMesmoDia = int.TryParse(_configuration["AgendamentoConfig:MaxConsultasNoMesmoDia"], out int limitA) ? limitA : 2;
-                var maxAgendamentosCriadosPorDia = int.TryParse(_configuration["AgendamentoConfig:MaxAgendamentosCriadosPorDia"], out int limitB) ? limitB : 3;
+                var maxConsultasNoMesmoDia = _limites.MaxConsultasNoMesmoDia;
+                var maxAgendamentosCriadosPorDia = _limites.MaxAgendamentosCriadosPorDia;
 
                 var todosAgendamentosPaciente = await _repository.ObterTodosPorPacienteIdAsync(request.PacienteId);
 
@@ -446,7 +447,7 @@ namespace ClinicaMaisSaude.Application.Services
             bool ehProprioPaciente = pacienteAgendamento != null && pacienteAgendamento.UsuarioId == usuarioLogadoId;
             if (ehProprioPaciente)
             {
-                var maxConsultasNoMesmoDia = int.TryParse(_configuration["AgendamentoConfig:MaxConsultasNoMesmoDia"], out int limitA) ? limitA : 2;
+                var maxConsultasNoMesmoDia = _limites.MaxConsultasNoMesmoDia;
                 var todosAgendamentosPaciente = await _repository.ObterTodosPorPacienteIdAsync(agendamento.PacienteId);
 
                 // Limite A: Consultas no mesmo dia (excluindo este próprio agendamento)

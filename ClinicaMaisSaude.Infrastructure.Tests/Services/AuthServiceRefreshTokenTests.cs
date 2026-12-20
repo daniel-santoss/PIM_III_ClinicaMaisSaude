@@ -8,7 +8,8 @@ using ClinicaMaisSaude.Domain.Constants;
 using ClinicaMaisSaude.Infrastructure.Data;
 using ClinicaMaisSaude.Infrastructure.Services;
 using ClinicaMaisSaude.Infrastructure.Tests.SqlServer;
-using Microsoft.Extensions.Configuration;
+using ClinicaMaisSaude.Application.Configuracao;
+using Microsoft.Extensions.Options;
 using Xunit;
 
 namespace ClinicaMaisSaude.Infrastructure.Tests.Services
@@ -27,13 +28,10 @@ namespace ClinicaMaisSaude.Infrastructure.Tests.Services
         {
             _banco = new BancoSqlServerTeste();
             _context = _banco.Context;
-            var config = new ConfigurationBuilder()
-                .AddInMemoryCollection(new Dictionary<string, string?>
-                {
-                    [ConfigKeys.JwtSecret] = "segredo-de-teste-com-pelo-menos-32-caracteres!",
-                })
-                .Build();
-            _service = new AuthService(_context, config);
+            _service = new AuthService(_context, Options.Create(new ConfiguracaoJwt
+            {
+                Secret = "segredo-de-teste-com-pelo-menos-32-caracteres!",
+            }));
         }
 
         private async Task<LoginResponse> Logar()

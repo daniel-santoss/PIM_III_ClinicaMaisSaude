@@ -1,3 +1,4 @@
+using ClinicaMaisSaude.Application.Configuracao;
 using ClinicaMaisSaude.Application.Interfaces;
 using ClinicaMaisSaude.Application.Services;
 using ClinicaMaisSaude.Infrastructure.Services;
@@ -18,6 +19,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using System.Text;
@@ -171,10 +173,39 @@ builder.Services.AddDbContext<ClinicaDbContext>(options => options.UseSqlServer(
 builder.Services.AddHealthChecks()
     .AddDbContextCheck<ClinicaDbContext>("banco", tags: new[] { "pronto" });
 
-// Configuração do JWT Authentication
-var secretKey = builder.Configuration[ConfigKeys.JwtSecret] ?? throw new InvalidOperationException("JwtConfig:Secret não configurado. Defina em appsettings.json ou User Secrets.");
-var jwtIssuer = builder.Configuration[ConfigKeys.JwtIssuer] ?? ConfigKeys.JwtIssuerPadrao;
-var jwtAudience = builder.Configuration[ConfigKeys.JwtAudience] ?? ConfigKeys.JwtAudiencePadrao;
+// Configurações validadas na subida (docs/adr/0007): sem o segredo do JWT, com limites fora da faixa
+// ou sem o pepper dos códigos, a API nem inicia e o log diz qual chave falta.
+builder.Services.AddOptions<ConfiguracaoJwt>()
+    .Bind(builder.Configuration.GetSection(ConfiguracaoJwt.Secao))
+    .ValidateDataAnnotations()
+    .ValidateOnStart();
+builder.Services.AddOptions<ConfiguracaoAgendamento>()
+    .Bind(builder.Configuration.GetSection(ConfiguracaoAgendamento.Secao))
+    .ValidateDataAnnotations()
+    .ValidateOnStart();
+builder.Services.AddOptions<ConfiguracaoSeguranca>()
+    .Bind(builder.Configuration.GetSection(ConfiguracaoSeguranca.Secao))
+    .ValidateDataAnnotations()
+    .ValidateOnStart();
+
+// Configuração do JWT Authentication. Os parâmetros que dependem da ConfiguracaoJwt são lidos dela
+// (já validada), e não direto do IConfiguration.
+builder.Services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme)
+    .Configure<IOptions<ConfiguracaoJwt>>((opcoes, jwt) =>
+    {
+        opcoes.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuerSigningKey = true,
+            // UTF8: mais entropia que ASCII para chaves não-ASCII.
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt.Value.Secret)),
+            ValidateIssuer = true,
+            ValidIssuer = jwt.Value.Issuer,
+            ValidateAudience = true,
+            ValidAudience = jwt.Value.Audience,
+            ValidateLifetime = true,
+            ClockSkew = TimeSpan.FromMinutes(1)
+        };
+    });
 builder.Services.AddAuthentication(x =>
 {
     x.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
@@ -182,20 +213,9 @@ builder.Services.AddAuthentication(x =>
 })
 .AddJwtBearer(x =>
 {
-    // Exige HTTPS fora de Development; UTF8 (mais entropia que ASCII para chaves não-ASCII).
+    // Exige HTTPS fora de Development. A validação do token vem da ConfiguracaoJwt (acima).
     x.RequireHttpsMetadata = !builder.Environment.IsDevelopment();
     x.SaveToken = true;
-    x.TokenValidationParameters = new TokenValidationParameters
-    {
-        ValidateIssuerSigningKey = true,
-        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secretKey)),
-        ValidateIssuer = true,
-        ValidIssuer = jwtIssuer,
-        ValidateAudience = true,
-        ValidAudience = jwtAudience,
-        ValidateLifetime = true,
-        ClockSkew = TimeSpan.FromMinutes(1)
-    };
 
     // WebSocket não envia o header Authorization no handshake; o cliente SignalR
     // passa o JWT via query string (?access_token=...). Aqui copiamos esse token
