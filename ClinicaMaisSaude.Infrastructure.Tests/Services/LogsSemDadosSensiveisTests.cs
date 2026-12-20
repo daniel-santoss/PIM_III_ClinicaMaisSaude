@@ -9,8 +9,8 @@ using Xunit;
 
 namespace ClinicaMaisSaude.Infrastructure.Tests.Services
 {
-    // Sem SMTP configurado o e-mail não é enviado. O corpo (que pode ter código de verificação) só vai
-    // para o log com a flag de desenvolvimento ligada, e essa flag não é aceita fora de Development.
+    // Sem SMTP configurado o e-mail não é enviado e só o assunto vai para o log: nunca o destinatário nem o
+    // corpo (que pode ter código de verificação). A flag de desenvolvimento não é aceita fora de Development.
     public class LogsSemDadosSensiveisTests
     {
         private const string Corpo = "Seu código é ABC234";
@@ -38,14 +38,28 @@ namespace ClinicaMaisSaude.Infrastructure.Tests.Services
         }
 
         [Fact]
-        public async Task SemSmtp_ComFlagDeDev_LogaOCorpoParaTestarOFluxo()
+        public async Task SemSmtp_MesmoComFlagDeDev_NaoLogaCorpoNemDestinatario()
         {
+            // Em desenvolvimento o código aparece pelo CodigoDevLog; o e-mail em si nunca vai para o log.
             var logger = new LoggerDeTeste<SmtpEmailService>();
             var servico = new SmtpEmailService(Config(exporCodigos: true), logger);
 
             await servico.EnviarAsync("maria@gmail.com", "Código de verificação", "<p>html</p>", Corpo);
 
-            Assert.Contains("ABC234", string.Join("\n", logger.Mensagens));
+            var log = string.Join("\n", logger.Mensagens);
+            Assert.DoesNotContain("ABC234", log);
+            Assert.DoesNotContain("maria@gmail.com", log);
+        }
+
+        [Fact]
+        public async Task SemSmtp_AssuntoComQuebraDeLinha_NaoCriaLinhaFalsaNoLog()
+        {
+            var logger = new LoggerDeTeste<SmtpEmailService>();
+            var servico = new SmtpEmailService(Config(exporCodigos: false), logger);
+
+            await servico.EnviarAsync("maria@gmail.com", "Aviso\r\n[ERRO] linha forjada", "<p>html</p>");
+
+            Assert.DoesNotContain("\n", Assert.Single(logger.Mensagens));
         }
 
         [Fact]
