@@ -147,8 +147,8 @@ Se você não solicitou o primeiro acesso, ignore este e-mail."));
 
             // Sucesso: consome o código e emite um reset token de alta entropia.
             codigo.MarcarUsado();
-            var resetToken = CodigoVerificacaoCripto.GerarResetToken();
-            codigo.DefinirResetToken(CodigoVerificacaoCripto.HashResetTokenHex(resetToken), agora.AddMinutes(ExpiracaoResetMin));
+            var resetToken = CodigoVerificacaoCripto.GerarTokenSecreto();
+            codigo.DefinirResetToken(CodigoVerificacaoCripto.HashTokenHex(resetToken), agora.AddMinutes(ExpiracaoResetMin));
             await _context.SaveChangesAsync();
 
             return new ValidarCodigoResponse { ResetToken = resetToken };
@@ -162,7 +162,7 @@ Se você não solicitou o primeiro acesso, ignore este e-mail."));
             ValidarForcaSenha(request.NovaSenha);
 
             var agora = Relogio.Agora;
-            var tokenHash = CodigoVerificacaoCripto.HashResetTokenHex(request.ResetToken);
+            var tokenHash = CodigoVerificacaoCripto.HashTokenHex(request.ResetToken);
             var codigo = await _context.CodigosVerificacao
                 .Include(c => c.Pessoa)
                 .FirstOrDefaultAsync(c => c.Tipo == TipoVerificacao.PrimeiroAcesso && c.ResetTokenHash == tokenHash && c.DtExpiracaoReset > agora);
