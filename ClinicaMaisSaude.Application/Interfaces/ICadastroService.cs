@@ -25,9 +25,10 @@ namespace ClinicaMaisSaude.Application.Interfaces
     public class UsuarioResponse
     {
         public Guid Id { get; set; }
-        public string Nome { get; set; } = string.Empty;
-        public string Email { get; set; } = string.Empty;
-        public string Cpf { get; set; } = string.Empty;
+        // Anuláveis: a identidade vem da Pessoa, e o vínculo (PessoaId) ainda é opcional no modelo (backlog E1-08).
+        public string? Nome { get; set; }
+        public string? Email { get; set; }
+        public string? Cpf { get; set; }
         public string TipoUsuario { get; set; } = string.Empty;
     }
 }

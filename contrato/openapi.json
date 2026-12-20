@@ -3839,8 +3839,7 @@
             "format": "uuid"
           },
           "tipoEvento": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "statusAnterior": {
             "type": "string",
@@ -3869,8 +3868,7 @@
             "format": "uuid"
           },
           "nomeRealizadoPor": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "dtCriado": {
             "type": "string",
@@ -3887,8 +3885,7 @@
         "type": "object",
         "properties": {
           "data": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "total": {
             "type": "integer",
@@ -3962,36 +3959,30 @@
             "format": "uuid"
           },
           "pacienteNome": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "profissionalId": {
             "type": "string",
             "format": "uuid"
           },
           "nomeProfissional": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "dataHoraConsulta": {
             "type": "string",
             "format": "date-time"
           },
           "tipoProfissional": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "tipoConsulta": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "especialidade": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "status": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "agendamentoOrigemId": {
             "type": "string",
@@ -4008,8 +3999,7 @@
             "type": "boolean"
           },
           "nivelProbabilidadeFalta": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "probabilidadeFalta": {
             "type": "number",
@@ -4044,8 +4034,7 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/AgendamentoResponse"
-            },
-            "nullable": true
+            }
           },
           "totalCount": {
             "type": "integer",
@@ -4071,12 +4060,10 @@
         "type": "object",
         "properties": {
           "senhaAtual": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "novaSenha": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           }
         },
         "additionalProperties": false
@@ -4138,8 +4125,7 @@
             "format": "date-time"
           },
           "motivo": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "registradoPor": {
             "type": "string",
@@ -4156,28 +4142,23 @@
         "type": "object",
         "properties": {
           "nome": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "email": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "cpf": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "telefone": {
             "type": "string",
             "nullable": true
           },
           "senha": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "tipoUsuario": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "ufCrm": {
             "type": "string",
@@ -4225,12 +4206,10 @@
         "type": "object",
         "properties": {
           "cpf": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "codigo": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           }
         },
         "additionalProperties": false
@@ -4239,12 +4218,10 @@
         "type": "object",
         "properties": {
           "email": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "codigo": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           }
         },
         "additionalProperties": false
@@ -4270,24 +4247,20 @@
             "format": "date-time"
           },
           "tipoConsulta": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "paciente": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "profissionalId": {
             "type": "string",
             "format": "uuid"
           },
           "profissional": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "motivo": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           }
         },
         "additionalProperties": false
@@ -4296,8 +4269,7 @@
         "type": "object",
         "properties": {
           "nome": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "definirComoPadrao": {
             "type": "boolean"
@@ -4328,22 +4300,19 @@
             "additionalProperties": {
               "type": "integer",
               "format": "int32"
-            },
-            "nullable": true
+            }
           },
           "agendamentosPorDia": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/AgendamentoPorDiaDto"
-            },
-            "nullable": true
+            }
           },
           "especialidadesMaisProcuradas": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/EspecialidadeRankingDto"
-            },
-            "nullable": true
+            }
           },
           "taxaAbsenteismo": {
             "type": "number",
@@ -4353,8 +4322,7 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PacientesNovosVsRecorrentesDto"
-            },
-            "nullable": true
+            }
           },
           "agendamentosPorProfissional": {
             "type": "array",
@@ -4376,12 +4344,10 @@
         "type": "object",
         "properties": {
           "resetToken": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "novaSenha": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           }
         },
         "additionalProperties": false
@@ -4398,15 +4364,13 @@
             "additionalProperties": {
               "type": "integer",
               "format": "int32"
-            },
-            "nullable": true
+            }
           },
           "ultimosAgendamentos": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/UltimoAgendamentoDto"
-            },
-            "nullable": true
+            }
           }
         },
         "additionalProperties": false
@@ -4469,15 +4433,13 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/AusenciaResponse"
-            },
-            "nullable": true
+            }
           },
           "consultasARemarcar": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ConsultaARemarcar"
-            },
-            "nullable": true
+            }
           },
           "profissionais": {
             "$ref": "#/components/schemas/PaginaProfissionaisPlantao"
@@ -4545,8 +4507,7 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/EscalaDiaResumo"
-            },
-            "nullable": true
+            }
           },
           "hoje": {
             "$ref": "#/components/schemas/EscalaDiaResumo"
@@ -4555,8 +4516,7 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ComposicaoEscala"
-            },
-            "nullable": true
+            }
           }
         },
         "additionalProperties": false
@@ -4577,12 +4537,10 @@
             "format": "uuid"
           },
           "nome": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "tipo": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "escala": {
             "type": "integer",
@@ -4596,8 +4554,7 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/DiaDoProfissional"
-            },
-            "nullable": true
+            }
           }
         },
         "additionalProperties": false
@@ -4623,8 +4580,7 @@
         "type": "object",
         "properties": {
           "nome": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "total": {
             "type": "integer",
@@ -4645,8 +4601,7 @@
             "format": "int32"
           },
           "nome": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           }
         },
         "additionalProperties": false
@@ -4655,8 +4610,7 @@
         "type": "object",
         "properties": {
           "senha": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           }
         },
         "additionalProperties": false
@@ -4692,12 +4646,10 @@
         "type": "object",
         "properties": {
           "mensagem": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "fotoBase64": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           }
         },
         "additionalProperties": false
@@ -4713,12 +4665,10 @@
         "type": "object",
         "properties": {
           "statusAnterior": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "statusNovo": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "motivo": {
             "type": "string",
@@ -4739,12 +4689,10 @@
         "type": "object",
         "properties": {
           "identificador": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "senha": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           }
         },
         "additionalProperties": false
@@ -4764,20 +4712,17 @@
         "type": "object",
         "properties": {
           "token": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "nome": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "usuarioId": {
             "type": "string",
             "format": "uuid"
           },
           "tipoUsuario": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "pacienteId": {
             "type": "string",
@@ -4793,8 +4738,7 @@
             "type": "boolean"
           },
           "refreshToken": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "fotoBase64": {
             "type": "string",
@@ -4810,8 +4754,7 @@
         "type": "object",
         "properties": {
           "mensagem": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           }
         },
         "additionalProperties": false
@@ -4829,15 +4772,13 @@
             "format": "uuid"
           },
           "nome": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "perguntas": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PerguntaDeclaracaoResponse"
-            },
-            "nullable": true
+            }
           }
         },
         "additionalProperties": false
@@ -4857,8 +4798,7 @@
             "format": "uuid"
           },
           "nome": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "modeloPadrao": {
             "type": "boolean"
@@ -4870,8 +4810,7 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PerguntaAdminResponse"
-            },
-            "nullable": true
+            }
           }
         },
         "additionalProperties": false
@@ -4892,8 +4831,7 @@
             "format": "uuid"
           },
           "nome": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "modeloPadrao": {
             "type": "boolean"
@@ -4929,12 +4867,10 @@
             "format": "uuid"
           },
           "titulo": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "mensagem": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "agendamentoId": {
             "type": "string",
@@ -4959,20 +4895,16 @@
         "type": "object",
         "properties": {
           "nome": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "cpf": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "telefone": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "email": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "temProblemaMemoria": {
             "type": "boolean"
@@ -5024,8 +4956,7 @@
             "nullable": true
           },
           "tipo": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "temProblemaMemoria": {
             "type": "boolean"
@@ -5069,8 +5000,7 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PacienteResponse"
-            },
-            "nullable": true
+            }
           },
           "totalCount": {
             "type": "integer",
@@ -5101,8 +5031,7 @@
         "type": "object",
         "properties": {
           "mes": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "novos": {
             "type": "integer",
@@ -5128,8 +5057,7 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ProfissionalPlantao"
-            },
-            "nullable": true
+            }
           },
           "total": {
             "type": "integer",
@@ -5230,8 +5158,7 @@
             "format": "uuid"
           },
           "pergunta": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "ordem": {
             "type": "integer",
@@ -5253,8 +5180,7 @@
             "format": "uuid"
           },
           "pergunta": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "ordem": {
             "type": "integer",
@@ -5267,8 +5193,7 @@
         "type": "object",
         "properties": {
           "pergunta": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "ordem": {
             "type": "integer",
@@ -5285,8 +5210,7 @@
             "type": "array",
             "items": {
               "type": "string"
-            },
-            "nullable": true
+            }
           }
         },
         "additionalProperties": false
@@ -5308,8 +5232,7 @@
             "format": "double"
           },
           "nivel": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           }
         },
         "additionalProperties": false
@@ -5375,8 +5298,7 @@
             "format": "uuid"
           },
           "nome": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "total": {
             "type": "integer",
@@ -5400,12 +5322,10 @@
             "format": "uuid"
           },
           "nome": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "tipo": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "consultas": {
             "type": "integer",
@@ -5478,12 +5398,10 @@
             "format": "uuid"
           },
           "nome": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "tipo": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           }
         },
         "additionalProperties": false
@@ -5515,8 +5433,7 @@
         "type": "object",
         "properties": {
           "motivo": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           }
         },
         "additionalProperties": false
@@ -5525,12 +5442,10 @@
         "type": "object",
         "properties": {
           "resetToken": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "novaSenha": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           }
         },
         "additionalProperties": false
@@ -5539,12 +5454,10 @@
         "type": "object",
         "properties": {
           "token": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "refreshToken": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           }
         },
         "additionalProperties": false
@@ -5561,8 +5474,7 @@
             "format": "date-time"
           },
           "motivo": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           }
         },
         "additionalProperties": false
@@ -5592,8 +5504,7 @@
             "format": "date-time"
           },
           "observacao": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           }
         },
         "additionalProperties": false
@@ -5602,8 +5513,7 @@
         "type": "object",
         "properties": {
           "nome": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           }
         },
         "additionalProperties": false
@@ -5612,8 +5522,7 @@
         "type": "object",
         "properties": {
           "novaSenha": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           }
         },
         "additionalProperties": false
@@ -5628,8 +5537,7 @@
         "type": "object",
         "properties": {
           "pergunta": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "ordem": {
             "type": "integer",
@@ -5666,8 +5574,7 @@
         "type": "object",
         "properties": {
           "motivo": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           }
         },
         "additionalProperties": false
@@ -5701,16 +5608,13 @@
             "format": "date-time"
           },
           "nome": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "cpf": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "email": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "telefone": {
             "type": "string",
@@ -5723,12 +5627,10 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/RespostaAdminItem"
-            },
-            "nullable": true
+            }
           },
           "status": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "motivoRecusa": {
             "type": "string",
@@ -5754,8 +5656,7 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/HistoricoSolicitacaoItem"
-            },
-            "nullable": true
+            }
           }
         },
         "additionalProperties": false
@@ -5764,16 +5665,13 @@
         "type": "object",
         "properties": {
           "nome": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "cpf": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "email": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "telefone": {
             "type": "string",
@@ -5786,8 +5684,7 @@
             "type": "boolean"
           },
           "emailVerificadoToken": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "modeloId": {
             "type": "string",
@@ -5797,8 +5694,7 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/RespostaDeclaracaoItem"
-            },
-            "nullable": true
+            }
           }
         },
         "additionalProperties": false
@@ -5821,8 +5717,7 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/SolicitacaoAdminResponse"
-            },
-            "nullable": true
+            }
           },
           "totalCount": {
             "type": "integer",
@@ -5864,8 +5759,7 @@
         "type": "object",
         "properties": {
           "identificador": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           }
         },
         "additionalProperties": false
@@ -5874,8 +5768,7 @@
         "type": "object",
         "properties": {
           "identificador": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           }
         },
         "additionalProperties": false
@@ -5884,8 +5777,7 @@
         "type": "object",
         "properties": {
           "email": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           }
         },
         "additionalProperties": false
@@ -5894,8 +5786,7 @@
         "type": "object",
         "properties": {
           "sintomas": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           }
         },
         "additionalProperties": false
@@ -5943,16 +5834,13 @@
         "type": "object",
         "properties": {
           "data": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "paciente": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "status": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           }
         },
         "additionalProperties": false
@@ -5984,8 +5872,7 @@
             "nullable": true
           },
           "tipoUsuario": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           }
         },
         "additionalProperties": false
@@ -5994,12 +5881,10 @@
         "type": "object",
         "properties": {
           "identificador": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "codigo": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           }
         },
         "additionalProperties": false
@@ -6011,8 +5896,7 @@
         "type": "object",
         "properties": {
           "resetToken": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           }
         },
         "additionalProperties": false
@@ -6024,8 +5908,7 @@
         "type": "object",
         "properties": {
           "token": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           }
         },
         "additionalProperties": false
@@ -6065,20 +5948,17 @@
             "nullable": true
           },
           "pacienteTipo": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "pacienteFotoBase64": {
             "type": "string",
             "nullable": true
           },
           "tipoViolacao": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "textoInserido": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "dtCriado": {
             "type": "string",
@@ -6122,12 +6002,10 @@
             "format": "uuid"
           },
           "tipoViolacao": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "textoInserido": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "dtCriado": {
             "type": "string",

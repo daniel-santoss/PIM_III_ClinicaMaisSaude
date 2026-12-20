@@ -117,8 +117,10 @@ builder.Services.AddSwaggerGen(c =>
     {
         [new OpenApiSecuritySchemeReference("Bearer", documento)] = []
     });
-    // Campos que a API sempre envia nas respostas saem como obrigatórios no contrato (ADR 0013).
+    // Contrato honesto para os fronts (ADR 0013): campos que a API sempre envia saem como obrigatórios,
+    // e só pode vir null o que o C# declara anulável (string?, int?...).
     c.SchemaFilter<CamposSempreEnviadosSchemaFilter>();
+    c.SupportNonNullableReferenceTypes();
 });
 
 // Formato único de erro (docs/adr/0006): exceções, validação, 401/403/404/429 e conta bloqueada

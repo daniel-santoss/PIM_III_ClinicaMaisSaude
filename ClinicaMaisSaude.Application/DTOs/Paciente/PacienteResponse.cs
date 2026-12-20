@@ -5,10 +5,11 @@ namespace ClinicaMaisSaude.Application.DTOs.Paciente
     public class PacienteResponse
     {
         public Guid Id { get; set; }
-        public string Nome { get; set; }
-        public string Cpf { get; set; }
-        public string Telefone { get; set; }
-        public string Email { get; set; }
+        // Anuláveis: a identidade vem da Pessoa, e o vínculo (PessoaId) ainda é opcional no modelo (backlog E1-08).
+        public string? Nome { get; set; }
+        public string? Cpf { get; set; }
+        public string? Telefone { get; set; }
+        public string? Email { get; set; }
         public Guid? UsuarioId { get; set; }
         public string Tipo { get; set; } = "Paciente";
         public bool TemProblemaMemoria { get; set; }

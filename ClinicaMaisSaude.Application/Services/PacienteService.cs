@@ -106,7 +106,7 @@ namespace ClinicaMaisSaude.Application.Services
                         Telefone = prof.Pessoa?.Telefone ?? "-",
                         Email = prof.Pessoa?.Email,
                         UsuarioId = prof.UsuarioId,
-                        Tipo = prof.Usuario?.Role.ToString(),
+                        Tipo = prof.Usuario?.Role.ToString() ?? string.Empty, // o Usuario sempre vem (Include + FK obrigatória)
                         UltimoAcesso = prof.Usuario?.UltimoAcesso,
                         IsBanidoPermanente = prof.Usuario?.BloqueadoAte.HasValue == true && (prof.Usuario.BloqueadoAte.Value - Relogio.Agora).TotalDays > 3650,
                         FotoBase64 = prof.Usuario?.FotoBase64,
@@ -157,7 +157,7 @@ namespace ClinicaMaisSaude.Application.Services
                         Telefone = prof.Pessoa?.Telefone ?? "-",
                         Email = prof.Pessoa?.Email,
                         UsuarioId = prof.UsuarioId,
-                        Tipo = prof.Usuario?.Role.ToString(),
+                        Tipo = prof.Usuario?.Role.ToString() ?? string.Empty, // o Usuario sempre vem (Include + FK obrigatória)
                         UltimoAcesso = prof.Usuario?.UltimoAcesso,
                         IsBanidoPermanente = prof.Usuario?.BloqueadoAte.HasValue == true && (prof.Usuario.BloqueadoAte.Value - Relogio.Agora).TotalDays > 3650,
                         FotoBase64 = prof.Usuario?.FotoBase64,
