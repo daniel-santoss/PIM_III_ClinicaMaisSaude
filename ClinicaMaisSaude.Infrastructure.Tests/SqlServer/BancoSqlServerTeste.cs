@@ -17,18 +17,27 @@ namespace ClinicaMaisSaude.Infrastructure.Tests.SqlServer
         private const string VariavelConexao = "TESTES_SQLSERVER";
         private const string LocalDb = @"Server=(localdb)\mssqllocaldb;Integrated Security=true;TrustServerCertificate=true";
 
+        private readonly string _conexao;
+
         public ClinicaDbContext Context { get; }
 
         public BancoSqlServerTeste()
         {
             var servidor = ConexaoDoServidor()
                 ?? throw new InvalidOperationException($"Defina {VariavelConexao} para rodar os testes com SQL Server.");
-            var conexao = $"{servidor};Database=ClinicaTestes_{Guid.NewGuid():N}";
+            _conexao = $"{servidor};Database=ClinicaTestes_{Guid.NewGuid():N}";
 
-            Context = new ClinicaDbContext(new DbContextOptionsBuilder<ClinicaDbContext>().UseSqlServer(conexao).Options);
+            Context = NovoContexto();
             // As mesmas migrations que montam o banco de verdade, aplicadas do zero.
             Context.Database.Migrate();
         }
+
+        /// <summary>
+        /// Um DbContext novo no mesmo banco, como a API faz a cada requisição. Use para simular
+        /// operações independentes sem o cache de entidades de uma operação vazar para a outra.
+        /// </summary>
+        public ClinicaDbContext NovoContexto() =>
+            new(new DbContextOptionsBuilder<ClinicaDbContext>().UseSqlServer(_conexao).Options);
 
         /// <summary>Servidor configurado, ou null quando não há SQL Server disponível (o teste é pulado).</summary>
         public static string? ConexaoDoServidor()
