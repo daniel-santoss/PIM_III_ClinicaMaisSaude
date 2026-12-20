@@ -293,39 +293,9 @@ app.UseRateLimiter(); // aplica as políticas de rate limit (ex.: "login")
 
 app.UseAuthentication(); // <-- Exigido pra ler o Token
 
-// Middleware de segurança para interceptar requisições autenticadas de usuários bloqueados/banidos
-app.Use(async (context, next) =>
-{
-    if (context.User.Identity?.IsAuthenticated == true)
-    {
-        var userIdStr = context.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
-        if (Guid.TryParse(userIdStr, out var userId))
-        {
-            var dbContext = context.RequestServices.GetRequiredService<ClinicaDbContext>();
-            var dbUser = await dbContext.Usuarios.FindAsync(userId);
-            if (dbUser != null && dbUser.IsBloqueado())
-            {
-                context.Response.StatusCode = 403;
-                await context.Response.WriteAsync("Sua conta está bloqueada.");
-                return;
-            }
-
-            // Conta não-ativa (paciente desativado/excluído/banido ou profissional excluído) não usa a API mesmo
-            // com um JWT ainda válido — o gating de login sozinho deixaria uma janela aberta.
-            var pacienteConta = await dbContext.Pacientes
-                .FirstOrDefaultAsync(p => p.UsuarioId == userId);
-            var profissionalInativo = pacienteConta == null && await dbContext.Profissionais
-                .AnyAsync(p => p.UsuarioId == userId && p.Situacao != ClinicaMaisSaude.Domain.Enums.Situacao.Ativo);
-            if ((pacienteConta != null && pacienteConta.Situacao != ClinicaMaisSaude.Domain.Enums.Situacao.Ativo) || profissionalInativo)
-            {
-                context.Response.StatusCode = 403;
-                await context.Response.WriteAsync("Sua conta está bloqueada.");
-                return;
-            }
-        }
-    }
-    await next();
-});
+// Conta bloqueada, banida ou desativada depois do login perde o acesso já na próxima requisição,
+// mesmo com o JWT ainda válido (ver ContaBloqueadaMiddleware).
+app.UseMiddleware<ContaBloqueadaMiddleware>();
 
 app.UseAuthorization();  // <-- Exigido pra aplicar políticas (ex: [Authorize])
 
