@@ -150,9 +150,12 @@ namespace ClinicaMaisSaude.Infrastructure.Services
             var token = tokenHandler.CreateToken(tokenDescriptor);
             var jwtToken = tokenHandler.WriteToken(token);
 
+            // O cliente recebe o token em claro; o banco guarda só o SHA-256. Quem ler o banco (ou um
+            // backup) não consegue reaproveitar a sessão de ninguém.
+            var refreshTokenEmClaro = CodigoVerificacaoCripto.GerarTokenSecreto();
             var refreshToken = new RefreshToken
             {
-                Token = Guid.NewGuid().ToString() + Guid.NewGuid().ToString(),
+                Token = CodigoVerificacaoCripto.HashTokenHex(refreshTokenEmClaro),
                 JwtId = token.Id,
                 Usado = false,
                 Revogado = false,
@@ -169,7 +172,7 @@ namespace ClinicaMaisSaude.Infrastructure.Services
             {
                 Token = jwtToken,
                 Nome = usuario.Pessoa?.Nome ?? string.Empty,
-                RefreshToken = refreshToken.Token,
+                RefreshToken = refreshTokenEmClaro,
                 UsuarioId = usuario.Id,
                 TipoUsuario = tipoUsuarioStr,
                 PacienteId = pacienteId,
@@ -194,7 +197,10 @@ namespace ClinicaMaisSaude.Infrastructure.Services
 
         public async Task<LoginResponse> RefreshTokenAsync(RefreshTokenRequest request)
         {
-            var storedToken = await _context.RefreshTokens.FirstOrDefaultAsync(x => x.Token == request.RefreshToken);
+            if (string.IsNullOrWhiteSpace(request.RefreshToken))
+                throw new UnauthorizedException("Refresh token não existe.");
+            var hashInformado = CodigoVerificacaoCripto.HashTokenHex(request.RefreshToken);
+            var storedToken = await _context.RefreshTokens.FirstOrDefaultAsync(x => x.Token == hashInformado);
 
             if (storedToken == null) throw new UnauthorizedException("Refresh token não existe.");
             if (storedToken.Usado) throw new UnauthorizedException("Refresh token já foi utilizado.");
