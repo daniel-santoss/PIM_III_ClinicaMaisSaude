@@ -192,6 +192,16 @@ builder.Services.AddAuthentication(x =>
 // SignalR: notificações em tempo real (push), substituindo o polling do front-end.
 builder.Services.AddSignalR();
 
+// Toda rota exige login, a menos que esteja marcada com [AllowAnonymous]. Assim uma rota pública
+// é sempre uma decisão explícita, e uma ação nova que esqueça o [Authorize] não nasce aberta.
+// O teste RotasAnonimasTests trava a lista das rotas públicas.
+builder.Services.AddAuthorization(options =>
+{
+    options.FallbackPolicy = new Microsoft.AspNetCore.Authorization.AuthorizationPolicyBuilder()
+        .RequireAuthenticatedUser()
+        .Build();
+});
+
 // Autorização: admin é superusuário — satisfaz qualquer [Authorize] (regra central).
 builder.Services.AddSingleton<Microsoft.AspNetCore.Authorization.IAuthorizationHandler, ClinicaMaisSaude.API.Authorization.AdminSuperusuarioHandler>();
 // Autorização por recurso: quem pode agir sobre qual agendamento (dono / profissional delegado).

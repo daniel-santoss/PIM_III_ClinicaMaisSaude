@@ -35,6 +35,7 @@ namespace ClinicaMaisSaude.API.Controllers
 
         // Leitura pública do formulário (sem rate-limit: recarregar não deve punir).
         [HttpGet("declaracao")]
+        [AllowAnonymous]
         public async Task<IActionResult> ObterDeclaracao()
         {
             var modelo = await _service.ObterDeclaracaoVigenteAsync();
@@ -46,6 +47,7 @@ namespace ClinicaMaisSaude.API.Controllers
         // Verificação de e-mail do wizard (ANÔNIMO): confirma a posse do e-mail antes da DS.
         // Rate-limit por IP (política da recuperação) + throttle por e-mail no serviço (anti-bombing).
         [HttpPost("verificar-email/solicitar")]
+        [AllowAnonymous]
         [EnableRateLimiting("recuperacao")]
         public async Task<IActionResult> SolicitarVerificacaoEmail([FromBody] SolicitarVerificacaoEmailRequest request)
         {
@@ -54,6 +56,7 @@ namespace ClinicaMaisSaude.API.Controllers
         }
 
         [HttpPost("verificar-email/confirmar")]
+        [AllowAnonymous]
         [EnableRateLimiting("recuperacao")]
         public async Task<IActionResult> ConfirmarVerificacaoEmail([FromBody] ConfirmarVerificacaoEmailRequest request)
         {
@@ -62,6 +65,7 @@ namespace ClinicaMaisSaude.API.Controllers
         }
 
         [HttpPost("solicitar")]
+        [AllowAnonymous]
         [EnableRateLimiting("autocadastro")]
         public async Task<IActionResult> Solicitar([FromBody] SolicitacaoCadastroRequest request)
         {
@@ -135,6 +139,7 @@ namespace ClinicaMaisSaude.API.Controllers
         // Rate-limit por IP (mesma política da recuperação). Respostas de "solicitar" são genéricas.
 
         [HttpPost("primeiro-acesso/solicitar")]
+        [AllowAnonymous]
         [EnableRateLimiting("recuperacao")]
         public async Task<IActionResult> SolicitarPrimeiroAcesso([FromBody] SolicitarPrimeiroAcessoRequest request)
         {
@@ -149,6 +154,7 @@ namespace ClinicaMaisSaude.API.Controllers
         }
 
         [HttpPost("primeiro-acesso/confirmar")]
+        [AllowAnonymous]
         [EnableRateLimiting("recuperacao")]
         public async Task<IActionResult> ConfirmarPrimeiroAcesso([FromBody] ConfirmarPrimeiroAcessoRequest request)
         {
@@ -157,6 +163,7 @@ namespace ClinicaMaisSaude.API.Controllers
         }
 
         [HttpPost("primeiro-acesso/definir-senha")]
+        [AllowAnonymous]
         [EnableRateLimiting("recuperacao")]
         public async Task<IActionResult> DefinirSenhaPrimeiroAcesso([FromBody] DefinirSenhaPrimeiroAcessoRequest request)
         {

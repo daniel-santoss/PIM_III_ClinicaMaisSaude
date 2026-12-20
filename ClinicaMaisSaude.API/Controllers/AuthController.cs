@@ -1,6 +1,7 @@
 using ClinicaMaisSaude.Application.DTOs.Auth;
 using ClinicaMaisSaude.Application.Exceptions;
 using ClinicaMaisSaude.Application.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using System;
@@ -22,6 +23,7 @@ namespace ClinicaMaisSaude.API.Controllers
         }
 
         [HttpPost("login")]
+        [AllowAnonymous]
         [EnableRateLimiting("login")]
         public async Task<IActionResult> Login([FromBody] LoginRequest request)
         {
@@ -33,6 +35,7 @@ namespace ClinicaMaisSaude.API.Controllers
         }
 
         [HttpPost("refresh")]
+        [AllowAnonymous]
         public async Task<IActionResult> RefreshToken([FromBody] RefreshTokenRequest request)
         {
             var response = await _authService.RefreshTokenAsync(request);
@@ -44,6 +47,7 @@ namespace ClinicaMaisSaude.API.Controllers
         // (não revela se a conta existe); "validar"/"redefinir" lançam mensagem genérica.
 
         [HttpPost("recuperar-senha/solicitar")]
+        [AllowAnonymous]
         [EnableRateLimiting("recuperacao")]
         public async Task<IActionResult> SolicitarRecuperacao([FromBody] SolicitarRecuperacaoRequest request)
         {
@@ -58,6 +62,7 @@ namespace ClinicaMaisSaude.API.Controllers
         }
 
         [HttpPost("recuperar-senha/validar")]
+        [AllowAnonymous]
         [EnableRateLimiting("recuperacao")]
         public async Task<IActionResult> ValidarCodigo([FromBody] ValidarCodigoRequest request)
         {
@@ -66,6 +71,7 @@ namespace ClinicaMaisSaude.API.Controllers
         }
 
         [HttpPost("recuperar-senha/redefinir")]
+        [AllowAnonymous]
         [EnableRateLimiting("recuperacao")]
         public async Task<IActionResult> RedefinirSenha([FromBody] RedefinirSenhaRequest request)
         {
