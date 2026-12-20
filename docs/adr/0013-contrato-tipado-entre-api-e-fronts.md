@@ -1,7 +1,7 @@
 # 0013. Contrato tipado entre a API e os fronts
 
 - **Data:** 20/12/2026
-- **Situação:** Em andamento (4.5a e 4.5b feitas; 4.5c a seguir)
+- **Situação:** Aceito
 
 ## Contexto
 O web e o mobile escrevem à mão os tipos das respostas da API, e nada confere se eles batem com o back.
@@ -43,12 +43,25 @@ Opção 2, em três etapas.
 - `CamposSempreEnviadosSchemaFilter` marca como obrigatórios os campos das respostas (todos, menos os
   com `JsonIgnore(WhenWritingNull)`). Os tipos usados no corpo das requisições ficam sem obrigatórios,
   porque ali o cliente pode omitir campos. `ContratoOpenApiTests` confere o arquivo gerado.
-- Nulos: vale o padrão do Swashbuckle, em que todo campo de tipo referência (texto, lista, objeto) pode
-  ser null. As anotações de nulidade do C# ainda não são confiáveis o bastante para gerar tipos mais
-  estritos (há avisos de nulidade no build).
 
-**4.5c:** `openapi-typescript` gera os tipos no web e no mobile; os tipos escritos à mão passam a
-apontar para os gerados aos poucos.
+**4.5c: tipos TypeScript gerados no web e no mobile.**
+- `npm run tipos:api` (`openapi-typescript`) gera `src/lib/api-contrato.ts` nos dois. São só tipos, nada
+  vai para o bundle. O pacote declara suporte só ao TypeScript 5; o `overrides` do `package.json` faz
+  ele usar o 6 do projeto, sem afrouxar a checagem de dependências do npm.
+- A CI regera os tipos nos jobs do web e do mobile e falha se o arquivo commitado estiver diferente.
+  A corrente fica fechada: código da API → `openapi.json` → tipos → `tsc`.
+- No web, `PacienteResponse` e a violação da IA vêm do contrato. No mobile, `Agendamento` e
+  `PacientePerfil` são `Pick` do tipo do contrato (o app usa só parte dos campos), e `Notificacao` é o
+  `NotificacaoResponse`. Os outros tipos escritos à mão no web migram junto com as telas para `lib/api.ts`.
+- **Nulos.** Na 4.5b ficou o padrão do Swashbuckle, em que todo texto, lista e objeto pode vir null.
+  Isso gerava `string | null` até em campos que nunca são nulos, como a mensagem de sucesso. Na 4.5c
+  o contrato passou a seguir a nulidade do C# (`SupportNonNullableReferenceTypes`), e as anotações que
+  mentiam foram corrigidas: `PacienteResponse` e `UsuarioResponse` declaram nome, CPF, e-mail e
+  telefone anuláveis, porque o vínculo com a `Pessoa` ainda é opcional no modelo (backlog E1-08). Para
+  as anotações não voltarem a mentir, atribuir nulo a campo não anulável (CS8600, CS8601, CS8603,
+  CS8618, CS8625) é erro de compilação no Application e no Infrastructure.
+- O `tsc` apontou 16 pontos no web e no mobile que quebrariam com esses nulos (ex.: `p.nome.charAt(0)`);
+  todos tratados.
 
 ## Consequências
 - O Swagger descreve o corpo das 81 ações (80 schemas).

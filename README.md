@@ -147,7 +147,7 @@ dotnet test ClinicaMaisSaude.slnx
 Sobre os testes:
 - Os testes marcados com `[FactSqlServer]` criam um banco descartável, aplicam as migrations e apagam o banco no fim. No Windows eles usam o LocalDB; em outro ambiente, defina `TESTES_SQLSERVER` com a conexão de um SQL Server. Sem banco, eles são pulados (na CI, falham).
 - Os testes de arquitetura (`ClinicaMaisSaude.API.Tests/Arquitetura`) barram dependências erradas entre as camadas e ações da API sem tipo de resposta.
-- O `dotnet build` regera `contrato/openapi.json`. Mudou um controller ou DTO? Commite o arquivo junto; a CI falha se ele estiver desatualizado.
+- O `dotnet build` regera `contrato/openapi.json`. Mudou um controller ou DTO? Commite o arquivo junto e rode `npm run tipos:api` no web e no mobile, que regera `src/lib/api-contrato.ts`; a CI falha se algum deles estiver desatualizado.
 - No web, `npm test` roda os testes do front (Vitest). Chamadas à API usam `src/lib/api.ts`; `fetch()` direto em código novo é barrado pelo lint.
 - No web, `npm run lint` reprova qualquer erro novo; os que já existiam estão em `clinica-frontend/eslint-suppressions.json`. Ao corrigir um deles, rode `npx eslint . --prune-suppressions`.
 
