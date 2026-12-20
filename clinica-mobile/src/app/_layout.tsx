@@ -8,6 +8,9 @@ import TelaBloqueio from '@/components/TelaBloqueio';
 
 SplashScreen.preventAutoHideAsync();
 
+// Erro de renderização em qualquer tela: mostra a TelaDeErro com "Tentar de novo" em vez de derrubar o app.
+export { default as ErrorBoundary } from "@/components/TelaDeErro";
+
 function RootNavigator() {
   const { session, loading, bloqueado } = useAuth();
   const segments = useSegments();

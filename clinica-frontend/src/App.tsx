@@ -10,6 +10,7 @@ import { abaInicial, podeVerAba } from "./lib/permissoes";
 import { tipoConsultaCod as TC, tipoProfissionalCod as TP } from "./constants/codigos";
 import { useState, useEffect } from "react";
 import AppLayout from "./components/AppLayout";
+import LimiteDeErro from "./components/LimiteDeErro";
 import PacienteList from "./pages/PacienteList";
 import AgendamentoList from "./pages/AgendamentoList";
 import Login from "./pages/Login";
@@ -365,6 +366,8 @@ export default function App() {
       onRemoverNotificacao={handleRemoverNotificacao}
       onNavegacaoNotificacao={handleNavegacaoNotificacao}
     >
+      {/* Erro numa tela fica nela: o menu continua funcionando (trocar de aba tenta de novo). */}
+      <LimiteDeErro chave={abaAtiva}>
       {/* ── Violações IA ─────────────────────────────────────────────────── */}
       {abaAtiva === "violacoes" && podeVerAba("violacoes", sessao) && (
         <section aria-label="Auditoria de IA">
@@ -601,6 +604,7 @@ export default function App() {
         </div>
         </ModalPortal>
       )}
+      </LimiteDeErro>
     </AppLayout>
     </>
   );
