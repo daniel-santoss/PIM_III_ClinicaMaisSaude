@@ -1,3 +1,4 @@
+import { instanteDaApi } from "../utils/dates";
 import { API_URL } from "../constants/api";
 import { storageKeys } from "../constants/storage";
 import { perfis, type TipoUsuario } from "../constants/perfis";
@@ -303,10 +304,8 @@ export default function PacienteList({
   const sessentaDiasAtras = new Date();
   sessentaDiasAtras.setDate(sessentaDiasAtras.getDate() - 60);
 
-  const getRealDate = (dateStr?: string) => {
-    if (!dateStr) return null;
-    return new Date(dateStr.endsWith('Z') ? dateStr : dateStr + 'Z');
-  };
+  // A API manda o último acesso com o fuso de Brasília (-03:00); instanteDaApi respeita o fuso.
+  const getRealDate = instanteDaApi;
 
 
   const pacientesInativos = pacientes.filter(p => {
@@ -519,7 +518,7 @@ export default function PacienteList({
                       {/* Último Acesso (Real) */}
                       <td className="px-5 py-3.5 hidden md:table-cell">
                         <span className="text-[13px] text-body">
-                          {p.ultimoAcesso ? getRealDate(p.ultimoAcesso)!.toLocaleString('pt-BR', {
+                          {getRealDate(p.ultimoAcesso) ? getRealDate(p.ultimoAcesso)!.toLocaleString('pt-BR', {
                             day: '2-digit', month: '2-digit', year: '2-digit',
                             hour: '2-digit', minute: '2-digit',
                             timeZone: 'America/Sao_Paulo'

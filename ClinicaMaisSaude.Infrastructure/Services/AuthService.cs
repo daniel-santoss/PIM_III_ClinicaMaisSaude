@@ -7,7 +7,8 @@ using ClinicaMaisSaude.Domain.Enums;
 using ClinicaMaisSaude.Domain.Constants;
 using ClinicaMaisSaude.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
+using ClinicaMaisSaude.Application.Configuracao;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using System;
 using System.Collections.Generic;
@@ -23,16 +24,16 @@ namespace ClinicaMaisSaude.Infrastructure.Services
     public class AuthService : IAuthService
     {
         private readonly ClinicaDbContext _context;
-        private readonly IConfiguration _configuration;
+        private readonly ConfiguracaoJwt _jwt;
 
         // Hash BCrypt "fantasma" (calculado uma vez) para verificação de tempo constante
         // quando o usuário não existe — evita que o tempo de resposta revele a existência da conta.
         private static readonly string HashFantasma = BCrypt.Net.BCrypt.HashPassword("timing-attack-mitigation");
 
-        public AuthService(ClinicaDbContext context, IConfiguration configuration)
+        public AuthService(ClinicaDbContext context, IOptions<ConfiguracaoJwt> jwt)
         {
             _context = context;
-            _configuration = configuration;
+            _jwt = jwt.Value;
         }
 
         public async Task<LoginResponse> AutenticarAsync(LoginRequest request)
@@ -112,12 +113,11 @@ namespace ClinicaMaisSaude.Infrastructure.Services
         // (JwtConfig:AccessTokenMinutos / JwtConfig:RefreshTokenDias).
         private async Task<LoginResponse> EmitirSessaoAsync(Usuario usuario, Paciente? perfilPaciente, Profissional? perfilProfissional)
         {
-            var secretKey = _configuration[ConfigKeys.JwtSecret] ?? throw new InvalidOperationException($"{ConfigKeys.JwtSecret} não configurado.");
-            var key = Encoding.UTF8.GetBytes(secretKey);
-            var issuer = _configuration[ConfigKeys.JwtIssuer] ?? ConfigKeys.JwtIssuerPadrao;
-            var audience = _configuration[ConfigKeys.JwtAudience] ?? ConfigKeys.JwtAudiencePadrao;
-            var minutosAcesso = _configuration.GetValue(ConfigKeys.JwtAccessTokenMinutos, ConfigKeys.JwtAccessTokenMinutosPadrao);
-            var diasRefresh = _configuration.GetValue(ConfigKeys.JwtRefreshTokenDias, ConfigKeys.JwtRefreshTokenDiasPadrao);
+            var key = Encoding.UTF8.GetBytes(_jwt.Secret);
+            var issuer = _jwt.Issuer;
+            var audience = _jwt.Audience;
+            var minutosAcesso = _jwt.AccessTokenMinutos;
+            var diasRefresh = _jwt.RefreshTokenDias;
 
             // Papel unificado (Fase A3): a string do papel vem direto do Role — formato de
             // fio idêntico ({Admin, Medico, Enfermeira, Paciente}), então os fronts não mudam.
@@ -150,9 +150,12 @@ namespace ClinicaMaisSaude.Infrastructure.Services
             var token = tokenHandler.CreateToken(tokenDescriptor);
             var jwtToken = tokenHandler.WriteToken(token);
 
+            // O cliente recebe o token em claro; o banco guarda só o SHA-256. Quem ler o banco (ou um
+            // backup) não consegue reaproveitar a sessão de ninguém.
+            var refreshTokenEmClaro = CodigoVerificacaoCripto.GerarTokenSecreto();
             var refreshToken = new RefreshToken
             {
-                Token = Guid.NewGuid().ToString() + Guid.NewGuid().ToString(),
+                Token = CodigoVerificacaoCripto.HashTokenHex(refreshTokenEmClaro),
                 JwtId = token.Id,
                 Usado = false,
                 Revogado = false,
@@ -169,7 +172,7 @@ namespace ClinicaMaisSaude.Infrastructure.Services
             {
                 Token = jwtToken,
                 Nome = usuario.Pessoa?.Nome ?? string.Empty,
-                RefreshToken = refreshToken.Token,
+                RefreshToken = refreshTokenEmClaro,
                 UsuarioId = usuario.Id,
                 TipoUsuario = tipoUsuarioStr,
                 PacienteId = pacienteId,
@@ -194,7 +197,10 @@ namespace ClinicaMaisSaude.Infrastructure.Services
 
         public async Task<LoginResponse> RefreshTokenAsync(RefreshTokenRequest request)
         {
-            var storedToken = await _context.RefreshTokens.FirstOrDefaultAsync(x => x.Token == request.RefreshToken);
+            if (string.IsNullOrWhiteSpace(request.RefreshToken))
+                throw new UnauthorizedException("Refresh token não existe.");
+            var hashInformado = CodigoVerificacaoCripto.HashTokenHex(request.RefreshToken);
+            var storedToken = await _context.RefreshTokens.FirstOrDefaultAsync(x => x.Token == hashInformado);
 
             if (storedToken == null) throw new UnauthorizedException("Refresh token não existe.");
             if (storedToken.Usado) throw new UnauthorizedException("Refresh token já foi utilizado.");

@@ -1,19 +1,36 @@
 name: CI
 
-# Integração Contínua: a cada push/PR, valida que o monorepo inteiro compila
-# e que os testes passam. É a base para o deploy futuro (CD) — que virá quando
-# houver um alvo em nuvem (Etapa 08 do PIM: Cloud/DevOps).
+# Integração Contínua: a cada push nas branches main/teste e a cada pull request, valida que o
+# monorepo compila, que os testes passam (inclusive contra um SQL Server real), que o lint não
+# ganhou erro novo e que nenhuma dependência tem vulnerabilidade conhecida. Ver docs/adr/0005.
 on:
   push:
     branches: [main, teste]
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
-  # Backend .NET: build da solução + testes unitários (xUnit).
-  # Os testes usam fakes em memória, então NÃO precisam de banco de dados.
+  # Backend .NET: build + testes. Os testes de banco ([FactSqlServer]) rodam num SQL Server
+  # descartável (service container) com as mesmas migrations do banco real.
   backend:
-    name: Backend (.NET build + testes)
+    name: Backend (.NET build + testes + SQL Server)
     runs-on: ubuntu-latest
+    services:
+      sqlserver:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        env:
+          ACCEPT_EULA: "Y"
+          # Senha de um container que só existe durante este job; não é segredo.
+          MSSQL_SA_PASSWORD: "Ci_Teste_Descartavel_2026!"
+        ports:
+          - 1433:1433
+        options: >-
+          --health-cmd "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P 'Ci_Teste_Descartavel_2026!' -Q 'SELECT 1' -b -o /dev/null"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 20
     steps:
       - uses: actions/checkout@v4
 
@@ -25,15 +42,25 @@ jobs:
       - name: Restore
         run: dotnet restore ClinicaMaisSaude.slnx
 
+      - name: Pacotes NuGet com vulnerabilidade conhecida
+        run: |
+          dotnet list ClinicaMaisSaude.slnx package --vulnerable --include-transitive | tee vulneraveis.txt
+          if grep -qi "has the following vulnerable packages" vulneraveis.txt; then
+            echo "::error::Há pacotes NuGet com vulnerabilidade conhecida (lista acima)."
+            exit 1
+          fi
+
       - name: Build (Release)
         run: dotnet build ClinicaMaisSaude.slnx --no-restore -c Release
 
-      - name: Testes (xUnit)
+      - name: Testes (unitários, arquitetura e SQL Server)
         run: dotnet test ClinicaMaisSaude.slnx --no-build -c Release --verbosity normal
+        env:
+          TESTES_SQLSERVER: "Server=localhost,1433;User Id=sa;Password=Ci_Teste_Descartavel_2026!;TrustServerCertificate=true"
 
-  # Frontend web (React + Vite): typecheck + build de produção.
+  # Frontend web (React + Vite): lint + typecheck + build + auditoria das dependências.
   frontend:
-    name: Frontend web (build)
+    name: Frontend web (lint + build + audit)
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -51,10 +78,22 @@ jobs:
       - name: Instalar dependências
         run: npm ci
 
+      # Os erros que já existiam estão em eslint-suppressions.json; qualquer erro novo reprova.
+      - name: Lint (ESLint)
+        run: npm run lint
+
+      - name: Testes (Vitest)
+        run: npm test
+
       - name: Build (tsc + vite)
         run: npm run build
 
-  # Mobile (Expo/React Native): typecheck (o build nativo real fica para o EAS/CD).
+      - name: Dependências com vulnerabilidade alta ou crítica
+        run: npm audit --omit=dev --audit-level=high
+
+  # Mobile (Expo/React Native): typecheck (o build nativo real fica para o EAS).
+  # Sem npm audit aqui: os alertas atuais vêm das ferramentas de build do Expo (CLI), que não vão
+  # para o app. Os alertas do mobile ficam com o Dependabot.
   mobile:
     name: Mobile (typecheck)
     runs-on: ubuntu-latest

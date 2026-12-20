@@ -1,3 +1,4 @@
+using ClinicaMaisSaude.Application.Exceptions;
 using ClinicaMaisSaude.Application.DTOs.Dashboard;
 using ClinicaMaisSaude.Application.Interfaces;
 using ClinicaMaisSaude.Domain.Entities;
@@ -32,12 +33,13 @@ namespace ClinicaMaisSaude.API.Controllers
             [FromQuery] DateTime dataFim,
             [FromQuery] Guid? profissionalId = null,
             [FromQuery] string[]? status = null,
-            [FromQuery] string[]? especialidades = null)
+            [FromQuery] string[]? especialidades = null,
+            CancellationToken cancellationToken = default)
         {
             var (isAdmin, profIdToken) = ObterContextoUsuario();
             var filtroProf = isAdmin ? profissionalId : profIdToken;
 
-            var dto = await _dashboardService.ObterEstatisticasAsync(dataInicio, dataFim, filtroProf, isAdmin, status, especialidades);
+            var dto = await _dashboardService.ObterEstatisticasAsync(dataInicio, dataFim, filtroProf, isAdmin, status, especialidades, cancellationToken);
 
             return Ok(dto);
         }
@@ -46,33 +48,34 @@ namespace ClinicaMaisSaude.API.Controllers
         public async Task<IActionResult> ObterDetalhesProfissional(
             Guid id,
             [FromQuery] DateTime dataInicio,
-            [FromQuery] DateTime dataFim)
+            [FromQuery] DateTime dataFim,
+            CancellationToken cancellationToken = default)
         {
             var (isAdmin, profIdToken) = ObterContextoUsuario();
             if (!isAdmin && profIdToken != id)
             {
-                return Forbid();
+                throw new ForbiddenException("Você só pode ver os seus próprios dados.");
             }
 
-            var dto = await _dashboardService.ObterDetalhesProfissionalAsync(id, dataInicio, dataFim);
+            var dto = await _dashboardService.ObterDetalhesProfissionalAsync(id, dataInicio, dataFim, cancellationToken);
             return Ok(dto);
         }
 
         // ── EXCEL ───────────────────────────────────────────────────────────
         [HttpGet("exportar/excel")]
-        public async Task<IActionResult> ExportarExcel([FromQuery] DateTime dataInicio, [FromQuery] DateTime dataFim, [FromQuery] string[]? status = null, [FromQuery] string[]? especialidades = null)
+        public async Task<IActionResult> ExportarExcel([FromQuery] DateTime dataInicio, [FromQuery] DateTime dataFim, [FromQuery] string[]? status = null, [FromQuery] string[]? especialidades = null, CancellationToken cancellationToken = default)
         {
             var (isAdmin, profIdToken) = ObterContextoUsuario();
             var filtroProf = isAdmin ? (Guid?)null : profIdToken;
 
-            var bytes = await _dashboardService.GerarExcelAsync(dataInicio, dataFim, status, especialidades, filtroProf, isAdmin);
+            var bytes = await _dashboardService.GerarExcelAsync(dataInicio, dataFim, status, especialidades, filtroProf, isAdmin, cancellationToken);
             var nomeArquivo = $"relatorio_{dataInicio:yyyyMMdd}_{dataFim:yyyyMMdd}.xlsx";
             return File(bytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", nomeArquivo);
         }
 
         // ── PDF ─────────────────────────────────────────────────────────────
         [HttpGet("exportar/pdf")]
-        public async Task<IActionResult> ExportarPdf([FromQuery] DateTime dataInicio, [FromQuery] DateTime dataFim, [FromQuery] string[]? status = null, [FromQuery] string[]? especialidades = null)
+        public async Task<IActionResult> ExportarPdf([FromQuery] DateTime dataInicio, [FromQuery] DateTime dataFim, [FromQuery] string[]? status = null, [FromQuery] string[]? especialidades = null, CancellationToken cancellationToken = default)
         {
             var (isAdmin, profIdToken) = ObterContextoUsuario();
             var filtroProf = isAdmin ? (Guid?)null : profIdToken;
@@ -81,7 +84,7 @@ namespace ClinicaMaisSaude.API.Controllers
             Guid? userId = Guid.TryParse(userIdStr, out var parsed) ? parsed : null;
             var role = User.FindFirstValue(ClaimTypes.Role) ?? "Usuário";
 
-            var bytes = await _dashboardService.GerarPdfAsync(dataInicio, dataFim, status, especialidades, filtroProf, isAdmin, userId, role);
+            var bytes = await _dashboardService.GerarPdfAsync(dataInicio, dataFim, status, especialidades, filtroProf, isAdmin, userId, role, cancellationToken);
             var nomeArquivo = $"relatorio_{dataInicio:yyyyMMdd}_{dataFim:yyyyMMdd}.pdf";
             return File(bytes, "application/pdf", nomeArquivo);
         }

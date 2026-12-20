@@ -7,8 +7,8 @@ namespace ClinicaMaisSaude.Infrastructure.Services
     /// <summary>
     /// Primitivos de criptografia compartilhados pelos fluxos de código de e-mail de uso único
     /// (recuperação de senha e primeiro acesso). Centraliza o formato do código, o HMAC-SHA256+pepper
-    /// (o código curto NUNCA é guardado em claro) e o reset token de alta entropia (guardado como
-    /// SHA-256). As POLÍTICAS de cada fluxo (expiração, nº de tentativas, throttle) ficam em cada
+    /// (o código curto NUNCA é guardado em claro) e os tokens de alta entropia (reset, e-mail
+    /// verificado e refresh token), guardados só como SHA-256. As POLÍTICAS de cada fluxo (expiração, nº de tentativas, throttle) ficam em cada
     /// serviço — aqui mora só a cripto, que precisa ser idêntica nos dois.
     /// </summary>
     public static class CodigoVerificacaoCripto
@@ -38,12 +38,13 @@ namespace ClinicaMaisSaude.Infrastructure.Services
         public static string HashCodigoHex(string codigo, string pepper) =>
             Convert.ToHexString(HashCodigoBytes(codigo, pepper));
 
-        /// <summary>Reset token de 256 bits (hex) — o segredo em claro, entregue só ao cliente.</summary>
-        public static string GerarResetToken() =>
+        /// <summary>Token secreto de 256 bits (hex), entregue só ao cliente: reset token, token de e-mail
+        /// verificado e refresh token.</summary>
+        public static string GerarTokenSecreto() =>
             Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
 
-        /// <summary>SHA-256(reset token) em hex — o que fica guardado no banco.</summary>
-        public static string HashResetTokenHex(string token) =>
+        /// <summary>SHA-256 do token em hex: é o que fica guardado no banco, nunca o token em claro.</summary>
+        public static string HashTokenHex(string token) =>
             Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(token)));
     }
 }

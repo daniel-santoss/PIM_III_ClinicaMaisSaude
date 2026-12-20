@@ -19,7 +19,7 @@ namespace ClinicaMaisSaude.API.Tests.Controllers
             var identidade = new ClaimsIdentity("Teste");
             identidade.AddClaim(new Claim(ClaimTypes.Role, PerfisUsuario.Paciente));
             identidade.AddClaim(new Claim(ClinicaClaims.TipoUsuario, PerfisUsuario.Paciente));
-            return new AgendamentosController(null!, null!, null!)
+            return new AgendamentosController(null!, null!, null!, null!, null!)
             {
                 ControllerContext = new ControllerContext
                 {

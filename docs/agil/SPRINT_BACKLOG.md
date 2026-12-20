@@ -140,7 +140,7 @@ Registro dos *sprints* executados, derivado do histórico real de commits (abr�
 ## Sprint 12 — Publicação em Nuvem (25–26/out/2026)
 **Meta:** colocar o sistema no ar e preparar a demonstração.
 - E8-05 — **publicação no Azure**: App Service B1 (API), Azure SQL gratuito, Static Web Apps (portal e app
-  web), imagem gerada pelo GitHub Actions no GHCR; scripts reproduzíveis em `infra/azure/`.
+  web), imagem gerada pelo GitHub Actions no GHCR; scripts reproduzíveis em `arquivo-morto/infra-azure/`.
 - E6-09 — versão web do app mobile (SPA com largura de celular).
 - Pacotes com vulnerabilidades conhecidas atualizados; botão *Authorize* no Swagger.
 - E4-10 — fila de solicitações paginada com busca e DS recolhida.
@@ -155,4 +155,5 @@ Registro dos *sprints* executados, derivado do histórico real de commits (abr�
 | Sprint | Meta | Itens |
 |--------|------|-------|
 | S13 | **Monografia ABNT + APK + Escala** | Integrar os artefatos e as entregas de out/2026 na monografia; E6-08 — APK do app Android ✅; E4-12 — histórico e retificação de solicitações ✅; E2-09/E2-10 — escala 12x36 (primeiro plantão por calendário), controle de escala com cartões que filtram, painel do dia, filtro por profissional e ausências (inclusive retroativas) ✅; E8-08 — buscas a partir do 3º caractere e uma coluna por busca ✅; correções do app (foto de perfil no SDK 58, biometria ao abrir a galeria) e novo APK ✅; publicação de 29/10 ✅; E7-05 — e-mail institucional da equipe e aviso de troca de e-mail ✅; E7-06 — exclusão de médico/enfermeira ✅; E6-10 — aviso das vacinas disponíveis ✅; PDF do relatório no azul da marca, login de conta encerrada como credencial inválida, modal de excluir conta acima do teclado ✅; publicações de 31/10 ✅ |
-| S14 | **Revisão final e entrega** | Revisão ABNT, sumário, contagem de páginas; entrega em 14/11/2026 |
+| S14 | **Revisão final e entrega** | Revisão ABNT, citações de todas as referências, sumário e contagem de páginas; monografia entregue em 13/11/2026 ✅; republicação no Azure em outra assinatura (Brazil South, banco Basic de preço fixo) e portal/app em endereços legíveis no plano da API ✅ |
+| S15 | **Apresentação e correções** | Slides da apresentação e profissionais de demonstração em produção ✅; confirmações e avisos funcionando no app web ✅; paciente volta a cancelar a própria consulta (guarda de status usava o código antigo) ✅; E8-09 — horário de Brasília em todo o sistema, com migration dos dados existentes ✅; publicação de 26/11 ✅ |

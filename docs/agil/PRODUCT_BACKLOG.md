@@ -34,7 +34,7 @@ Cada história tem critérios de aceite e situação atual. Derivado do históri
 **Nota (E8-05):** publicado no Azure (*Azure for Students*) em 25/10/2026: API no App Service B1 (container
 vindo do GHCR), Azure SQL e portal + app web; republicado em 10/11/2026 em outra assinatura (Brazil South, banco
 Basic de preço fixo, portal e app web no mesmo plano da API). Detalhes e custos em
-[`docs/nuvem/ARQUITETURA_NUVEM.md`](../nuvem/ARQUITETURA_NUVEM.md) e scripts em [`infra/azure/`](../../infra/azure/README.md).
+[`docs/nuvem/ARQUITETURA_NUVEM.md`](../nuvem/ARQUITETURA_NUVEM.md) e scripts em [`arquivo-morto/infra-azure/`](../../arquivo-morto/infra-azure/README.md).
 
 **Critérios de aceite (ex. E1-03):** o código expira em 15 min, é de uso único, trava após 5 tentativas;
 o e-mail é enviado com identidade visual da clínica; resposta genérica (anti-enumeração de contas).
@@ -169,6 +169,7 @@ motivo e notifica o proponente por e-mail; um modelo já usado em solicitações
 | E8-05 | Como equipe, quero **publicar em nuvem** com pipeline de CD. | Could | ✅ |
 | E8-06 | Como equipe, quero **acessibilidade** auditada (web + mobile). | Should | ✅ |
 | E8-08 | Como usuário, quero que as **buscas por nome ou CPF** só disparem a partir do 3º caractere e consultem uma coluna só (CPF pelo índice), para a tela não pesar com muitos registros. | Should | ✅ |
+| E8-09 | Como clínica, quero que **todo horário seja o de Brasília** (no banco, nas regras e nos lembretes), pelo fuso `America/Sao_Paulo`. | Should | ✅ |
 | E8-07 | Como equipe, quero **automatizar no CD** a troca da imagem da API e as migrations (hoje são passos do script local). | Could | 📦 |
 
 ---

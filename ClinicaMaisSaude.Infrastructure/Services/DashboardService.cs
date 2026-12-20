@@ -5,6 +5,7 @@ using ClinicaMaisSaude.Infrastructure.Data;
 using ClinicaMaisSaude.Infrastructure.Reports;
 using Microsoft.EntityFrameworkCore;
 using System;
+using System.Threading;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -21,7 +22,7 @@ namespace ClinicaMaisSaude.Infrastructure.Services
             _db = db;
         }
 
-        public async Task<DashboardEstatisticasDto> ObterEstatisticasAsync(DateTime dataInicio, DateTime dataFim, Guid? profissionalId, bool isAdmin, string[]? status = null, string[]? especialidades = null)
+        public async Task<DashboardEstatisticasDto> ObterEstatisticasAsync(DateTime dataInicio, DateTime dataFim, Guid? profissionalId, bool isAdmin, string[]? status = null, string[]? especialidades = null, CancellationToken cancellationToken = default)
         {
             dataFim = dataFim.Date.AddDays(1).AddTicks(-1);
 
@@ -63,10 +64,10 @@ namespace ClinicaMaisSaude.Infrastructure.Services
                 }
             }
 
-            var totalAgendamentos = await query.CountAsync();
-            var statusList = await query.GroupBy(a => a.Status).Select(g => new { Status = g.Key, Total = g.Count() }).ToListAsync();
-            var diasList = await query.GroupBy(a => a.DataHoraConsulta.Date).Select(g => new { Data = g.Key, Total = g.Count() }).OrderBy(x => x.Data).ToListAsync();
-            var faltasCount = await query.CountAsync(a => a.Status == StatusAgendamento.Faltou);
+            var totalAgendamentos = await query.CountAsync(cancellationToken);
+            var statusList = await query.GroupBy(a => a.Status).Select(g => new { Status = g.Key, Total = g.Count() }).ToListAsync(cancellationToken);
+            var diasList = await query.GroupBy(a => a.DataHoraConsulta.Date).Select(g => new { Data = g.Key, Total = g.Count() }).OrderBy(x => x.Data).ToListAsync(cancellationToken);
+            var faltasCount = await query.CountAsync(a => a.Status == StatusAgendamento.Faltou, cancellationToken);
             
             // Fluxo de exames é uma métrica geral da clínica (unfiltered by professional)
             var queryExamesBase = _db.Agendamentos
@@ -75,32 +76,32 @@ namespace ClinicaMaisSaude.Infrastructure.Services
                             && a.TipoConsulta == TipoConsulta.Exame 
                             && a.Status != StatusAgendamento.Cancelado);
 
-            var totalExames = await queryExamesBase.CountAsync();
-            var liberados = await queryExamesBase.CountAsync(a => a.ResultadoDisponivel || (a.Status == StatusAgendamento.Finalizado && !a.ExigeResultadoPosterior));
-            var pendentes = await queryExamesBase.CountAsync(a => a.ExigeResultadoPosterior && !a.ResultadoDisponivel);
+            var totalExames = await queryExamesBase.CountAsync(cancellationToken);
+            var liberados = await queryExamesBase.CountAsync(a => a.ResultadoDisponivel || (a.Status == StatusAgendamento.Finalizado && !a.ExigeResultadoPosterior), cancellationToken);
+            var pendentes = await queryExamesBase.CountAsync(a => a.ExigeResultadoPosterior && !a.ResultadoDisponivel, cancellationToken);
 
             var dto = new DashboardEstatisticasDto
             {
                 TotalAgendamentos = totalAgendamentos,
                 AgendamentosPorStatus = statusList.ToDictionary(x => x.Status.ToString(), x => x.Total),
                 AgendamentosPorDia = diasList.Select(x => new AgendamentoPorDiaDto { Data = x.Data.ToString("dd/MM/yyyy"), Total = x.Total }).ToList(),
-                EspecialidadesMaisProcuradas = await ObterEspecialidadesAsync(dataInicio, dataFim, filtroProf),
+                EspecialidadesMaisProcuradas = await ObterEspecialidadesAsync(dataInicio, dataFim, filtroProf, cancellationToken),
                 TaxaAbsenteismo = totalAgendamentos > 0 ? Math.Round((decimal)faltasCount / totalAgendamentos * 100, 2) : 0,
-                PacientesNovosVsRecorrentes = await ObterNovosVsRecorrentesAsync(dataInicio, dataFim, filtroProf),
+                PacientesNovosVsRecorrentes = await ObterNovosVsRecorrentesAsync(dataInicio, dataFim, filtroProf, cancellationToken),
 
                 FluxoExames = new FluxoExamesDto { Total = totalExames, Liberados = liberados, Pendentes = pendentes }
             };
 
             if (isAdmin)
             {
-                dto.AgendamentosPorProfissional = await ObterCargaProfissionalAsync(dataInicio, dataFim);
-                dto.AuditoriaIA = await ObterAuditoriaIAAsync(dataInicio, dataFim);
+                dto.AgendamentosPorProfissional = await ObterCargaProfissionalAsync(dataInicio, dataFim, cancellationToken);
+                dto.AuditoriaIA = await ObterAuditoriaIAAsync(dataInicio, dataFim, cancellationToken);
             }
 
             return dto;
         }
 
-        private async Task<List<EspecialidadeRankingDto>> ObterEspecialidadesAsync(DateTime inicio, DateTime fim, Guid? profId)
+        private async Task<List<EspecialidadeRankingDto>> ObterEspecialidadesAsync(DateTime inicio, DateTime fim, Guid? profId, CancellationToken cancellationToken = default)
         {
             var queryAg = _db.Agendamentos.AsNoTracking()
                 .Where(a => a.DataHoraConsulta >= inicio && a.DataHoraConsulta <= fim);
@@ -109,12 +110,12 @@ namespace ClinicaMaisSaude.Infrastructure.Services
 
             var agendamentos = await queryAg
                 .Select(a => new { a.EspecialidadeId, a.ProfissionalId })
-                .ToListAsync();
+                .ToListAsync(cancellationToken);
 
             var profEspecialidades = await _db.ProfissionalEspecialidades
                 .AsNoTracking()
                 .Select(pe => new { pe.ProfissionalId, pe.EspecialidadeId })
-                .ToListAsync();
+                .ToListAsync(cancellationToken);
 
             var profEspDict = profEspecialidades
                 .GroupBy(pe => pe.ProfissionalId)
@@ -146,19 +147,19 @@ namespace ClinicaMaisSaude.Infrastructure.Services
             return agrupado;
         }
 
-        private async Task<List<PacientesNovosVsRecorrentesDto>> ObterNovosVsRecorrentesAsync(DateTime inicio, DateTime fim, Guid? profId)
+        private async Task<List<PacientesNovosVsRecorrentesDto>> ObterNovosVsRecorrentesAsync(DateTime inicio, DateTime fim, Guid? profId, CancellationToken cancellationToken = default)
         {
             var query = _db.Agendamentos.AsNoTracking()
                 .Where(a => a.DataHoraConsulta >= inicio && a.DataHoraConsulta <= fim);
             if (profId.HasValue)
                 query = query.Where(a => a.ProfissionalId == profId.Value);
 
-            var dados = await query.Select(a => new { a.PacienteId, a.DataHoraConsulta, a.DtCriado }).ToListAsync();
+            var dados = await query.Select(a => new { a.PacienteId, a.DataHoraConsulta, a.DtCriado }).ToListAsync(cancellationToken);
 
             var pacientesComPrimeiraConsulta = await _db.Agendamentos.AsNoTracking()
                 .GroupBy(a => a.PacienteId)
                 .Select(g => new { PacienteId = g.Key, Primeira = g.Min(a => a.DataHoraConsulta) })
-                .ToListAsync();
+                .ToListAsync(cancellationToken);
 
             var dictPrimeira = pacientesComPrimeiraConsulta.ToDictionary(x => x.PacienteId, x => x.Primeira);
 
@@ -193,7 +194,7 @@ namespace ClinicaMaisSaude.Infrastructure.Services
 
 
 
-        private async Task<List<ProfissionalCargaDto>> ObterCargaProfissionalAsync(DateTime inicio, DateTime fim)
+        private async Task<List<ProfissionalCargaDto>> ObterCargaProfissionalAsync(DateTime inicio, DateTime fim, CancellationToken cancellationToken = default)
         {
             return await _db.Agendamentos.AsNoTracking()
                 .Where(a => a.DataHoraConsulta >= inicio && a.DataHoraConsulta <= fim)
@@ -201,19 +202,19 @@ namespace ClinicaMaisSaude.Infrastructure.Services
                 .GroupBy(x => new { x.Id, x.Nome })
                 .Select(g => new ProfissionalCargaDto { Id = g.Key.Id, Nome = g.Key.Nome, Total = g.Count() })
                 .OrderByDescending(x => x.Total)
-                .ToListAsync();
+                .ToListAsync(cancellationToken);
         }
 
-        private async Task<AuditoriaIADto> ObterAuditoriaIAAsync(DateTime inicio, DateTime fim)
+        private async Task<AuditoriaIADto> ObterAuditoriaIAAsync(DateTime inicio, DateTime fim, CancellationToken cancellationToken = default)
         {
             var violacoes = await _db.UsoInadequadoIA.AsNoTracking()
                 .Where(v => v.DtCriado >= inicio && v.DtCriado <= fim)
-                .ToListAsync();
+                .ToListAsync(cancellationToken);
 
             // Penalidade de IA agora vive no LoginPortal (Fase 6).
             var bloqueados = await _db.Usuarios.AsNoTracking()
                 .Where(u => u.BloqueadoIAAte.HasValue && u.BloqueadoIAAte.Value > Relogio.Agora)
-                .CountAsync();
+                .CountAsync(cancellationToken);
 
             return new AuditoriaIADto
             {
@@ -223,7 +224,7 @@ namespace ClinicaMaisSaude.Infrastructure.Services
             };
         }
 
-        public async Task<DetalhesProfissionalDto> ObterDetalhesProfissionalAsync(Guid profissionalId, DateTime dataInicio, DateTime dataFim)
+        public async Task<DetalhesProfissionalDto> ObterDetalhesProfissionalAsync(Guid profissionalId, DateTime dataInicio, DateTime dataFim, CancellationToken cancellationToken = default)
         {
             dataFim = dataFim.Date.AddDays(1).AddTicks(-1);
 
@@ -231,7 +232,7 @@ namespace ClinicaMaisSaude.Infrastructure.Services
                 .Include(a => a.Paciente).ThenInclude(p => p.Usuario)
                 .Where(a => a.ProfissionalId == profissionalId && a.DataHoraConsulta >= dataInicio && a.DataHoraConsulta <= dataFim)
                 .OrderByDescending(a => a.DataHoraConsulta)
-                .ToListAsync();
+                .ToListAsync(cancellationToken);
 
             var distribuicao = agendamentos
                 .GroupBy(a => a.Status.ToString())
@@ -317,20 +318,20 @@ namespace ClinicaMaisSaude.Infrastructure.Services
             return parts.Count > 0 ? string.Join(" | ", parts) : "";
         }
 
-        public async Task<byte[]> GerarExcelAsync(DateTime dataInicio, DateTime dataFim, string[]? status = null, string[]? especialidades = null, Guid? profissionalId = null, bool isAdmin = true)
+        public async Task<byte[]> GerarExcelAsync(DateTime dataInicio, DateTime dataFim, string[]? status = null, string[]? especialidades = null, Guid? profissionalId = null, bool isAdmin = true, CancellationToken cancellationToken = default)
         {
-            var dto = await ObterEstatisticasAsync(dataInicio, dataFim, profissionalId, isAdmin, status, especialidades);
+            var dto = await ObterEstatisticasAsync(dataInicio, dataFim, profissionalId, isAdmin, status, especialidades, cancellationToken);
             return DashboardExcelReport.Gerar(dto, dataInicio, dataFim, MontarTextoFiltros(status, especialidades), isAdmin);
         }
 
-        public async Task<byte[]> GerarPdfAsync(DateTime dataInicio, DateTime dataFim, string[]? status = null, string[]? especialidades = null, Guid? profissionalId = null, bool isAdmin = true, Guid? usuarioId = null, string role = "Usuário")
+        public async Task<byte[]> GerarPdfAsync(DateTime dataInicio, DateTime dataFim, string[]? status = null, string[]? especialidades = null, Guid? profissionalId = null, bool isAdmin = true, Guid? usuarioId = null, string role = "Usuário", CancellationToken cancellationToken = default)
         {
-            var dto = await ObterEstatisticasAsync(dataInicio, dataFim, profissionalId, isAdmin, status, especialidades);
+            var dto = await ObterEstatisticasAsync(dataInicio, dataFim, profissionalId, isAdmin, status, especialidades, cancellationToken);
 
             string nomeUsuario = isAdmin ? "Administrador" : "Desconhecido";
             if (!isAdmin && usuarioId.HasValue)
             {
-                var prof = await _db.Profissionais.AsNoTracking().Include(p => p.Pessoa).FirstOrDefaultAsync(p => p.UsuarioId == usuarioId.Value);
+                var prof = await _db.Profissionais.AsNoTracking().Include(p => p.Pessoa).FirstOrDefaultAsync(p => p.UsuarioId == usuarioId.Value, cancellationToken);
                 if (prof?.Pessoa != null) nomeUsuario = prof.Pessoa.Nome;
             }
 

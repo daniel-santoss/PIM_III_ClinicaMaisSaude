@@ -6,9 +6,11 @@ import { API_URL } from "./constants/api";
 import { perfis } from "./constants/perfis";
 import { storageKeys } from "./constants/storage";
 import { obterTokenValido } from "./fetchInterceptor";
+import { abaInicial, podeVerAba } from "./lib/permissoes";
 import { tipoConsultaCod as TC, tipoProfissionalCod as TP } from "./constants/codigos";
 import { useState, useEffect } from "react";
 import AppLayout from "./components/AppLayout";
+import LimiteDeErro from "./components/LimiteDeErro";
 import PacienteList from "./pages/PacienteList";
 import AgendamentoList from "./pages/AgendamentoList";
 import Login from "./pages/Login";
@@ -140,7 +142,7 @@ export default function App() {
       setAutenticado(true);
       setTipoUsuario(tipo || perfis.paciente);
       setIsAdmin(admin);
-      setAbaAtiva((tipo === perfis.paciente || tipo === perfis.medico) ? "agendamentos" : "pacientes");
+      setAbaAtiva(abaInicial({ tipoUsuario: tipo || perfis.paciente, isAdmin: admin }));
       if (window.location.pathname === "/") {
         window.history.replaceState(null, "", "/app");
       }
@@ -337,7 +339,7 @@ export default function App() {
         const admin = localStorage.getItem(storageKeys.isAdmin) === "true";
         setTipoUsuario(tipo || perfis.paciente);
         setIsAdmin(admin);
-        setAbaAtiva((tipo === perfis.paciente || tipo === perfis.medico) ? "agendamentos" : "pacientes");
+        setAbaAtiva(abaInicial({ tipoUsuario: tipo || perfis.paciente, isAdmin: admin }));
 
         if (window.location.pathname === "/" || window.location.pathname === "/login") {
            window.history.replaceState(null, "", "/app");
@@ -347,6 +349,9 @@ export default function App() {
   }
 
   // ── App autenticado ────────────────────────────────────────────────────────
+  // O que cada perfil pode ver vem do módulo de permissões, o mesmo que monta o menu.
+  const sessao = { tipoUsuario, isAdmin };
+
   return (
     <>
     <AppLayout
@@ -361,15 +366,17 @@ export default function App() {
       onRemoverNotificacao={handleRemoverNotificacao}
       onNavegacaoNotificacao={handleNavegacaoNotificacao}
     >
+      {/* Erro numa tela fica nela: o menu continua funcionando (trocar de aba tenta de novo). */}
+      <LimiteDeErro chave={abaAtiva}>
       {/* ── Violações IA ─────────────────────────────────────────────────── */}
-      {abaAtiva === "violacoes" && (
+      {abaAtiva === "violacoes" && podeVerAba("violacoes", sessao) && (
         <section aria-label="Auditoria de IA">
           <ViolacoesList buscaInicial={buscaViolacao} onLimparBusca={() => setBuscaViolacao("")} />
         </section>
       )}
 
       {/* ── Usuários / Pacientes ─────────────────────────────────────────── */}
-      {abaAtiva === "pacientes" && (tipoUsuario === perfis.enfermeira || isAdmin) && (
+      {abaAtiva === "pacientes" && podeVerAba("pacientes", sessao) && (
         <section aria-label="Gerenciamento de pacientes">
           <div className="flex items-center justify-between gap-4 mb-4">
             <h2 className="text-lg font-semibold text-ink">
@@ -394,7 +401,7 @@ export default function App() {
       )}
 
       {/* ── Agendamentos ─────────────────────────────────────────────────── */}
-      {abaAtiva === "agendamentos" && (
+      {abaAtiva === "agendamentos" && podeVerAba("agendamentos", sessao) && (
         <section aria-label="Gerenciamento de agendamentos">
           {tipoUsuario === perfis.paciente ? (
             <AgendamentoPaciente
@@ -409,35 +416,35 @@ export default function App() {
       )}
 
       {/* ── Minhas Consultas (Histórico do Paciente) ───────────────────────── */}
-      {abaAtiva === "minhas-consultas" && tipoUsuario === perfis.paciente && (
+      {abaAtiva === "minhas-consultas" && podeVerAba("minhas-consultas", sessao) && (
         <section aria-label="Minhas consultas">
           <MeusAgendamentos onNovoAgendamento={() => setAbaAtiva("agendamentos")} agendamentoDestaque={agendamentoDestaque} />
         </section>
       )}
 
       {/* ── Relatórios ────────────────────────────────────────────────────── */}
-      {abaAtiva === "relatorios" && tipoUsuario !== perfis.paciente && (
+      {abaAtiva === "relatorios" && podeVerAba("relatorios", sessao) && (
         <section aria-label="Relatórios">
           <Relatorios />
         </section>
       )}
 
       {/* ── Declaração de Saúde (editor admin) ────────────────────────────── */}
-      {abaAtiva === "declaracao-saude" && isAdmin && (
+      {abaAtiva === "declaracao-saude" && podeVerAba("declaracao-saude", sessao) && (
         <section aria-label="Editor da Declaração de Saúde">
           <DeclaracaoSaudeEditor />
         </section>
       )}
 
       {/* ── Solicitações de auto-cadastro (fila de aprovação) ─────────────── */}
-      {abaAtiva === "solicitacoes" && isAdmin && (
+      {abaAtiva === "solicitacoes" && podeVerAba("solicitacoes", sessao) && (
         <section aria-label="Fila de aprovação de auto-cadastro">
           <SolicitacoesCadastroList />
         </section>
       )}
 
       {/* ── Controle de escala 12x36 (admin) ───────────────────────────────── */}
-      {abaAtiva === "escala" && isAdmin && (
+      {abaAtiva === "escala" && podeVerAba("escala", sessao) && (
         <section aria-label="Controle de escala">
           <ControleEscala />
         </section>
@@ -597,6 +604,7 @@ export default function App() {
         </div>
         </ModalPortal>
       )}
+      </LimiteDeErro>
     </AppLayout>
     </>
   );

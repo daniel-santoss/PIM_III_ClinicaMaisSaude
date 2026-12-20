@@ -20,4 +20,17 @@ export default defineConfig([
       globals: globals.browser,
     },
   },
+  {
+    // Chamadas à API passam pelo cliente único (src/lib/api.ts, docs/adr/0012): ele põe o token e
+    // lança ApiError com a mensagem da API. As chamadas antigas estão em eslint-suppressions.json
+    // e migram aos poucos; ao migrar uma tela, rode: npx eslint . --prune-suppressions
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: ['src/lib/api.ts', 'src/fetchInterceptor.ts', 'src/**/*.test.{ts,tsx}'],
+    rules: {
+      'no-restricted-globals': ['error', {
+        name: 'fetch',
+        message: 'Use api de src/lib/api.ts: ele põe o token e lança ApiError com a mensagem da API.',
+      }],
+    },
+  },
 ])

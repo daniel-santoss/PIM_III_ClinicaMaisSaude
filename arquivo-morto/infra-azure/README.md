@@ -1,3 +1,7 @@
+> **AVISO: ARQUIVO MORTO.** O ambiente no Azure foi **apagado em 20/12/2026** (grupo de recursos
+> `rg-clinicamaissaude`) e as URLs abaixo não funcionam mais. Estes scripts ficam só como registro
+> de como o sistema foi publicado durante o PIM IV. Não são mantidos e não devem ser executados sem revisão.
+
 # Publicação no Azure
 
 Scripts que criam e publicam a Clínica Mais Saúde no Azure (assinatura *Azure for Students*).

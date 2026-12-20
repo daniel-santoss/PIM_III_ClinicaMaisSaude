@@ -111,7 +111,7 @@ namespace ClinicaMaisSaude.Infrastructure.Services
             if (string.IsNullOrWhiteSpace(request.EmailVerificadoToken))
                 return Falha("Confirme seu e-mail antes de enviar o cadastro.");
             var agora = Relogio.Agora;
-            var tokenHash = CodigoVerificacaoCripto.HashResetTokenHex(request.EmailVerificadoToken);
+            var tokenHash = CodigoVerificacaoCripto.HashTokenHex(request.EmailVerificadoToken);
             var tokenEmail = await _context.CodigosVerificacao.FirstOrDefaultAsync(c =>
                 c.Tipo == TipoVerificacao.VerificacaoEmail && c.ResetTokenHash == tokenHash &&
                 c.Email == email && c.DtExpiracaoReset > agora);

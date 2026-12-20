@@ -1,0 +1,35 @@
+# Dependabot: abre pull requests semanais com atualizações de dependências (ver docs/adr/0005).
+# Atualizações menores e de correção vêm agrupadas num PR só por ecossistema, para não gerar ruído.
+#
+# O app mobile (clinica-mobile) fica FORA das atualizações de versão de propósito: as versões do Expo
+# andam juntas por SDK e devem ser atualizadas com "npx expo install --fix". Para ele valem só os
+# alertas e as correções de segurança do Dependabot (ligados nas configurações do repositório).
+version: 2
+updates:
+  - package-ecosystem: nuget
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      nuget-menores:
+        update-types: [minor, patch]
+
+  - package-ecosystem: npm
+    directory: "/clinica-frontend"
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      web-menores:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]

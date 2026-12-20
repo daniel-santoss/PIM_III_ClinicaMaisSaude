@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { API_URL } from "../constants/api";
+import { api, mensagemDeErro } from "../lib/api";
 import { AlertOctagon, AlertTriangle, ShieldAlert, Search, ShieldCheck, ShieldOff, RefreshCw, Lock } from "lucide-react";
 import { getRealDate } from '../utils/dates';
 
@@ -50,18 +50,9 @@ export default function ViolacoesList({ buscaInicial = "", onLimparBusca }: { bu
     const fetchViolacoes = async () => {
       setCarregando(true);
       try {
-        const token = localStorage.getItem("authToken");
-        const res = await fetch(`${API_URL}/api/Consultas/violacoes`, {
-          headers: { Authorization: `Bearer ${token}` }
-        });
-        if (res.ok) {
-          const data = await res.json();
-          setViolacoes(data);
-        } else {
-          toast.error("Erro ao carregar violações");
-        }
-      } catch (err) {
-        toast.error("Erro de conexão ao carregar violações.");
+        setViolacoes(await api.get<Violacao[]>("/api/Consultas/violacoes"));
+      } catch (erro) {
+        toast.error(mensagemDeErro(erro, "Erro ao carregar violações."));
       } finally {
         setCarregando(false);
       }
@@ -72,23 +63,15 @@ export default function ViolacoesList({ buscaInicial = "", onLimparBusca }: { bu
   const removerPenalidade = async (pacienteId: string) => {
     setRemovendoPenalidade(prev => ({ ...prev, [pacienteId]: true }));
     try {
-      const token = localStorage.getItem("authToken");
-      const res = await fetch(`${API_URL}/api/Consultas/violacoes/${pacienteId}/penalidade`, {
-        method: "DELETE",
-        headers: { Authorization: `Bearer ${token}` }
-      });
-      if (res.ok) {
-        setViolacoes(prev => prev.map(v =>
-          v.pacienteId === pacienteId
-            ? { ...v, penalidadeRemovidaAguardandoLogin: true, iaBloqueadaAte: null, contaBloqueadaAte: null }
-            : v
-        ));
-        toast.success("Penalidade removida com sucesso.");
-      } else {
-        toast.error(await res.text());
-      }
-    } catch (err) {
-      toast.error("Erro de conexão ao remover penalidade.");
+      await api.delete(`/api/Consultas/violacoes/${pacienteId}/penalidade`);
+      setViolacoes(prev => prev.map(v =>
+        v.pacienteId === pacienteId
+          ? { ...v, penalidadeRemovidaAguardandoLogin: true, iaBloqueadaAte: null, contaBloqueadaAte: null }
+          : v
+      ));
+      toast.success("Penalidade removida com sucesso.");
+    } catch (erro) {
+      toast.error(mensagemDeErro(erro, "Erro ao remover penalidade."));
     } finally {
       setRemovendoPenalidade(prev => ({ ...prev, [pacienteId]: false }));
     }

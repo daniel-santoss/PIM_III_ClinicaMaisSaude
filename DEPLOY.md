@@ -21,7 +21,7 @@ ambiente — então em produção **não há segredo no código**: tudo vem do a
 | `AdminSeed__Email` | sim | E-mail do admin semeado no 1º boot |
 | `AdminSeed__Cpf` | sim | CPF do admin |
 | `AdminSeed__Password` | **sim (prod)** | Senha do admin. Em produção o boot falha se não definida (sem fallback `admin123`) |
-| `Security__CodigoRecuperacaoPepper` | **sim** | Pepper (HMAC) da recuperação de senha. Gere com `openssl rand -base64 32` |
+| `Security__CodigoRecuperacaoPepper` | **sim** | Pepper (HMAC) dos códigos por e-mail (≥ 16 chars). App falha ao subir se ausente. Gere com `openssl rand -base64 32` |
 | `EmailConfig__Host` | p/ enviar e-mail | Servidor SMTP (ex.: `smtp-relay.brevo.com`). Se vazio, o código só é logado |
 | `EmailConfig__Port` | não | Default `587` |
 | `EmailConfig__User` | p/ enviar e-mail | Login SMTP |
@@ -33,6 +33,14 @@ ambiente — então em produção **não há segredo no código**: tudo vem do a
 | `GeminiAI__Model` | não | Default `gemini-2.5-flash` |
 | `Cors__AllowedOrigins__0` | sim | URL do front-end (ex.: `https://app.suaclinica.com`). Adicione `__1`, `__2`… p/ mais |
 | `ConnectionStrings__Redis` | não | Se definido, usa Redis p/ rate-limit distribuído (multi-instância); senão, cache em memória |
+| `AgendamentoConfig__MaxConsultasNoMesmoDia` | não | Default `2` (1 a 20). Fora da faixa, o app não sobe |
+| `AgendamentoConfig__MaxAgendamentosCriadosPorDia` | não | Default `3` (1 a 50). Fora da faixa, o app não sobe |
+
+A API valida na subida as configurações obrigatórias (`docs/adr/0007`): se o JWT, o pepper ou os limites estiverem errados, ela não inicia e o log diz qual chave falta.
+
+**Operação:**
+- `GET /health/live`: o processo responde. `GET /health/ready`: também testa o banco. Use o *ready* como health check do provedor.
+- Fora de Development, os logs saem em JSON no stdout, com o `TraceId` em cada linha. Toda resposta traz o cabeçalho `X-Trace-Id` com o mesmo id, e os erros trazem `traceId` (`docs/adr/0009`).
 
 ## 2. Front-end e mobile (build-time)
 
@@ -93,3 +101,4 @@ Front-end web: build estático (`npm run build`) → qualquer host estático (Ve
 - [ ] SMTP verificado (remetente confirmado no provedor) + `EmailConfig__LogoUrl` setada
 - [ ] Pepper e JWT secret **novos** (não reusar os de dev)
 - [ ] HTTPS ativo (proxy do provedor)
+- [ ] Health check do provedor apontando para `/health/ready`

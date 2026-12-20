@@ -31,14 +31,14 @@ namespace ClinicaMaisSaude.API.Controllers
         {
             if (!IsAdmin && request.TipoUsuario != PerfisUsuario.Paciente)
             {
-                return BadRequest("Enfermeiras só podem cadastrar novos Pacientes.");
+                throw new ValidationException("Enfermeiras só podem cadastrar novos Pacientes.");
             }
 
             var resultado = await _cadastroService.CadastrarAsync(request);
 
             if (!resultado.Sucesso)
             {
-                return BadRequest(resultado.Mensagem);
+                throw new BusinessRuleException(resultado.Mensagem);
             }
 
             return Ok(new { Mensagem = resultado.Mensagem });
@@ -65,14 +65,14 @@ namespace ClinicaMaisSaude.API.Controllers
 
             if (string.IsNullOrWhiteSpace(request.NovaSenha))
             {
-                return BadRequest("A nova senha não pode ser vazia.");
+                throw new ValidationException("A nova senha não pode ser vazia.");
             }
 
             var resultado = await _cadastroService.RedefinirSenhaAsync(id, request.NovaSenha);
 
             if (!resultado.Sucesso)
             {
-                return BadRequest(resultado.Mensagem);
+                throw new BusinessRuleException(resultado.Mensagem);
             }
 
             return Ok(new { Mensagem = resultado.Mensagem });

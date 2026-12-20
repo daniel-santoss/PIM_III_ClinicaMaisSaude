@@ -35,17 +35,19 @@ namespace ClinicaMaisSaude.API.Controllers
 
         // Leitura pública do formulário (sem rate-limit: recarregar não deve punir).
         [HttpGet("declaracao")]
+        [AllowAnonymous]
         public async Task<IActionResult> ObterDeclaracao()
         {
             var modelo = await _service.ObterDeclaracaoVigenteAsync();
             if (modelo == null)
-                return NotFound("Nenhuma declaração de saúde configurada no momento.");
+                throw new NotFoundException("Nenhuma declaração de saúde configurada no momento.");
             return Ok(modelo);
         }
 
         // Verificação de e-mail do wizard (ANÔNIMO): confirma a posse do e-mail antes da DS.
         // Rate-limit por IP (política da recuperação) + throttle por e-mail no serviço (anti-bombing).
         [HttpPost("verificar-email/solicitar")]
+        [AllowAnonymous]
         [EnableRateLimiting("recuperacao")]
         public async Task<IActionResult> SolicitarVerificacaoEmail([FromBody] SolicitarVerificacaoEmailRequest request)
         {
@@ -54,6 +56,7 @@ namespace ClinicaMaisSaude.API.Controllers
         }
 
         [HttpPost("verificar-email/confirmar")]
+        [AllowAnonymous]
         [EnableRateLimiting("recuperacao")]
         public async Task<IActionResult> ConfirmarVerificacaoEmail([FromBody] ConfirmarVerificacaoEmailRequest request)
         {
@@ -62,12 +65,13 @@ namespace ClinicaMaisSaude.API.Controllers
         }
 
         [HttpPost("solicitar")]
+        [AllowAnonymous]
         [EnableRateLimiting("autocadastro")]
         public async Task<IActionResult> Solicitar([FromBody] SolicitacaoCadastroRequest request)
         {
             var resultado = await _service.SolicitarAsync(request);
             if (!resultado.Sucesso)
-                return BadRequest(resultado.Mensagem);
+                throw new BusinessRuleException(resultado.Mensagem);
             return Ok(new { Mensagem = resultado.Mensagem });
         }
 
@@ -83,7 +87,7 @@ namespace ClinicaMaisSaude.API.Controllers
             var filtro = StatusSolicitacao.EmAnalise;
             if (!string.IsNullOrWhiteSpace(status) &&
                 (!Enum.TryParse(status, ignoreCase: true, out filtro) || !Enum.IsDefined(filtro)))
-                return BadRequest("Status inválido. Use EmAnalise, Aprovada ou Recusada.");
+                throw new ValidationException("Status inválido. Use EmAnalise, Aprovada ou Recusada.");
             page = Math.Max(1, page);
             pageSize = Math.Clamp(pageSize, 1, 50);
             var solicitacoes = await _service.ListarSolicitacoesAsync(filtro, busca, page, pageSize);
@@ -97,7 +101,7 @@ namespace ClinicaMaisSaude.API.Controllers
             ExigirAdmin();
             var resultado = await _service.AprovarAsync(id, UsuarioLogadoId);
             if (!resultado.Sucesso)
-                return BadRequest(resultado.Mensagem);
+                throw new BusinessRuleException(resultado.Mensagem);
             return Ok(new { Mensagem = resultado.Mensagem });
         }
 
@@ -108,7 +112,7 @@ namespace ClinicaMaisSaude.API.Controllers
             ExigirAdmin();
             var resultado = await _service.RecusarAsync(id, request?.Motivo ?? string.Empty, UsuarioLogadoId);
             if (!resultado.Sucesso)
-                return BadRequest(resultado.Mensagem);
+                throw new BusinessRuleException(resultado.Mensagem);
             return Ok(new { Mensagem = resultado.Mensagem });
         }
 
@@ -120,7 +124,7 @@ namespace ClinicaMaisSaude.API.Controllers
             ExigirAdmin();
             var resultado = await _service.RetificarAsync(id, request?.Motivo ?? string.Empty, UsuarioLogadoId);
             if (!resultado.Sucesso)
-                return BadRequest(resultado.Mensagem);
+                throw new BusinessRuleException(resultado.Mensagem);
             return Ok(new { Mensagem = resultado.Mensagem });
         }
 
@@ -135,6 +139,7 @@ namespace ClinicaMaisSaude.API.Controllers
         // Rate-limit por IP (mesma política da recuperação). Respostas de "solicitar" são genéricas.
 
         [HttpPost("primeiro-acesso/solicitar")]
+        [AllowAnonymous]
         [EnableRateLimiting("recuperacao")]
         public async Task<IActionResult> SolicitarPrimeiroAcesso([FromBody] SolicitarPrimeiroAcessoRequest request)
         {
@@ -149,6 +154,7 @@ namespace ClinicaMaisSaude.API.Controllers
         }
 
         [HttpPost("primeiro-acesso/confirmar")]
+        [AllowAnonymous]
         [EnableRateLimiting("recuperacao")]
         public async Task<IActionResult> ConfirmarPrimeiroAcesso([FromBody] ConfirmarPrimeiroAcessoRequest request)
         {
@@ -157,6 +163,7 @@ namespace ClinicaMaisSaude.API.Controllers
         }
 
         [HttpPost("primeiro-acesso/definir-senha")]
+        [AllowAnonymous]
         [EnableRateLimiting("recuperacao")]
         public async Task<IActionResult> DefinirSenhaPrimeiroAcesso([FromBody] DefinirSenhaPrimeiroAcessoRequest request)
         {

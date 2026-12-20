@@ -66,8 +66,8 @@ Formato:
   ""justificativa"": ""Nome da especialidade""
 }";
 
-            var client = _httpClientFactory.CreateClient();
-            client.Timeout = TimeSpan.FromSeconds(10);
+            // Timeouts, novas tentativas e disjuntor vêm da configuração do cliente (ClienteHttpGemini).
+            var client = _httpClientFactory.CreateClient(ClienteHttpGemini.Nome);
             client.DefaultRequestHeaders.Add("x-goog-api-key", apiKey);
             var url = $"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent";
 
@@ -104,7 +104,11 @@ Formato:
                 response = await client.PostAsync(url, content);
                 responseBody = await response.Content.ReadAsStringAsync();
             }
-            catch (TaskCanceledException) // timeout (client.Timeout) ou cancelamento
+            catch (Polly.CircuitBreaker.BrokenCircuitException) // disjuntor aberto: o Gemini falhou várias vezes seguidas
+            {
+                throw new ServiceUnavailableException("O serviço de IA está temporariamente indisponível. Tente novamente mais tarde.");
+            }
+            catch (Exception ex) when (ex is TaskCanceledException or Polly.Timeout.TimeoutRejectedException) // tempo esgotado
             {
                 throw new ServiceUnavailableException("A triagem inteligente demorou para responder. Tente novamente em instantes.");
             }

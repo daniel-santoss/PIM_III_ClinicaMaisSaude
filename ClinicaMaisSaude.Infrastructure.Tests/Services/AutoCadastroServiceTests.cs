@@ -48,10 +48,10 @@ namespace ClinicaMaisSaude.Infrastructure.Tests.Services
         // VerificacaoEmail com o token já emitido — como se o passo de confirmação tivesse ocorrido.
         private string SemearTokenEmailVerificado(string email)
         {
-            var token = CodigoVerificacaoCripto.GerarResetToken();
+            var token = CodigoVerificacaoCripto.GerarTokenSecreto();
             var cod = CodigoVerificacao.ParaVerificacaoEmail(email.ToLowerInvariant(), "00", Relogio.Agora.AddMinutes(-1));
             cod.MarcarUsado();
-            cod.DefinirResetToken(CodigoVerificacaoCripto.HashResetTokenHex(token), Relogio.Agora.AddMinutes(30));
+            cod.DefinirResetToken(CodigoVerificacaoCripto.HashTokenHex(token), Relogio.Agora.AddMinutes(30));
             _context.CodigosVerificacao.Add(cod);
             _context.SaveChanges();
             return token;

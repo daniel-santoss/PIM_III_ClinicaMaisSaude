@@ -132,8 +132,8 @@ Se você não iniciou um cadastro, ignore este e-mail."));
 
             // Sucesso: consome o código e emite o token de e-mail verificado.
             codigo.MarcarUsado();
-            var token = CodigoVerificacaoCripto.GerarResetToken();
-            codigo.DefinirResetToken(CodigoVerificacaoCripto.HashResetTokenHex(token), agora.AddMinutes(ExpiracaoTokenMin));
+            var token = CodigoVerificacaoCripto.GerarTokenSecreto();
+            codigo.DefinirResetToken(CodigoVerificacaoCripto.HashTokenHex(token), agora.AddMinutes(ExpiracaoTokenMin));
             await _context.SaveChangesAsync();
 
             return new VerificacaoEmailTokenResponse { Token = token };

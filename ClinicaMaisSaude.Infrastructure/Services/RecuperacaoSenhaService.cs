@@ -134,8 +134,8 @@ Se você não solicitou a recuperação, ignore este e-mail — sua senha contin
 
             // Sucesso: consome o código e emite um reset token de alta entropia.
             codigo.MarcarUsado();
-            var resetToken = CodigoVerificacaoCripto.GerarResetToken();
-            codigo.DefinirResetToken(CodigoVerificacaoCripto.HashResetTokenHex(resetToken), agora.AddMinutes(ExpiracaoResetMin));
+            var resetToken = CodigoVerificacaoCripto.GerarTokenSecreto();
+            codigo.DefinirResetToken(CodigoVerificacaoCripto.HashTokenHex(resetToken), agora.AddMinutes(ExpiracaoResetMin));
             await _context.SaveChangesAsync();
 
             return new ValidarCodigoResponse { ResetToken = resetToken };
@@ -149,7 +149,7 @@ Se você não solicitou a recuperação, ignore este e-mail — sua senha contin
             ValidarForcaSenha(request.NovaSenha);
 
             var agora = Relogio.Agora;
-            var tokenHash = CodigoVerificacaoCripto.HashResetTokenHex(request.ResetToken);
+            var tokenHash = CodigoVerificacaoCripto.HashTokenHex(request.ResetToken);
             var codigo = await _context.CodigosVerificacao
                 .Include(c => c.Usuario)
                 .FirstOrDefaultAsync(c => c.Tipo == TipoVerificacao.RecuperacaoSenha && c.ResetTokenHash == tokenHash && c.DtExpiracaoReset > agora);
