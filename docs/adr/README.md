@@ -18,3 +18,4 @@ O objetivo é guardar o "porquê", que o código sozinho não conta.
 | [0008](0008-resiliencia-na-chamada-ao-gemini.md) | Novas tentativas, timeouts e disjuntor no Gemini | Aceito |
 | [0009](0009-observabilidade-logs-rastreio-health.md) | Logs em JSON, id da requisição e health checks | Aceito |
 | [0010](0010-cancelamento-nas-consultas-pesadas.md) | CancellationToken só nas consultas pesadas | Aceito |
+| [0011](0011-divisao-do-agendamento-service.md) | Divisão do AgendamentoService guiada por testes de caracterização | Aceito |
