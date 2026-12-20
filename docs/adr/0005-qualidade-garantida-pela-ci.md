@@ -1,0 +1,46 @@
+# 0005. Regras de qualidade verificadas pela CI
+
+- **Data:** 20/12/2026
+- **Situação:** Aceito
+
+## Contexto
+As boas regras do projeto (camadas, migrations, estilo) dependiam de alguém lembrar delas. A CI só
+compilava e rodava os testes em memória: não rodava lint, não testava contra o SQL Server e não olhava
+as dependências. O portal web tinha 77 erros de lint acumulados.
+
+## Opções
+1. Manter a CI como estava e revisar manualmente.
+2. Tornar as regras verificáveis e reprovar o build quando forem quebradas, sem exigir corrigir todo o
+   passivo antes.
+
+## Decisão
+Opção 2, com estes mecanismos:
+- **Teste de arquitetura** (ArchUnitNET; o NetArchTest não é mantido desde 2021):
+  - Domain não depende de nenhuma outra camada nem de EF/ASP.NET;
+  - Application não depende de Infrastructure, API nem EF;
+  - Infrastructure não depende da API;
+  - controllers não usam o `ClinicaDbContext`.
+- **Dívida congelada:** os services que já usavam o `ClinicaDbContext` direto ficam numa lista que só
+  pode diminuir. Um tipo novo usando o DbContext reprova, e um item já corrigido que continua na lista
+  também reprova.
+- **Migrations como fonte da verdade:**
+  - os testes de banco aplicam as migrations do zero num SQL Server real (LocalDB no PC; *service
+    container* na CI);
+  - um teste reprova se o modelo mudou sem migration (`HasPendingModelChanges`).
+- **Lint com linha de base:** os erros existentes ficam em `eslint-suppressions.json` (*bulk
+  suppressions* do ESLint), e qualquer erro novo reprova.
+- **Dependências:**
+  - a CI reprova com pacote NuGet vulnerável ou com vulnerabilidade alta/crítica nas dependências de
+    produção do web;
+  - o Dependabot abre PRs semanais (NuGet, web e GitHub Actions).
+  - O mobile fica de fora das atualizações de versão, porque as versões do Expo andam juntas por SDK.
+
+## Consequências
+- Uma quebra de regra aparece no push, antes do merge.
+- O passivo existente continua visível nas listas e é corrigido aos poucos (Fases 3 e 4).
+- Pontos cegos conhecidos:
+  - O ArchUnitNET não enxerga código gerado para lambdas. O middleware de conta bloqueada, escrito como
+    lambda no `Program.cs`, usa o DbContext sem ser detectado; na Fase 3 ele vira uma classe.
+  - Os testes de banco dependem do LocalDB no PC, que às vezes cai; nesse caso, reinicie o LocalDB.
+- Pendências que dependem do dono do repositório, nas configurações do GitHub: proteção da branch `main`
+  exigindo a CI verde, e "Secret scanning" + "Push protection" + "Dependabot security updates".

@@ -1,7 +1,7 @@
 # 0004. Testes que dependem do banco rodam em SQL Server real
 
 - **Data:** 20/12/2026
-- **Situação:** Aceito (será ampliado na Fase 2)
+- **Situação:** Aceito (ampliado na Fase 2, ver a atualização no fim)
 
 ## Contexto
 Os testes usam o EF Core InMemory, que não aplica índices únicos, chaves estrangeiras nem migrations e
@@ -25,3 +25,8 @@ teste quando não há SQL Server (por exemplo, na CI atual, em Linux).
   `TESTES_SQLSERVER`.
 - O schema dos testes vem do `EnsureCreated()`. Na Fase 2 ele passa a vir das migrations, que são o que
   roda de verdade.
+
+## Atualização (Fase 2, 20/12/2026)
+- O banco dos testes passou a ser montado pelas migrations (`Database.Migrate()`), não pelo `EnsureCreated()`.
+- A CI sobe um SQL Server 2022 como *service container* e define `TESTES_SQLSERVER`.
+- Na CI (`CI=true`) os testes de banco nunca são pulados: sem banco configurado, eles falham.

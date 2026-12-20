@@ -12,3 +12,4 @@ O objetivo é guardar o "porquê", que o código sozinho não conta.
 | [0002](0002-refresh-token-guardado-como-hash.md) | Refresh token guardado só como SHA-256 | Aceito |
 | [0003](0003-cabecalhos-de-seguranca-so-na-api.md) | Cabeçalhos de segurança aplicados pela API | Aceito |
 | [0004](0004-testes-com-sql-server-real.md) | Testes que dependem do banco rodam em SQL Server real | Aceito |
+| [0005](0005-qualidade-garantida-pela-ci.md) | Regras de qualidade verificadas pela CI | Aceito |

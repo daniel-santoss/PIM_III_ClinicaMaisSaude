@@ -143,6 +143,13 @@ cd clinica-frontend && npm install && npm run dev
 dotnet test ClinicaMaisSaude.slnx
 ```
 
+Sobre os testes:
+- Os testes marcados com `[FactSqlServer]` criam um banco descartável, aplicam as migrations e apagam o banco no fim. No Windows eles usam o LocalDB; em outro ambiente, defina `TESTES_SQLSERVER` com a conexão de um SQL Server. Sem banco, eles são pulados (na CI, falham).
+- Os testes de arquitetura (`ClinicaMaisSaude.API.Tests/Arquitetura`) barram dependências erradas entre as camadas.
+- No web, `npm run lint` reprova qualquer erro novo; os que já existiam estão em `clinica-frontend/eslint-suppressions.json`. Ao corrigir um deles, rode `npx eslint . --prune-suppressions`.
+
+As decisões de arquitetura ficam registradas em [`docs/adr/`](docs/adr/README.md).
+
 Para o app mobile, siga o [`clinica-mobile/README.md`](clinica-mobile/README.md).
 
 ---
