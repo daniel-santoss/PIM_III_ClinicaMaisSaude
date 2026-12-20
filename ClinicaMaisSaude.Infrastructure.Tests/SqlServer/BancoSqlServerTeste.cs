@@ -8,9 +8,9 @@ namespace ClinicaMaisSaude.Infrastructure.Tests.SqlServer
 {
     /// <summary>
     /// Banco SQL Server de verdade para os testes que o EF InMemory não consegue rodar
-    /// (ExecuteDelete, constraints, índices únicos, migrations).
+    /// (ExecuteDelete, constraints, índices únicos) e para provar que as migrations rodam do zero.
     /// Conexão: variável de ambiente TESTES_SQLSERVER; sem ela, o LocalDB no Windows.
-    /// Cada instância cria um banco descartável com nome único e o apaga no Dispose.
+    /// Cada instância cria um banco descartável com nome único, aplica as migrations e o apaga no Dispose.
     /// </summary>
     public sealed class BancoSqlServerTeste : IDisposable
     {
@@ -26,7 +26,8 @@ namespace ClinicaMaisSaude.Infrastructure.Tests.SqlServer
             var conexao = $"{servidor};Database=ClinicaTestes_{Guid.NewGuid():N}";
 
             Context = new ClinicaDbContext(new DbContextOptionsBuilder<ClinicaDbContext>().UseSqlServer(conexao).Options);
-            Context.Database.EnsureCreated();
+            // As mesmas migrations que montam o banco de verdade, aplicadas do zero.
+            Context.Database.Migrate();
         }
 
         /// <summary>Servidor configurado, ou null quando não há SQL Server disponível (o teste é pulado).</summary>
