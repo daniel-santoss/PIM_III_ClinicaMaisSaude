@@ -47,7 +47,7 @@ export default function AvatarUpload({
 
       if (!res.ok) {
         const err = await res.json().catch(() => null);
-        toast.error(err?.mensagem || "Erro ao remover foto.");
+        toast.error(err?.message || err?.mensagem || "Erro ao remover foto.");
         return;
       }
 
@@ -91,7 +91,7 @@ export default function AvatarUpload({
 
       if (!res.ok) {
         const err = await res.json().catch(() => null);
-        toast.error(err?.mensagem || "Erro ao enviar foto.");
+        toast.error(err?.message || err?.mensagem || "Erro ao enviar foto.");
         return;
       }
 
