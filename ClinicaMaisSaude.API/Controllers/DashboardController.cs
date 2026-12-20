@@ -28,7 +28,7 @@ namespace ClinicaMaisSaude.API.Controllers
             => (IsAdmin, IsAdmin ? null : ProfissionalIdToken);
 
         [HttpGet("estatisticas")]
-        public async Task<IActionResult> ObterEstatisticas(
+        public async Task<ActionResult<DashboardEstatisticasDto>> ObterEstatisticas(
             [FromQuery] DateTime dataInicio,
             [FromQuery] DateTime dataFim,
             [FromQuery] Guid? profissionalId = null,
@@ -45,7 +45,7 @@ namespace ClinicaMaisSaude.API.Controllers
         }
 
         [HttpGet("profissional/{id}/detalhes")]
-        public async Task<IActionResult> ObterDetalhesProfissional(
+        public async Task<ActionResult<DetalhesProfissionalDto>> ObterDetalhesProfissional(
             Guid id,
             [FromQuery] DateTime dataInicio,
             [FromQuery] DateTime dataFim,
@@ -63,6 +63,7 @@ namespace ClinicaMaisSaude.API.Controllers
 
         // ── EXCEL ───────────────────────────────────────────────────────────
         [HttpGet("exportar/excel")]
+        [ProducesResponseType<FileContentResult>(StatusCodes.Status200OK, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")]
         public async Task<IActionResult> ExportarExcel([FromQuery] DateTime dataInicio, [FromQuery] DateTime dataFim, [FromQuery] string[]? status = null, [FromQuery] string[]? especialidades = null, CancellationToken cancellationToken = default)
         {
             var (isAdmin, profIdToken) = ObterContextoUsuario();
@@ -75,6 +76,7 @@ namespace ClinicaMaisSaude.API.Controllers
 
         // ── PDF ─────────────────────────────────────────────────────────────
         [HttpGet("exportar/pdf")]
+        [ProducesResponseType<FileContentResult>(StatusCodes.Status200OK, "application/pdf")]
         public async Task<IActionResult> ExportarPdf([FromQuery] DateTime dataInicio, [FromQuery] DateTime dataFim, [FromQuery] string[]? status = null, [FromQuery] string[]? especialidades = null, CancellationToken cancellationToken = default)
         {
             var (isAdmin, profIdToken) = ObterContextoUsuario();

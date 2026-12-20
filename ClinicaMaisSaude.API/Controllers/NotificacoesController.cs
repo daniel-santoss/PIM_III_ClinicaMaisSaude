@@ -1,3 +1,4 @@
+using ClinicaMaisSaude.Application.DTOs;
 using ClinicaMaisSaude.Application.Exceptions;
 using ClinicaMaisSaude.Application.Interfaces;
 using Microsoft.AspNetCore.Authorization;
@@ -21,13 +22,14 @@ namespace ClinicaMaisSaude.API.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> ObterTodas()
+        public async Task<ActionResult<IEnumerable<NotificacaoResponse>>> ObterTodas()
         {
             var notificacoes = await _notificacaoService.ObterNotificacoesAsync(UsuarioLogadoId);
             return Ok(notificacoes);
         }
 
         [HttpPatch("{id}/lida")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
         public async Task<IActionResult> MarcarComoLida(Guid id)
         {
             await _notificacaoService.MarcarComoLidaAsync(id, UsuarioLogadoId);
@@ -35,6 +37,7 @@ namespace ClinicaMaisSaude.API.Controllers
         }
 
         [HttpDelete("{id}")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
         public async Task<IActionResult> Remover(Guid id)
         {
             await _notificacaoService.RemoverAsync(id, UsuarioLogadoId);

@@ -1,6 +1,7 @@
+using ClinicaMaisSaude.Application.DTOs.Auth;
 using ClinicaMaisSaude.Application.DTOs.Consulta;
-using ClinicaMaisSaude.Application.Interfaces;
 using ClinicaMaisSaude.Application.Exceptions;
+using ClinicaMaisSaude.Application.Interfaces;
 using ClinicaMaisSaude.Domain.Constants;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -23,14 +24,14 @@ namespace ClinicaMaisSaude.API.Controllers
         }
 
         [HttpPost("sugerir-tipo")]
-        public async Task<IActionResult> SugerirTipo([FromBody] SugerirTipoRequest request)
+        public async Task<ActionResult<SugestaoTriagemResponse>> SugerirTipo([FromBody] SugerirTipoRequest request)
         {
             var result = await _consultaService.SugerirTipoAsync(request.Sintomas, PacienteIdToken, TipoUsuario, IsAdmin, UsuarioLogadoId);
             return Ok(result);
         }
 
         [HttpGet("violacoes")]
-        public async Task<IActionResult> GetViolacoes()
+        public async Task<ActionResult<List<ViolacaoIaResponse>>> GetViolacoes()
         {
             if (!IsAdmin)
                 throw new ForbiddenException("Apenas administradores podem ver as violações.");
@@ -40,17 +41,17 @@ namespace ClinicaMaisSaude.API.Controllers
         }
 
         [HttpDelete("violacoes/{pacienteId}/penalidade")]
-        public async Task<IActionResult> RemoverPenalidade(Guid pacienteId)
+        public async Task<ActionResult<MensagemResponse>> RemoverPenalidade(Guid pacienteId)
         {
             if (!IsAdmin)
                 throw new ForbiddenException("Apenas administradores podem remover penalidades.");
 
             await _consultaService.RemoverPenalidadeAsync(pacienteId);
-            return Ok(new { Mensagem = "Penalidade de IA removida com sucesso. Paciente será notificado no próximo login." });
+            return Ok(new MensagemResponse { Mensagem = "Penalidade de IA removida com sucesso. Paciente será notificado no próximo login." });
         }
 
         [HttpGet("violacoes-debug")]
-        public async Task<IActionResult> GetViolacoesDebug()
+        public async Task<ActionResult<List<ViolacaoIaResumoResponse>>> GetViolacoesDebug()
         {
             if (!IsAdmin)
                 throw new ForbiddenException("Apenas administradores podem ver as violações.");

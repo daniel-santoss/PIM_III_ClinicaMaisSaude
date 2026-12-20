@@ -1,3 +1,4 @@
+using ClinicaMaisSaude.Application.DTOs.Auth;
 using ClinicaMaisSaude.Application.DTOs.AutoCadastro;
 using ClinicaMaisSaude.Application.Exceptions;
 using ClinicaMaisSaude.Application.Interfaces;
@@ -27,14 +28,14 @@ namespace ClinicaMaisSaude.API.Controllers
         }
 
         [HttpGet("modelos")]
-        public async Task<IActionResult> ListarModelos()
+        public async Task<ActionResult<List<ModeloResumoResponse>>> ListarModelos()
         {
             ExigirAdmin();
             return Ok(await _service.ListarModelosAsync());
         }
 
         [HttpGet("modelos/{id}")]
-        public async Task<IActionResult> ObterModelo(Guid id)
+        public async Task<ActionResult<ModeloDetalheResponse>> ObterModelo(Guid id)
         {
             ExigirAdmin();
             var modelo = await _service.ObterModeloAsync(id);
@@ -43,7 +44,8 @@ namespace ClinicaMaisSaude.API.Controllers
         }
 
         [HttpPost("modelos")]
-        public async Task<IActionResult> CriarModelo([FromBody] CriarModeloRequest request)
+        [ProducesResponseType(StatusCodes.Status201Created)]
+        public async Task<ActionResult<ModeloDetalheResponse>> CriarModelo([FromBody] CriarModeloRequest request)
         {
             ExigirAdmin();
             var criado = await _service.CriarModeloAsync(request);
@@ -51,6 +53,7 @@ namespace ClinicaMaisSaude.API.Controllers
         }
 
         [HttpPut("modelos/{id}")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
         public async Task<IActionResult> RenomearModelo(Guid id, [FromBody] RenomearModeloRequest request)
         {
             ExigirAdmin();
@@ -59,14 +62,15 @@ namespace ClinicaMaisSaude.API.Controllers
         }
 
         [HttpPost("modelos/{id}/definir-padrao")]
-        public async Task<IActionResult> DefinirPadrao(Guid id)
+        public async Task<ActionResult<MensagemResponse>> DefinirPadrao(Guid id)
         {
             ExigirAdmin();
             await _service.DefinirModeloPadraoAsync(id);
-            return Ok(new { Mensagem = "Modelo definido como vigente." });
+            return Ok(new MensagemResponse { Mensagem = "Modelo definido como vigente." });
         }
 
         [HttpDelete("modelos/{id}")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
         public async Task<IActionResult> ExcluirModelo(Guid id)
         {
             ExigirAdmin();
@@ -75,7 +79,8 @@ namespace ClinicaMaisSaude.API.Controllers
         }
 
         [HttpPost("modelos/{id}/perguntas")]
-        public async Task<IActionResult> AdicionarPergunta(Guid id, [FromBody] PerguntaRequest request)
+        [ProducesResponseType(StatusCodes.Status201Created)]
+        public async Task<ActionResult<PerguntaAdminResponse>> AdicionarPergunta(Guid id, [FromBody] PerguntaRequest request)
         {
             ExigirAdmin();
             var criada = await _service.AdicionarPerguntaAsync(id, request);
@@ -83,7 +88,8 @@ namespace ClinicaMaisSaude.API.Controllers
         }
 
         [HttpPost("modelos/{id}/perguntas/lote")]
-        public async Task<IActionResult> AdicionarPerguntasEmLote(Guid id, [FromBody] PerguntasLoteRequest request)
+        [ProducesResponseType(StatusCodes.Status201Created)]
+        public async Task<ActionResult<List<PerguntaAdminResponse>>> AdicionarPerguntasEmLote(Guid id, [FromBody] PerguntasLoteRequest request)
         {
             ExigirAdmin();
             var criadas = await _service.AdicionarPerguntasEmLoteAsync(id, request?.Perguntas ?? new List<string>());
@@ -91,6 +97,7 @@ namespace ClinicaMaisSaude.API.Controllers
         }
 
         [HttpPut("perguntas/{perguntaId}")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
         public async Task<IActionResult> EditarPergunta(Guid perguntaId, [FromBody] PerguntaRequest request)
         {
             ExigirAdmin();
@@ -99,6 +106,7 @@ namespace ClinicaMaisSaude.API.Controllers
         }
 
         [HttpDelete("perguntas/{perguntaId}")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
         public async Task<IActionResult> ExcluirPergunta(Guid perguntaId)
         {
             ExigirAdmin();
@@ -107,6 +115,7 @@ namespace ClinicaMaisSaude.API.Controllers
         }
 
         [HttpPut("modelos/{id}/perguntas/ordem")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
         public async Task<IActionResult> Reordenar(Guid id, [FromBody] List<Guid> perguntaIdsNaOrdem)
         {
             ExigirAdmin();

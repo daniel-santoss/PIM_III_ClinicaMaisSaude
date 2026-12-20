@@ -25,11 +25,11 @@ namespace ClinicaMaisSaude.API.Controllers
         }
 
         [HttpGet("mes")]
-        public async Task<IActionResult> ObterMes([FromQuery] int ano, [FromQuery] int mes)
+        public async Task<ActionResult<EscalaMesResponse>> ObterMes([FromQuery] int ano, [FromQuery] int mes)
             => Ok(await _escalaService.ObterMesAsync(ano, mes));
 
         [HttpGet("dia")]
-        public async Task<IActionResult> ObterDia([FromQuery] DateTime data, [FromQuery] string? busca = null,
+        public async Task<ActionResult<EscalaDiaResponse>> ObterDia([FromQuery] DateTime data, [FromQuery] string? busca = null,
             [FromQuery] int pagina = 1, [FromQuery] int tamanhoPagina = 8,
             [FromQuery] string? tipo = null, [FromQuery] bool somenteAusentes = false)
         {
@@ -45,18 +45,19 @@ namespace ClinicaMaisSaude.API.Controllers
         }
 
         [HttpGet("profissionais")]
-        public async Task<IActionResult> BuscarProfissionais([FromQuery] string? busca = null)
+        public async Task<ActionResult<List<ProfissionalResumo>>> BuscarProfissionais([FromQuery] string? busca = null)
             => Ok(await _escalaService.BuscarProfissionaisAsync(busca));
 
         [HttpGet("profissionais/{id}")]
-        public async Task<IActionResult> ObterMesDoProfissional(Guid id, [FromQuery] int ano, [FromQuery] int mes)
+        public async Task<ActionResult<EscalaProfissionalResponse>> ObterMesDoProfissional(Guid id, [FromQuery] int ano, [FromQuery] int mes)
             => Ok(await _escalaService.ObterMesDoProfissionalAsync(id, ano, mes));
 
         [HttpPost("ausencias")]
-        public async Task<IActionResult> RegistrarAusencia([FromBody] RegistrarAusenciaRequest request)
+        public async Task<ActionResult<RegistrarAusenciaResponse>> RegistrarAusencia([FromBody] RegistrarAusenciaRequest request)
             => Ok(await _escalaService.RegistrarAusenciaAsync(request, UsuarioLogadoId));
 
         [HttpDelete("ausencias/{id}")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
         public async Task<IActionResult> RemoverAusencia(Guid id)
         {
             await _escalaService.RemoverAusenciaAsync(id);

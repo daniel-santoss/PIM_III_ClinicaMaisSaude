@@ -25,7 +25,7 @@ namespace ClinicaMaisSaude.API.Controllers
         [HttpPost("login")]
         [AllowAnonymous]
         [EnableRateLimiting("login")]
-        public async Task<IActionResult> Login([FromBody] LoginRequest request)
+        public async Task<ActionResult<LoginResponse>> Login([FromBody] LoginRequest request)
         {
             if (string.IsNullOrWhiteSpace(request.Identificador) || string.IsNullOrWhiteSpace(request.Senha))
                 throw new ValidationException("O identificador e a senha são obrigatórios.");
@@ -37,7 +37,7 @@ namespace ClinicaMaisSaude.API.Controllers
         [HttpPost("refresh")]
         [AllowAnonymous]
         [EnableRateLimiting("refresh")]
-        public async Task<IActionResult> RefreshToken([FromBody] RefreshTokenRequest request)
+        public async Task<ActionResult<LoginResponse>> RefreshToken([FromBody] RefreshTokenRequest request)
         {
             var response = await _authService.RefreshTokenAsync(request);
             return Ok(response);
@@ -50,7 +50,7 @@ namespace ClinicaMaisSaude.API.Controllers
         [HttpPost("recuperar-senha/solicitar")]
         [AllowAnonymous]
         [EnableRateLimiting("recuperacao")]
-        public async Task<IActionResult> SolicitarRecuperacao([FromBody] SolicitarRecuperacaoRequest request)
+        public async Task<ActionResult<MensagemResponse>> SolicitarRecuperacao([FromBody] SolicitarRecuperacaoRequest request)
         {
             if (string.IsNullOrWhiteSpace(request.Identificador))
                 throw new ValidationException("Informe o CPF ou e-mail.");
@@ -65,7 +65,7 @@ namespace ClinicaMaisSaude.API.Controllers
         [HttpPost("recuperar-senha/validar")]
         [AllowAnonymous]
         [EnableRateLimiting("recuperacao")]
-        public async Task<IActionResult> ValidarCodigo([FromBody] ValidarCodigoRequest request)
+        public async Task<ActionResult<ValidarCodigoResponse>> ValidarCodigo([FromBody] ValidarCodigoRequest request)
         {
             var response = await _recuperacaoService.ValidarCodigoAsync(request);
             return Ok(response);
@@ -74,7 +74,7 @@ namespace ClinicaMaisSaude.API.Controllers
         [HttpPost("recuperar-senha/redefinir")]
         [AllowAnonymous]
         [EnableRateLimiting("recuperacao")]
-        public async Task<IActionResult> RedefinirSenha([FromBody] RedefinirSenhaRequest request)
+        public async Task<ActionResult<MensagemResponse>> RedefinirSenha([FromBody] RedefinirSenhaRequest request)
         {
             await _recuperacaoService.RedefinirSenhaAsync(request);
             return Ok(new MensagemResponse { Mensagem = "Senha redefinida com sucesso." });

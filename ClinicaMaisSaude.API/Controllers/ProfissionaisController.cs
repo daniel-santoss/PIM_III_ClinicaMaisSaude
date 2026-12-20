@@ -20,7 +20,7 @@ namespace ClinicaMaisSaude.API.Controllers
         }
 
         [HttpGet("{id}")]
-        public async Task<IActionResult> ObterPorId(Guid id)
+        public async Task<ActionResult<ProfissionalResponse>> ObterPorId(Guid id)
         {
             var resultado = await _profissionalService.ObterPorIdAsync(id);
             if (resultado == null) throw new NotFoundException("Profissional não encontrado.");
@@ -31,7 +31,7 @@ namespace ClinicaMaisSaude.API.Controllers
         // único perfil que lista profissionais ali).
         [HttpPut("{id}")]
         [Authorize(Roles = PerfisUsuario.Admin)]
-        public async Task<IActionResult> Atualizar(Guid id, [FromBody] ProfissionalUpdateRequest request)
+        public async Task<ActionResult<ProfissionalAtualizadoResponse>> Atualizar(Guid id, [FromBody] ProfissionalUpdateRequest request)
         {
             var resultado = await _profissionalService.AtualizarAsync(id, request);
             return Ok(resultado);
@@ -40,6 +40,7 @@ namespace ClinicaMaisSaude.API.Controllers
         // "Excluir" na tela de usuários: desativa o profissional (o histórico de consultas fica).
         [HttpDelete("{id}")]
         [Authorize(Roles = PerfisUsuario.Admin)]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
         public async Task<IActionResult> Desativar(Guid id)
         {
             await _profissionalService.DesativarAsync(id, UsuarioLogadoId);
