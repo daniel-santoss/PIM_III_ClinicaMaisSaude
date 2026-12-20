@@ -1,3 +1,4 @@
+using ClinicaMaisSaude.Application.Exceptions;
 using ClinicaMaisSaude.Application.DTOs.Dashboard;
 using ClinicaMaisSaude.Application.Interfaces;
 using ClinicaMaisSaude.Domain.Entities;
@@ -51,7 +52,7 @@ namespace ClinicaMaisSaude.API.Controllers
             var (isAdmin, profIdToken) = ObterContextoUsuario();
             if (!isAdmin && profIdToken != id)
             {
-                return Forbid();
+                throw new ForbiddenException("Você só pode ver os seus próprios dados.");
             }
 
             var dto = await _dashboardService.ObterDetalhesProfissionalAsync(id, dataInicio, dataFim);

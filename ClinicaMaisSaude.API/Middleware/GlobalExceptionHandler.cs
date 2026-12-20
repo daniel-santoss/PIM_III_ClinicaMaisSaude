@@ -2,61 +2,57 @@ using ClinicaMaisSaude.Application.Exceptions;
 using Microsoft.Data.SqlClient;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using System;
-using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 
 namespace ClinicaMaisSaude.API.Middleware
 {
     /// <summary>
-    /// Captura qualquer exceção não tratada e devolve uma resposta padronizada
-    /// (RFC 7807 / ProblemDetails) com o status HTTP correto. Mantém o campo
-    /// "message" na raiz por compatibilidade com o front-end existente, que lê
-    /// esse campo (inclusive o prefixo "PERMANENT_BAN:").
+    /// Captura qualquer exceção não tratada e a transforma em erro no formato padrão da API
+    /// (ver ErroPadrao e docs/adr/0006), com o status HTTP correto. Só o 500 não mapeado usa um
+    /// texto genérico, para nunca vazar detalhe interno; os demais mostram a mensagem da exceção
+    /// (inclusive o prefixo "PERMANENT_BAN:", que o front interpreta).
     /// </summary>
     public class GlobalExceptionHandler : IExceptionHandler
     {
         private readonly ILogger<GlobalExceptionHandler> _logger;
+        private readonly IProblemDetailsService _problemas;
 
-        public GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logger)
+        public GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logger, IProblemDetailsService problemas)
         {
             _logger = logger;
+            _problemas = problemas;
         }
 
         public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception, CancellationToken cancellationToken)
         {
-            var (status, title, mappedDetail) = Map(exception);
+            var (status, title, detail) = Mapear(exception);
 
             if (status >= 500)
-                _logger.LogError(exception, "Erro não tratado ({TraceId}): {Message}", httpContext.TraceIdentifier, exception.Message);
+                _logger.LogError(exception, "Erro não tratado: {Message}", exception.Message);
             else
-                _logger.LogWarning("{ExceptionType} ({TraceId}): {Message}", exception.GetType().Name, httpContext.TraceIdentifier, exception.Message);
-
-            // Cada caso mapeado fornece um detalhe seguro para o usuário; só o 500 verdadeiro
-            // (não mapeado) cai no texto genérico, para nunca vazar detalhe interno.
-            var detail = mappedDetail ?? "Ocorreu um erro interno. Tente novamente em instantes.";
-
-            var payload = new Dictionary<string, object?>
-            {
-                ["title"] = title,
-                ["status"] = status,
-                ["detail"] = detail,
-                ["message"] = detail, // compat com o front (lê errorData.message)
-                ["traceId"] = httpContext.TraceIdentifier
-            };
+                _logger.LogWarning("{ExceptionType}: {Message}", exception.GetType().Name, exception.Message);
 
             httpContext.Response.StatusCode = status;
-            httpContext.Response.ContentType = "application/problem+json";
-            await httpContext.Response.WriteAsJsonAsync(payload, cancellationToken);
-
-            return true;
+            return await _problemas.TryWriteAsync(new ProblemDetailsContext
+            {
+                HttpContext = httpContext,
+                Exception = exception,
+                ProblemDetails = new ProblemDetails
+                {
+                    Status = status,
+                    Title = title,
+                    Detail = detail ?? ErroPadrao.TextoPadrao(status).Detalhe,
+                },
+            });
         }
 
         // O terceiro item é o detalhe seguro exibido ao usuário; null significa "usar o texto genérico"
         // (reservado ao 500 não mapeado, para não vazar detalhe interno).
-        private static (int Status, string Title, string? Detail) Map(Exception exception) => exception switch
+        public static (int Status, string Title, string? Detail) Mapear(Exception exception) => exception switch
         {
             NotFoundException => (StatusCodes.Status404NotFound, "Recurso não encontrado", exception.Message),
             ValidationException => (StatusCodes.Status400BadRequest, "Requisição inválida", exception.Message),

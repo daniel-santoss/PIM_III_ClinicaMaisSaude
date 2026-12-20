@@ -1,3 +1,4 @@
+using ClinicaMaisSaude.Application.Exceptions;
 using ClinicaMaisSaude.Application.DTOs.Perfil;
 using ClinicaMaisSaude.Application.Interfaces;
 using ClinicaMaisSaude.Domain.Constants;
@@ -23,11 +24,11 @@ namespace ClinicaMaisSaude.API.Controllers
         public async Task<IActionResult> ObterPerfil()
         {
             var usuarioId = ObterUsuarioId();
-            if (usuarioId == null) return Unauthorized();
+            if (usuarioId == null) throw new UnauthorizedException("Sessão inválida. Entre novamente.");
 
             var tipoUsuario = TipoUsuario;
             var resultado = await _perfilService.ObterPerfilAsync(usuarioId.Value, tipoUsuario ?? "");
-            if (resultado == null) return NotFound("Perfil não encontrado.");
+            if (resultado == null) throw new NotFoundException("Perfil não encontrado.");
             return Ok(resultado);
         }
 
@@ -35,11 +36,11 @@ namespace ClinicaMaisSaude.API.Controllers
         public async Task<IActionResult> AtualizarPerfil([FromBody] PerfilUpdateRequest request)
         {
             var usuarioId = ObterUsuarioId();
-            if (usuarioId == null) return Unauthorized();
+            if (usuarioId == null) throw new UnauthorizedException("Sessão inválida. Entre novamente.");
 
             var tipoUsuario = TipoUsuario;
             var erro = await _perfilService.AtualizarPerfilAsync(usuarioId.Value, tipoUsuario ?? "", request.Nome, request.Email, request.Telefone);
-            if (erro != null) return BadRequest(erro);
+            if (erro != null) throw new BusinessRuleException(erro);
             return Ok(new { Mensagem = "Perfil atualizado com sucesso." });
         }
 
@@ -47,36 +48,36 @@ namespace ClinicaMaisSaude.API.Controllers
         public async Task<IActionResult> AlterarSenha([FromBody] AlterarSenhaRequest request)
         {
             var usuarioId = ObterUsuarioId();
-            if (usuarioId == null) return Unauthorized();
+            if (usuarioId == null) throw new UnauthorizedException("Sessão inválida. Entre novamente.");
 
             var erro = await _perfilService.AlterarSenhaAsync(usuarioId.Value, request.SenhaAtual, request.NovaSenha);
-            if (erro != null) return BadRequest(erro);
+            if (erro != null) throw new BusinessRuleException(erro);
             return Ok(new { Mensagem = "Senha alterada com sucesso." });
         }
 
         [HttpPost("foto")]
         [RequestSizeLimit(3_000_000)]
-        public async Task<IActionResult> AtualizarFoto(IFormFile foto)
+        public async Task<IActionResult> AtualizarFoto(IFormFile? foto)
         {
             var usuarioId = ObterUsuarioId();
-            if (usuarioId == null) return Unauthorized();
+            if (usuarioId == null) throw new UnauthorizedException("Sessão inválida. Entre novamente.");
 
             if (foto == null || foto.Length == 0)
-                return BadRequest(new { Mensagem = "Nenhuma imagem enviada." });
+                throw new ValidationException("Nenhuma imagem enviada.");
 
             if (foto.Length > 2_000_000)
-                return BadRequest(new { Mensagem = "A imagem deve ter no máximo 2 MB." });
+                throw new ValidationException("A imagem deve ter no máximo 2 MB.");
 
             var tiposPermitidos = new[] { "image/jpeg", "image/png", "image/webp" };
             if (!tiposPermitidos.Contains(foto.ContentType.ToLower()))
-                return BadRequest(new { Mensagem = "Formato inválido. Use JPEG, PNG ou WEBP." });
+                throw new ValidationException("Formato inválido. Use JPEG, PNG ou WEBP.");
 
             using var ms = new MemoryStream();
             await foto.CopyToAsync(ms);
             var base64 = $"data:{foto.ContentType};base64,{Convert.ToBase64String(ms.ToArray())}";
 
             var erro = await _perfilService.AtualizarFotoAsync(usuarioId.Value, base64);
-            if (erro != null) return BadRequest(new { Mensagem = erro });
+            if (erro != null) throw new BusinessRuleException(erro);
 
             return Ok(new { Mensagem = "Foto atualizada com sucesso.", FotoBase64 = base64 });
         }
@@ -85,10 +86,10 @@ namespace ClinicaMaisSaude.API.Controllers
         public async Task<IActionResult> RemoverFoto()
         {
             var usuarioId = ObterUsuarioId();
-            if (usuarioId == null) return Unauthorized();
+            if (usuarioId == null) throw new UnauthorizedException("Sessão inválida. Entre novamente.");
 
             var erro = await _perfilService.RemoverFotoAsync(usuarioId.Value);
-            if (erro != null) return BadRequest(new { Mensagem = erro });
+            if (erro != null) throw new BusinessRuleException(erro);
 
             return Ok(new { Mensagem = "Foto removida com sucesso." });
         }
@@ -97,11 +98,11 @@ namespace ClinicaMaisSaude.API.Controllers
         public async Task<IActionResult> ExcluirConta([FromBody] ExcluirContaRequest request)
         {
             var usuarioId = ObterUsuarioId();
-            if (usuarioId == null) return Unauthorized();
+            if (usuarioId == null) throw new UnauthorizedException("Sessão inválida. Entre novamente.");
 
             var tipoUsuario = TipoUsuario;
             var erro = await _perfilService.ExcluirContaAsync(usuarioId.Value, tipoUsuario ?? "", request.Senha);
-            if (erro != null) return BadRequest(new { Mensagem = erro });
+            if (erro != null) throw new BusinessRuleException(erro);
 
             return Ok(new { Mensagem = "Conta excluída com sucesso." });
         }

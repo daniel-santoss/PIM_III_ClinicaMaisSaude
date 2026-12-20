@@ -123,9 +123,6 @@ namespace ClinicaMaisSaude.API.Controllers
         [Authorize]
         public async Task<IActionResult> RemarcarAgendamento(Guid id, [FromBody] RemarcarAgendamentoRequest request)
         {
-            if (!ModelState.IsValid)
-                return BadRequest(ModelState);
-
             await BuscarAutorizadoAsync(id, OperacoesAgendamento.Remarcar);
 
             var resultado = await _agendamentoService.RemarcarAsync(id, request, UsuarioLogadoId);

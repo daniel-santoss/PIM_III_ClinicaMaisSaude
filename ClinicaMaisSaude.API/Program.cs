@@ -91,9 +91,10 @@ builder.Services.AddSwaggerGen(c =>
     });
 });
 
-// Tratamento global de exceções → respostas ProblemDetails com status HTTP correto.
+// Formato único de erro (docs/adr/0006): exceções, validação, 401/403/404/429 e conta bloqueada
+// saem todos como ProblemDetails customizados pelo ErroPadrao.
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
-builder.Services.AddProblemDetails();
+builder.Services.AddProblemDetails(options => options.CustomizeProblemDetails = ErroPadrao.Customizar);
 
 builder.Services.AddHsts(options => options.MaxAge = TimeSpan.FromDays(365));
 
@@ -272,6 +273,10 @@ app.UseMiddleware<CabecalhosSegurancaMiddleware>();
 
 // Primeiro middleware do pipeline: captura exceções de toda a aplicação.
 app.UseExceptionHandler();
+
+// Respostas de erro sem corpo (401/403 do [Authorize], 404 de rota, 429 do rate limit) ganham o
+// mesmo formato padrão.
+app.UseStatusCodePages();
 
 // HSTS: o navegador passa a usar só HTTPS com a API por 1 ano. Fora de Development (localhost não usa).
 if (!app.Environment.IsDevelopment())
