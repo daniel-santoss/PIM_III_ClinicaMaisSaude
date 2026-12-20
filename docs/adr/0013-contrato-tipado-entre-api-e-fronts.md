@@ -1,7 +1,7 @@
 # 0013. Contrato tipado entre a API e os fronts
 
 - **Data:** 20/12/2026
-- **Situação:** Em andamento (4.5a feita; 4.5b e 4.5c a seguir)
+- **Situação:** Em andamento (4.5a e 4.5b feitas; 4.5c a seguir)
 
 ## Contexto
 O web e o mobile escrevem à mão os tipos das respostas da API, e nada confere se eles batem com o back.
@@ -32,7 +32,20 @@ Opção 2, em três etapas.
     `Ok(new { ... })` compila numa ação tipada e faria o tipo declarado mentir.
 - O pacote `Microsoft.AspNetCore.OpenApi` saiu: não era usado, e quem gera o documento é o Swashbuckle.
 
-**4.5b:** gerar o `openapi.json` no build e versioná-lo; a CI falha se ele estiver desatualizado.
+**4.5b: `contrato/openapi.json` gerado no build e versionado.**
+- `Microsoft.Extensions.ApiDescription.Server` executa o `Program` no fim do build e grava o documento
+  do Swashbuckle. Só roda quando a DLL muda (cerca de 3 s).
+- Na geração não há banco nem segredos. O `Program` reconhece o gerador (`GetDocument.Insider`) e deixa
+  de fora a validação de configuração na subida (ADR 0007), o serviço em segundo plano e o seed. Fora
+  da geração nada muda; a API continua sem subir quando falta segredo.
+- A CI regera o arquivo e falha se ele não bater com o commitado. O diff dele no PR mostra o que mudou
+  para os fronts.
+- `CamposSempreEnviadosSchemaFilter` marca como obrigatórios os campos das respostas (todos, menos os
+  com `JsonIgnore(WhenWritingNull)`). Os tipos usados no corpo das requisições ficam sem obrigatórios,
+  porque ali o cliente pode omitir campos. `ContratoOpenApiTests` confere o arquivo gerado.
+- Nulos: vale o padrão do Swashbuckle, em que todo campo de tipo referência (texto, lista, objeto) pode
+  ser null. As anotações de nulidade do C# ainda não são confiáveis o bastante para gerar tipos mais
+  estritos (há avisos de nulidade no build).
 
 **4.5c:** `openapi-typescript` gera os tipos no web e no mobile; os tipos escritos à mão passam a
 apontar para os gerados aos poucos.
@@ -48,3 +61,6 @@ apontar para os gerados aos poucos.
   não carregava a conta. Corrigido. O web não lia esse campo, por isso o erro não aparecia.
 - Os erros (4xx/5xx) continuam documentados só pelo ADR 0006; o `lib/api.ts` já os trata de forma
   genérica.
+- O `Microsoft.OpenApi` ficou fixado na versão que o gerador carrega (2.13.0). Se uma atualização do
+  gerador pedir outra versão, o build falha e a CI mostra; basta alinhar a versão.
+- O Swagger servido pela API em desenvolvimento é igual, byte a byte, ao arquivo gerado no build.
