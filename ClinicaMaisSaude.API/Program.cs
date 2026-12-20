@@ -29,6 +29,20 @@ QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Fora de desenvolvimento, logs em JSON no stdout (o formato que provedores de nuvem e containers
+// indexam). IncludeScopes põe o TraceId da requisição em cada linha; o mesmo id volta no cabeçalho
+// X-Trace-Id e no "traceId" dos erros (RastreioMiddleware, ErroPadrao). Em desenvolvimento, o console
+// continua no formato de texto, mais fácil de ler.
+if (!builder.Environment.IsDevelopment())
+{
+    builder.Logging.ClearProviders();
+    builder.Logging.AddJsonConsole(options =>
+    {
+        options.IncludeScopes = true;
+        options.TimestampFormat = "yyyy-MM-ddTHH:mm:ss.fffzzz";
+    });
+}
+
 // Ensina a API a ler a pasta Controllers
 builder.Services.AddControllers()
     .AddJsonOptions(options =>
@@ -71,6 +85,8 @@ builder.Services.AddCors(options =>
         policy.WithOrigins(corsOrigins)
               .AllowAnyHeader()
               .AllowAnyMethod()
+              // O front consegue ler o id da requisição para mostrar ou registrar junto do erro.
+              .WithExposedHeaders(RastreioMiddleware.Cabecalho)
               // Necessário para o handshake do SignalR (WebSocket autenticado) cross-origin.
               // Permitido porque usamos origens explícitas (WithOrigins), não AllowAnyOrigin.
               .AllowCredentials();
@@ -297,6 +313,8 @@ app.Logger.LogInformation("Fuso horário da clínica: {Fuso} (base de fusos do s
 
 // Cabeçalhos de segurança (CSP, nosniff, X-Frame-Options...) em toda resposta, inclusive nas de erro.
 app.UseMiddleware<CabecalhosSegurancaMiddleware>();
+// X-Trace-Id em toda resposta, para achar a requisição no log.
+app.UseMiddleware<RastreioMiddleware>();
 
 // Primeiro middleware do pipeline: captura exceções de toda a aplicação.
 app.UseExceptionHandler();
