@@ -64,3 +64,7 @@
 
 # Contrato gerado pelo build da API sempre com LF (ver contrato/README.md).
 contrato/openapi.json text eol=lf
+
+# Tipos gerados do contrato (npm run tipos:api), também com LF.
+clinica-frontend/src/lib/api-contrato.ts text eol=lf
+clinica-mobile/src/lib/api-contrato.ts text eol=lf
