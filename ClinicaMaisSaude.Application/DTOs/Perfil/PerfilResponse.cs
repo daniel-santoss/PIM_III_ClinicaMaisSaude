@@ -8,11 +8,11 @@ namespace ClinicaMaisSaude.Application.DTOs.Perfil
     /// </summary>
     public class PerfilResponse
     {
-        public string? Tipo { get; set; }
-        public string? Nome { get; set; }
-        public string? Email { get; set; }
+        public string Tipo { get; set; } = string.Empty;
+        public string Nome { get; set; } = string.Empty;
+        public string Email { get; set; } = string.Empty;
         public string? Telefone { get; set; }
-        public string? Cpf { get; set; }
+        public string Cpf { get; set; } = string.Empty;
 
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? Crm { get; set; }

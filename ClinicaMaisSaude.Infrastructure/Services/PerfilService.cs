@@ -28,15 +28,15 @@ namespace ClinicaMaisSaude.Infrastructure.Services
                 if (paciente == null) return null;
 
                 // Identidade (Thread B): Nome/Email/Telefone/Cpf vêm da Pessoa; a foto continua na conta.
-                var usuario = await _context.Usuarios.AsNoTracking().Include(u => u.Foto).Include(u => u.Pessoa).FirstOrDefaultAsync(u => u.Id == usuarioId);
+                var usuario = await _context.Usuarios.AsNoTracking().Include(u => u.Foto).Include(u => u.Pessoa).FirstAsync(u => u.Id == usuarioId);
                 return new PerfilResponse
                 {
                     Tipo = PerfisUsuario.Paciente,
-                    Nome = usuario?.Pessoa?.Nome,
-                    Email = usuario?.Pessoa?.Email,
-                    Telefone = usuario?.Pessoa?.Telefone,
-                    Cpf = usuario?.Pessoa?.Cpf,
-                    FotoBase64 = usuario?.FotoBase64
+                    Nome = usuario.Pessoa.Nome,
+                    Email = usuario.Pessoa.Email,
+                    Telefone = usuario.Pessoa.Telefone,
+                    Cpf = usuario.Pessoa.Cpf,
+                    FotoBase64 = usuario.FotoBase64
                 };
             }
 
@@ -52,16 +52,16 @@ namespace ClinicaMaisSaude.Infrastructure.Services
             return new PerfilResponse
             {
                 // Categoria a partir do papel unificado (Role é a fonte única — Fase A3b).
-                Tipo = profissional.Usuario?.Role.ToString(),
+                Tipo = profissional.Usuario.Role.ToString(),
                 // Identidade (Thread B): Nome/Email/Telefone/Cpf vêm da Pessoa; a foto continua na conta.
-                Nome = profissional.Pessoa?.Nome,
-                Email = profissional.Pessoa?.Email,
-                Telefone = profissional.Pessoa?.Telefone,
-                Cpf = profissional.Pessoa?.Cpf,
+                Nome = profissional.Pessoa.Nome,
+                Email = profissional.Pessoa.Email,
+                Telefone = profissional.Pessoa.Telefone,
+                Cpf = profissional.Pessoa.Cpf,
                 Crm = profissional.Crm,
                 UfCrm = profissional.UfCrm,
                 Especialidades = profissional.Especialidades.Select(e => new EspecialidadeDoPerfilResponse { Id = (int)e.EspecialidadeId }).ToList(),
-                FotoBase64 = profissional.Usuario?.FotoBase64
+                FotoBase64 = profissional.Usuario.FotoBase64
             };
         }
 

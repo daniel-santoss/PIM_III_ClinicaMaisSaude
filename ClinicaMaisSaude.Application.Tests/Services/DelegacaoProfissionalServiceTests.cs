@@ -25,7 +25,7 @@ namespace ClinicaMaisSaude.Application.Tests.Services
         // Escopo (03/08/2026) é dia da Escala 1; o médico padrão é da Escala 1.
         private Profissional AdicionarMedico(int? especialidade = null, EscalaTrabalho escala = EscalaTrabalho.Escala1)
         {
-            var prof = new Profissional(Guid.NewGuid(), escala: escala);
+            var prof = new Profissional(new Usuario(Guid.NewGuid(), "hash", RoleUsuario.Medico), escala: escala);
             if (especialidade.HasValue)
                 prof.Especialidades.Add(new ProfissionalEspecialidade(prof.Id, (EspecialidadeMedica)especialidade.Value));
             _profRepo.AdicionarComRole(prof, RoleUsuario.Medico);

@@ -56,8 +56,7 @@ namespace ClinicaMaisSaude.Infrastructure.Data
             await context.Usuarios.AddAsync(admin);
 
             // Profissional vestigial do admin (categoria não se aplica; papel já é Admin no Role).
-            var profissionalAdmin = new Profissional(admin.Id, "123456", "SP");
-            profissionalAdmin.VincularPessoa(pessoa.Id);
+            var profissionalAdmin = new Profissional(admin, "123456", "SP");
             await context.Profissionais.AddAsync(profissionalAdmin);
 
             await context.SaveChangesAsync();

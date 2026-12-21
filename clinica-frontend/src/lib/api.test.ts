@@ -32,6 +32,14 @@ describe("cliente da API", () => {
     expect(new Headers(init.headers).get("Authorization")).toBe("Bearer token-de-teste");
   });
 
+  it("dispensa o aviso genérico do interceptor (a tela mostra o erro)", async () => {
+    fetchFalso.mockResolvedValue(resposta(204));
+
+    await api.delete("/api/Agendamentos/1");
+
+    expect(fetchFalso.mock.calls[0][1].semAvisoGlobal).toBe(true);
+  });
+
   it("envia o corpo como JSON", async () => {
     fetchFalso.mockResolvedValue(resposta(204));
 

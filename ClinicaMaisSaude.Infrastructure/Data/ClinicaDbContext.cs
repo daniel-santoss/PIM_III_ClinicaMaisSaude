@@ -116,7 +116,7 @@ namespace ClinicaMaisSaude.Infrastructure.Data
                     .OnDelete(DeleteBehavior.Cascade);
                 entidade.HasIndex(p => p.UsuarioId).IsUnique().HasFilter("[UsuarioId] IS NOT NULL");
 
-                // Identidade (Thread B, aditivo/nulável na B2a).
+                // Identidade (Thread B): todo perfil tem Pessoa.
                 entidade.HasOne(p => p.Pessoa)
                     .WithMany()
                     .HasForeignKey(p => p.PessoaId)
@@ -208,6 +208,12 @@ namespace ClinicaMaisSaude.Infrastructure.Data
                 entidade.HasOne<TipoEventoHistoricoLookup>()
                     .WithMany()
                     .HasForeignKey(h => h.TipoEvento)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                // Quem fez a ação. Restrict: um login com histórico não pode ser apagado (RF09).
+                entidade.HasOne<Usuario>()
+                    .WithMany()
+                    .HasForeignKey(h => h.RealizadoPor)
                     .OnDelete(DeleteBehavior.Restrict);
 
                 // StatusAnterior/StatusNovo são nullable → relação opcional.
@@ -376,7 +382,7 @@ namespace ClinicaMaisSaude.Infrastructure.Data
                     .HasForeignKey(u => u.Role)
                     .OnDelete(DeleteBehavior.Restrict);
 
-                // Identidade (Thread B, aditivo/nulável na B1). Login vira credencial da Pessoa.
+                // Identidade (Thread B): o login é a credencial de uma Pessoa.
                 entidade.HasOne(u => u.Pessoa)
                     .WithMany()
                     .HasForeignKey(u => u.PessoaId)
@@ -433,7 +439,7 @@ namespace ClinicaMaisSaude.Infrastructure.Data
                 // TipoProfissional foi removido do Profissional (Fase A3b) — a categoria vem do Role.
                 // O lookup TipoProfissionalLookup permanece, referenciado por Agendamento.
 
-                // Identidade (Thread B, aditivo/nulável na B2a).
+                // Identidade (Thread B): todo perfil tem Pessoa.
                 entidade.HasOne(p => p.Pessoa)
                     .WithMany()
                     .HasForeignKey(p => p.PessoaId)

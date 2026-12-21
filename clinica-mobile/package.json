@@ -47,6 +47,7 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "lint": "expo lint",
+    "eas-build-pre-install": "node ./scripts/exigir-url-da-api.js",
     "tipos:api": "openapi-typescript ../contrato/openapi.json -o src/lib/api-contrato.ts --root-types --root-types-no-schema-prefix"
   },
   "private": true,

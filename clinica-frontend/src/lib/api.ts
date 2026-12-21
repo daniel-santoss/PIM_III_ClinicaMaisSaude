@@ -48,6 +48,9 @@ export async function erroDaResposta(res: Response): Promise<ApiError> {
   }
 }
 
+/** Quem usa este cliente mostra o próprio erro; a marca dispensa o aviso genérico do fetchInterceptor. */
+export type OpcoesFetch = RequestInit & { semAvisoGlobal?: boolean };
+
 type Metodo = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 
 async function requisitar<T>(metodo: Metodo, caminho: string, corpo?: unknown): Promise<T> {
@@ -63,7 +66,8 @@ async function requisitar<T>(metodo: Metodo, caminho: string, corpo?: unknown): 
     body = JSON.stringify(corpo);
   }
 
-  const res = await fetch(`${API_URL}${caminho}`, { method: metodo, headers: cabecalhos, body });
+  const opcoes: OpcoesFetch = { method: metodo, headers: cabecalhos, body, semAvisoGlobal: true };
+  const res = await fetch(`${API_URL}${caminho}`, opcoes);
   if (!res.ok) throw await erroDaResposta(res);
   if (res.status === 204) return undefined as T;
 

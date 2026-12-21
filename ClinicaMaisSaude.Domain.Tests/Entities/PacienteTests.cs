@@ -9,9 +9,34 @@ namespace ClinicaMaisSaude.Domain.Tests.Entities
     // sustentam essa regra de segurança.
     public class PacienteTests
     {
-        // Identidade (Nome/Cpf/Telefone/Email) vive no LoginPortal; o Paciente só referencia a conta.
-        private static Paciente NovoPaciente() =>
-            new(Guid.NewGuid());
+        // Identidade (Nome/Cpf/Telefone/Email) vive na Pessoa; o Paciente só aponta para ela e para a conta.
+        private static Paciente NovoPaciente() => new(NovaConta(Guid.NewGuid()));
+
+        private static Usuario NovaConta(Guid pessoaId) => new(pessoaId, "hash", RoleUsuario.Paciente);
+
+        [Fact]
+        public void Paciente_HerdaAPessoaDaConta()
+        {
+            var conta = NovaConta(Guid.NewGuid());
+
+            var paciente = new Paciente(conta);
+
+            Assert.Equal(conta.Id, paciente.UsuarioId);
+            Assert.Equal(conta.PessoaId, paciente.PessoaId);
+        }
+
+        [Fact]
+        public void AtivarComConta_DeOutraPessoa_EhRecusado()
+        {
+            var proponente = Paciente.NovoProponente(Guid.NewGuid());
+
+            Assert.Throws<InvalidOperationException>(() => proponente.AtivarComConta(NovaConta(Guid.NewGuid())));
+            Assert.Null(proponente.UsuarioId);
+            Assert.True(proponente.EmAnalise);
+
+            proponente.AtivarComConta(NovaConta(proponente.PessoaId));
+            Assert.True(proponente.EstaAtivo);
+        }
 
         [Fact]
         public void Paciente_NasceAtivo()

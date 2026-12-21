@@ -1,4 +1,5 @@
-import { API_URL } from "../constants/api";
+import { api, mensagemDeErro } from "../lib/api";
+import type { AgendamentoResponsePagedResult } from "../lib/api-contrato";
 import { storageKeys } from "../constants/storage";
 import { perfis } from "../constants/perfis";
 import { statusAgendamento } from "../constants/status";
@@ -27,7 +28,7 @@ export default function MeusAgendamentos({ onNovoAgendamento, agendamentoDestaqu
   const toast = useToast();
   const [cancelarAlvo, setCancelarAlvo] = useState<{ id: string; nome: string } | null>(null);
   const [cancelando, setCancelando] = useState(false);
-  const [alterarAlvo, setAlterarAlvo] = useState<any | null>(null);
+  const [alterarAlvo, setAlterarAlvo] = useState<AgendamentoVisualizadorItem | null>(null);
   const pacienteId = localStorage.getItem(storageKeys.pacienteId);
   const token = localStorage.getItem(storageKeys.authToken);
 
@@ -57,16 +58,10 @@ export default function MeusAgendamentos({ onNovoAgendamento, agendamentoDestaqu
   const carregarAgendamentos = async () => {
     setCarregando(true);
     try {
-      const res = await fetch(`${API_URL}/api/Agendamentos?pageSize=1000&ordem=${ordemData}`, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
-      if (res.ok) {
-        const dados = await res.json();
-        const lista = dados.items ?? dados;
-        setAgendamentos(lista.sort((a: any, b: any) => getRealDate(b.dataHoraConsulta)!.getTime() - getRealDate(a.dataHoraConsulta)!.getTime()));
-      }
-    } catch (e) {
-      console.error(e);
+      const pagina = await api.get<AgendamentoResponsePagedResult>(`/api/Agendamentos?pageSize=1000&ordem=${ordemData}`);
+      setAgendamentos(pagina.items.sort((a, b) => getRealDate(b.dataHoraConsulta)!.getTime() - getRealDate(a.dataHoraConsulta)!.getTime()));
+    } catch (erro) {
+      toast.error(mensagemDeErro(erro, "Erro ao carregar as consultas."));
     } finally {
       setCarregando(false);
     }
@@ -76,25 +71,13 @@ export default function MeusAgendamentos({ onNovoAgendamento, agendamentoDestaqu
     if (!cancelarAlvo) return;
     setCancelando(true);
     try {
-      const response = await fetch(`${API_URL}/api/Agendamentos/${cancelarAlvo.id}/status`, {
-        method: "PATCH",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`
-        },
-        body: JSON.stringify(statusCod[statusAgendamento.cancelado])
-      });
-
-      if (!response.ok) {
-        toast.error(await response.text());
-        return;
-      }
+      await api.patch(`/api/Agendamentos/${cancelarAlvo.id}/status`, statusCod[statusAgendamento.cancelado]);
 
       toast.success("Consulta cancelada com sucesso.");
       setCancelarAlvo(null);
       carregarAgendamentos();
-    } catch (e) {
-      toast.error("Erro de conexão ao cancelar agendamento.");
+    } catch (erro) {
+      toast.error(mensagemDeErro(erro, "Erro ao cancelar a consulta."));
     } finally {
       setCancelando(false);
     }

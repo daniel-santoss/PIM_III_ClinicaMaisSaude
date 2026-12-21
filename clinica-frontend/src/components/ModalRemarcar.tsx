@@ -1,4 +1,5 @@
-import { API_URL } from "../constants/api";
+import { api, mensagemDeErro } from "../lib/api";
+import type { RemarcarAgendamentoRequest } from "../lib/api-contrato";
 import { tipoConsultaCod as TC } from "../constants/codigos";
 import { MapNomesTipoConsulta } from "../constants/statusMap";
 import { useEffect, useState } from "react";
@@ -50,7 +51,6 @@ export default function ModalRemarcar({ agenda, onFechar, onSucesso }: ModalRema
       }
       setCarregandoHorarios(true);
       try {
-        const token = localStorage.getItem("authToken");
         let tipoConsultaInt: number = TC.triagem;
         if (agenda.tipoConsulta === "Exame") tipoConsultaInt = TC.exame;
         else if (agenda.tipoConsulta === "Vacina") tipoConsultaInt = TC.vacina;
@@ -58,25 +58,21 @@ export default function ModalRemarcar({ agenda, onFechar, onSucesso }: ModalRema
         else if (agenda.tipoConsulta === "Retorno") tipoConsultaInt = TC.retorno;
 
         const filtroProfissional = agenda.profissionalId ? `&profissionalId=${agenda.profissionalId}` : "";
-        const res = await fetch(`${API_URL}/api/Agendamentos/horarios-disponiveis?data=${alterarDataSomente}&tipoConsulta=${tipoConsultaInt}${filtroProfissional}`, {
-          headers: { Authorization: `Bearer ${token}` }
-        });
-        if (res.ok) setHorariosDisponiveis(await res.json());
-      } catch (e) {
-        console.error("Erro ao carregar horários", e);
+        setHorariosDisponiveis(await api.get<string[]>(`/api/Agendamentos/horarios-disponiveis?data=${alterarDataSomente}&tipoConsulta=${tipoConsultaInt}${filtroProfissional}`));
+      } catch (erro) {
+        toast.error(mensagemDeErro(erro, "Erro ao carregar horários."));
       } finally {
         setCarregandoHorarios(false);
       }
     };
     fetchHorarios();
-  }, [alterarDataSomente, agenda.tipoConsulta, agenda.profissionalId]);
+  }, [alterarDataSomente, agenda.tipoConsulta, agenda.profissionalId, toast]);
 
   const confirmarAlteracaoHora = async () => {
     if (!alterarDataSomente || !alterarHorarioSelecionado) return;
     const dataHoraUnida = `${alterarDataSomente}T${alterarHorarioSelecionado}:00`;
     setAlterando(true);
     try {
-      const token = localStorage.getItem("authToken");
       if (!observacaoRemarcacao.trim()) {
         toast.warning("A observação é obrigatória para registrar o motivo da remarcação.");
         setAlterando(false);
@@ -92,23 +88,12 @@ export default function ModalRemarcar({ agenda, onFechar, onSucesso }: ModalRema
         return;
       }
 
-      const response = await fetch(`${API_URL}/api/Agendamentos/${agenda.id}/remarcar`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json", "Authorization": `Bearer ${token}` },
-        body: JSON.stringify({
-          novaDataHora: dataHoraUnida,
-          observacao: observacaoRemarcacao.trim()
-        })
-      });
-
-      if (!response.ok) {
-        toast.error(await response.text());
-        return;
-      }
+      const pedido: RemarcarAgendamentoRequest = { novaDataHora: dataHoraUnida, observacao: observacaoRemarcacao.trim() };
+      await api.patch(`/api/Agendamentos/${agenda.id}/remarcar`, pedido);
 
       onSucesso();
-    } catch (err) {
-      toast.error("Falha de conexão ao alterar agendamento.");
+    } catch (erro) {
+      toast.error(mensagemDeErro(erro, "Erro ao alterar agendamento."));
     } finally {
       setAlterando(false);
     }

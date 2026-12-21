@@ -1,9 +1,13 @@
+using ClinicaMaisSaude.Application.Exceptions;
 using ClinicaMaisSaude.Domain.Common;
 using ClinicaMaisSaude.Domain.Entities;
 using ClinicaMaisSaude.Domain.Enums;
 using ClinicaMaisSaude.Domain.Interfaces;
 using ClinicaMaisSaude.Infrastructure.Data;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
+using System.Data;
+using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
 using System;
@@ -166,6 +170,27 @@ namespace ClinicaMaisSaude.Infrastructure.Repositories
             return await _context.Agendamentos
                 .AsNoTracking()
                 .AnyAsync(a => a.ProfissionalId == profissionalId && a.DataHoraConsulta == dataHora);
+        }
+
+        // Quanto um pedido espera pela agenda do dia antes de desistir. Uma marcação leva milissegundos.
+        private const int EsperaMaximaDaTravaMs = 10_000;
+
+        public async Task TravarAgendaDoDiaAsync(DateTime dia)
+        {
+            if (_context.Database.CurrentTransaction == null)
+                throw new InvalidOperationException("A agenda só pode ser travada dentro de uma transação.");
+
+            // sp_getapplock: trava com nome, sem tabela por trás. Com o dono "Transaction", o SQL Server a
+            // solta sozinho no commit ou no rollback. Retorno negativo = não conseguiu (ex.: tempo esgotado).
+            var resultado = new SqlParameter("@resultado", SqlDbType.Int) { Direction = ParameterDirection.Output };
+            await _context.Database.ExecuteSqlRawAsync(
+                "EXEC @resultado = sp_getapplock @Resource = @recurso, @LockMode = 'Exclusive', @LockOwner = 'Transaction', @LockTimeout = @espera",
+                resultado,
+                new SqlParameter("@recurso", "agenda:" + dia.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)),
+                new SqlParameter("@espera", EsperaMaximaDaTravaMs));
+
+            if ((int)resultado.Value < 0)
+                throw new ConflictException("A agenda deste dia está sendo atualizada por outra pessoa. Tente novamente.");
         }
 
         public async Task<IEnumerable<Agendamento>> ObterAtivosDoProfissionalNoDiaAsync(Guid profissionalId, DateTime dia, Guid? ignorarAgendamentoId)

@@ -6,7 +6,7 @@ vigente (EF Core 10, 22 *migrations* `InitialCreate`…`Fase21`) e **validados**
 | Arquivo | Conteúdo |
 |---------|----------|
 | [`MODELO_DADOS.md`](MODELO_DADOS.md) | MER (diagrama ER em Mermaid), convenções, dicionário de dados das 29 tabelas, tabelas de referência e ciclos de vida. |
-| [`01_schema.sql`](01_schema.sql) | Script DDL completo: 29 tabelas (18 de entidade + 11 *lookup*), PKs, 44 FKs, índices (inclui únicos filtrados) e *seed* dos *lookups*. |
+| [`01_schema.sql`](01_schema.sql) | Script DDL completo: 29 tabelas (18 de entidade + 11 *lookup*), PKs, 45 FKs, índices (inclui únicos filtrados) e *seed* dos *lookups*. |
 | [`02_procedures_triggers.sql`](02_procedures_triggers.sql) | 2 *triggers* (auditoria de status; *updated-at* no banco) + 2 *procedures* (aprovar solicitação; relatório de faltas). |
 
 ## Como executar (SQL Server / LocalDB)

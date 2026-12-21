@@ -3388,10 +3388,10 @@ export interface components {
         PacienteResponse: {
             /** Format: uuid */
             id: string;
-            nome: string | null;
-            cpf: string | null;
+            nome: string;
+            cpf: string;
             telefone: string | null;
-            email: string | null;
+            email: string;
             /** Format: uuid */
             usuarioId: string | null;
             tipo: string;
@@ -3433,11 +3433,11 @@ export interface components {
             tamanhoPagina: number;
         };
         PerfilResponse: {
-            tipo: string | null;
-            nome: string | null;
-            email: string | null;
+            tipo: string;
+            nome: string;
+            email: string;
             telefone: string | null;
-            cpf: string | null;
+            cpf: string;
             crm?: string | null;
             ufCrm?: string | null;
             especialidades?: components["schemas"]["EspecialidadeDoPerfilResponse"][] | null;
@@ -3480,11 +3480,11 @@ export interface components {
         ProfissionalAtualizadoResponse: {
             /** Format: uuid */
             id: string;
-            nome: string | null;
-            cpf: string | null;
+            nome: string;
+            cpf: string;
             telefone: string | null;
-            email: string | null;
-            tipoProfissional: string | null;
+            email: string;
+            tipoProfissional: string;
             /** Format: int32 */
             escala: number;
             /** Format: date-time */
@@ -3509,11 +3509,11 @@ export interface components {
         ProfissionalResponse: {
             /** Format: uuid */
             id: string;
-            nome: string | null;
+            nome: string;
             crm: string | null;
             ufCrm: string | null;
-            tipoProfissional: string | null;
-            email: string | null;
+            tipoProfissional: string;
+            email: string;
             /** Format: int32 */
             escala: number;
             /** Format: date-time */
@@ -3662,9 +3662,9 @@ export interface components {
         UsuarioResponse: {
             /** Format: uuid */
             id: string;
-            nome: string | null;
-            email: string | null;
-            cpf: string | null;
+            nome: string;
+            email: string;
+            cpf: string;
             tipoUsuario: string;
         };
         ValidarCodigoRequest: {
@@ -3682,8 +3682,8 @@ export interface components {
             id: string;
             /** Format: uuid */
             pacienteId: string;
-            pacienteNome: string | null;
-            pacienteCpf: string | null;
+            pacienteNome: string;
+            pacienteCpf: string;
             pacienteTipo: string;
             pacienteFotoBase64: string | null;
             tipoViolacao: string;

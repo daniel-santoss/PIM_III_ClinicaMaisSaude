@@ -1,5 +1,6 @@
 import { API_URL } from './constants/api';
 import { storageKeys } from './constants/storage';
+import type { OpcoesFetch } from "./lib/api";
 
 const originalFetch = window.fetch;
 
@@ -98,6 +99,8 @@ window.fetch = async (input, init) => {
     if (!isAuthRoute || response.status === 500) {
       if (response.status === 401) {
         window.dispatchEvent(new CustomEvent('addToast', { detail: { message: "Sessão expirada. Faça login novamente.", type: "error" } }));
+      } else if ((init as OpcoesFetch | undefined)?.semAvisoGlobal) {
+        // A tela que chamou mostra a mensagem que veio da API: sem este desvio, apareceriam dois avisos.
       } else if (response.status === 403) {
         window.dispatchEvent(new CustomEvent('addToast', { detail: { message: "Você não tem permissão para esta ação.", type: "warning" } }));
       } else if (response.status === 404) {

@@ -1,3 +1,4 @@
+import type { AgendamentoResponse } from "../lib/api-contrato";
 import { useEffect } from 'react';
 import { Clock, Calendar, CalendarPlus, Stethoscope } from 'lucide-react';
 import { getRealDate } from "../utils/dates";
@@ -6,27 +7,7 @@ import { perfis } from "../constants/perfis";
 import { statusAgendamento } from "../constants/status";
 import Badge, { variantePorStatus } from "./ui/Badge";
 
-export interface AgendamentoVisualizadorItem {
-  id: string;
-  pacienteId: string;
-  pacienteNome: string;
-  medicoId?: string;
-  dataHoraConsulta: string;
-  tipoProfissional: string;
-  tipoConsulta: string;
-  status: string;
-  agendamentoOrigemId?: string;
-  nomeProfissional: string;
-  dtCriado: string;
-  especialidade?: string;
-  nivelProbabilidadeFalta?: string;
-  probabilidadeFalta?: number;
-  exigeResultadoPosterior?: boolean;
-  resultadoDisponivel?: boolean;
-  resultadoRetirado?: boolean;
-  pacienteFotoBase64?: string;
-  profissionalFotoBase64?: string;
-}
+export type AgendamentoVisualizadorItem = AgendamentoResponse;
 
 interface AgendamentoVisualizadorProps {
   agendamentos: AgendamentoVisualizadorItem[];

@@ -99,8 +99,7 @@ namespace ClinicaMaisSaude.Infrastructure.Services
             // Criação do perfil associado (magro), vinculado à mesma Pessoa e à conta.
             if (request.TipoUsuario == PerfisUsuario.Paciente)
             {
-                var paciente = new Paciente(novoUsuario.Id, request.TemProblemaMemoria);
-                paciente.VincularPessoa(pessoa.Id);
+                var paciente = new Paciente(novoUsuario, request.TemProblemaMemoria);
                 _context.Pacientes.Add(paciente);
             }
             else if (request.TipoUsuario == PerfisUsuario.Medico || request.TipoUsuario == PerfisUsuario.Enfermeira)
@@ -108,8 +107,7 @@ namespace ClinicaMaisSaude.Infrastructure.Services
                 // Categoria vem do Role (definido acima); o Profissional é magro, sem TipoProfissional (Fase A3b).
                 // O dia do primeiro plantão define a escala 12x36; sem ele, começa hoje (fuso de Brasília).
                 var inicio = request.InicioPlantoes?.Date ?? Relogio.Agora.Date;
-                var profissional = new Profissional(novoUsuario.Id, request.Crm, request.UfCrm, inicioPlantoes: inicio);
-                profissional.VincularPessoa(pessoa.Id);
+                var profissional = new Profissional(novoUsuario, request.Crm, request.UfCrm, inicioPlantoes: inicio);
                 _context.Profissionais.Add(profissional);
             }
             else
@@ -135,9 +133,9 @@ namespace ClinicaMaisSaude.Infrastructure.Services
                 resposta.Add(new UsuarioResponse
                 {
                     Id = u.Id,
-                    Nome = u.Pessoa?.Nome,
-                    Email = u.Pessoa?.Email,
-                    Cpf = u.Pessoa?.Cpf,
+                    Nome = u.Pessoa.Nome,
+                    Email = u.Pessoa.Email,
+                    Cpf = u.Pessoa.Cpf,
                     TipoUsuario = tipo
                 });
             }
@@ -183,7 +181,7 @@ namespace ClinicaMaisSaude.Infrastructure.Services
             var testUserIds = testUsers.Select(u => u.Id).ToList();
             // Identidade (Thread B): a criação passou a gerar uma Pessoa por usuário; o purge
             // precisa removê-las também, senão ficam órfãs.
-            var testPessoaIds = testUsers.Where(u => u.PessoaId.HasValue).Select(u => u.PessoaId!.Value).ToList();
+            var testPessoaIds = testUsers.Select(u => u.PessoaId).ToList();
 
             var testPatientIds = await _context.Pacientes
                 .Where(p => p.UsuarioId != null && testUserIds.Contains(p.UsuarioId.Value))
