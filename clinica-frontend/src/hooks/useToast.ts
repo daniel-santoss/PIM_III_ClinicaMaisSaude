@@ -43,15 +43,18 @@ function formatErrorMessage(message: string): string {
   return message;
 }
 
-export function useToast() {
-  const showToast = (message: string, type: ToastType) => {
-    const formattedMessage = formatErrorMessage(message);
-    window.dispatchEvent(new CustomEvent('addToast', { detail: { message: formattedMessage, type } }));
-  };
+function showToast(message: string, type: ToastType) {
+  const formattedMessage = formatErrorMessage(message);
+  window.dispatchEvent(new CustomEvent('addToast', { detail: { message: formattedMessage, type } }));
+}
 
-  return {
-    success: (msg: string) => showToast(msg, 'success'),
-    error: (msg: string) => showToast(msg, 'error'),
-    warning: (msg: string) => showToast(msg, 'warning'),
-  };
+// Um objeto só, criado fora do hook: pode entrar nas dependências de um useEffect sem dispará-lo a cada render.
+const toast = {
+  success: (msg: string) => showToast(msg, 'success'),
+  error: (msg: string) => showToast(msg, 'error'),
+  warning: (msg: string) => showToast(msg, 'warning'),
+};
+
+export function useToast() {
+  return toast;
 }

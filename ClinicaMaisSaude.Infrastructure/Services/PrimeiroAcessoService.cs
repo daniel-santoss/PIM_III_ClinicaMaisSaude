@@ -194,7 +194,7 @@ Se você não solicitou o primeiro acesso, ignore este e-mail."));
             // Cria a credencial e ativa o paciente (proponente → conta ativa).
             var usuario = new Usuario(codigo.PessoaId!.Value, BCrypt.Net.BCrypt.HashPassword(request.NovaSenha), RoleUsuario.Paciente);
             _context.Usuarios.Add(usuario);
-            paciente.AtivarComConta(usuario.Id);
+            paciente.AtivarComConta(usuario);
 
             // Reset token é de uso único: remove a linha para impedir reuso.
             _context.CodigosVerificacao.Remove(codigo);

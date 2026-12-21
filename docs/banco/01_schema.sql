@@ -110,7 +110,7 @@ GO
 
 CREATE TABLE LoginPortal (
     Id              UNIQUEIDENTIFIER NOT NULL CONSTRAINT PK_LoginPortal PRIMARY KEY,
-    PessoaId        UNIQUEIDENTIFIER NULL,
+    PessoaId        UNIQUEIDENTIFIER NOT NULL,
     Role            INT              NOT NULL,
     SenhaHash       NVARCHAR(MAX)    NOT NULL,
     TentativasLogin INT              NOT NULL,
@@ -140,7 +140,7 @@ GO
 
 CREATE TABLE Pacientes (
     Id                 UNIQUEIDENTIFIER NOT NULL CONSTRAINT PK_Pacientes PRIMARY KEY,
-    PessoaId           UNIQUEIDENTIFIER NULL,
+    PessoaId           UNIQUEIDENTIFIER NOT NULL,
     UsuarioId          UNIQUEIDENTIFIER NULL,
     Situacao           INT              NOT NULL CONSTRAINT DF_Pacientes_Situacao DEFAULT 1,
     TemProblemaMemoria BIT              NOT NULL CONSTRAINT DF_Pacientes_TemProblemaMemoria DEFAULT 0,
@@ -159,7 +159,7 @@ GO
 
 CREATE TABLE Profissionais (
     Id              UNIQUEIDENTIFIER NOT NULL CONSTRAINT PK_Profissionais PRIMARY KEY,
-    PessoaId        UNIQUEIDENTIFIER NULL,
+    PessoaId        UNIQUEIDENTIFIER NOT NULL,
     UsuarioId       UNIQUEIDENTIFIER NOT NULL,
     Situacao        INT              NOT NULL CONSTRAINT DF_Profissionais_Situacao DEFAULT 1,
     Crm             NVARCHAR(20)     NULL,
@@ -283,13 +283,15 @@ CREATE TABLE AgendamentoHistoricos (
     CONSTRAINT FK_Hist_Agendamento    FOREIGN KEY (AgendamentoId)  REFERENCES Agendamentos (Id)            ON DELETE NO ACTION,
     CONSTRAINT FK_Hist_StatusAnterior FOREIGN KEY (StatusAnterior) REFERENCES StatusAgendamentoLookup (Id) ON DELETE NO ACTION,
     CONSTRAINT FK_Hist_StatusNovo     FOREIGN KEY (StatusNovo)     REFERENCES StatusAgendamentoLookup (Id) ON DELETE NO ACTION,
-    CONSTRAINT FK_Hist_TipoEvento     FOREIGN KEY (TipoEvento)     REFERENCES TipoEventoHistoricoLookup (Id) ON DELETE NO ACTION
+    CONSTRAINT FK_Hist_TipoEvento     FOREIGN KEY (TipoEvento)     REFERENCES TipoEventoHistoricoLookup (Id) ON DELETE NO ACTION,
+    CONSTRAINT FK_Hist_RealizadoPor   FOREIGN KEY (RealizadoPor)   REFERENCES LoginPortal (Id)             ON DELETE NO ACTION
 );
 GO
 CREATE INDEX IX_Hist_AgendamentoId  ON AgendamentoHistoricos (AgendamentoId);
 CREATE INDEX IX_Hist_StatusAnterior ON AgendamentoHistoricos (StatusAnterior);
 CREATE INDEX IX_Hist_StatusNovo     ON AgendamentoHistoricos (StatusNovo);
 CREATE INDEX IX_Hist_TipoEvento     ON AgendamentoHistoricos (TipoEvento);
+CREATE INDEX IX_Hist_RealizadoPor   ON AgendamentoHistoricos (RealizadoPor);
 GO
 
 CREATE TABLE Notificacoes (

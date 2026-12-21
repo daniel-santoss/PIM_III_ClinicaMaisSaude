@@ -92,9 +92,17 @@ eas build -p android --profile preview
 Sem instalar o `eas-cli` globalmente: `npx eas-cli@latest build -p android --profile preview` (o `npx eas` não funciona,
 porque o pacote se chama `eas-cli`). Ao final, o link do APK aparece no terminal e em `npx eas-cli build:list`.
 
-O `eas init` grava o `projectId` no `app.json` (já commitado). Os perfis `preview` e `production` do `eas.json`
-definem `EXPO_PUBLIC_API_URL` apontando para a API publicada no Azure; o `.env` local é ignorado pelo git e não vai
-para o build. Os ícones e a tela de abertura são gerados a partir da logo da clínica (`assets/images/`).
+O `eas init` grava o `projectId` no `app.json` (já commitado).
+
+**Hoje não há API publicada** (a do Azure foi apagada em 20/12/2026), então os builds `preview` e `production` param logo
+no início, com aviso. Quando houver uma, informe o endereço no perfil do `eas.json`; o `.env` local é ignorado pelo git e
+não vai para o build:
+
+```json
+"env": { "EXPO_PUBLIC_API_URL": "https://endereco-da-api" }
+```
+
+ Os ícones e a tela de abertura são gerados a partir da logo da clínica (`assets/images/`).
 
 ---
 

@@ -58,8 +58,7 @@ namespace ClinicaMaisSaude.Infrastructure.Tests.Services
         private Profissional SemearProfissional(string nome, RoleUsuario role, EscalaTrabalho escala)
         {
             var usuario = SemearUsuario(nome, role);
-            var prof = new Profissional(usuario.Id, escala: escala);
-            prof.VincularPessoa(usuario.PessoaId!.Value);
+            var prof = new Profissional(usuario, escala: escala);
             _context.Profissionais.Add(prof);
             _context.SaveChanges();
             return prof;
@@ -68,8 +67,7 @@ namespace ClinicaMaisSaude.Infrastructure.Tests.Services
         private Agendamento SemearConsulta(Guid profissionalId, DateTime dataHora)
         {
             var usuario = SemearUsuario("Paciente", RoleUsuario.Paciente);
-            var paciente = new Paciente(usuario.Id);
-            paciente.VincularPessoa(usuario.PessoaId!.Value);
+            var paciente = new Paciente(usuario);
             _context.Pacientes.Add(paciente);
             var agendamento = new Agendamento(paciente.Id, profissionalId, dataHora, TipoProfissional.Medico, TipoConsulta.ConsultaMedica);
             _context.Agendamentos.Add(agendamento);

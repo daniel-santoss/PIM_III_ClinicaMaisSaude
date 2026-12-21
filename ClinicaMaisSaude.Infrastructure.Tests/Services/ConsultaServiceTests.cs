@@ -45,8 +45,7 @@ namespace ClinicaMaisSaude.Infrastructure.Tests.Services
             _context.Pessoas.Add(pessoa);
             var usuario = new Usuario(pessoa.Id, "hash", RoleUsuario.Paciente);
             _context.Usuarios.Add(usuario);
-            var paciente = new Paciente(usuario.Id);
-            paciente.VincularPessoa(pessoa.Id);
+            var paciente = new Paciente(usuario);
             _context.Pacientes.Add(paciente);
             _context.SaveChanges();
             return (usuario.Id, paciente.Id);

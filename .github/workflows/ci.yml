@@ -67,6 +67,20 @@ jobs:
         env:
           TESTES_SQLSERVER: "Server=localhost,1433;User Id=sa;Password=Ci_Teste_Descartavel_2026!;TrustServerCertificate=true"
 
+      # Sobe a API de verdade, num banco criado pelas migrations, e percorre os fluxos pela rede.
+      # Sem chave do Gemini e sem SMTP: o que depende da IA aparece como PULADO.
+      - name: Homologação (API no ar + homologar-sistema-completo.js)
+        run: |
+          dotnet tool install --global dotnet-ef --version '10.*'
+          dotnet ef database update --no-build --configuration Release --project ClinicaMaisSaude.Infrastructure --startup-project ClinicaMaisSaude.API
+          dotnet run --no-build -c Release --project ClinicaMaisSaude.API --launch-profile http > api.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf -o /dev/null http://localhost:5045/health/ready && break; sleep 1; done
+          node homologar-sistema-completo.js || { echo "::group::Log da API"; tail -n 200 api.log; echo "::endgroup::"; exit 1; }
+        env:
+          ASPNETCORE_ENVIRONMENT: Development
+          ConnectionStrings__DefaultConnection: "Server=localhost,1433;Database=ClinicaHomologacao;User Id=sa;Password=Ci_Teste_Descartavel_2026!;TrustServerCertificate=true;MultipleActiveResultSets=true"
+          Security__CodigoRecuperacaoPepper: "pepper-descartavel-so-da-ci-2026-nao-e-segredo"
+
   # Frontend web (React + Vite): lint + typecheck + build + auditoria das dependências.
   frontend:
     name: Frontend web (lint + build + audit)

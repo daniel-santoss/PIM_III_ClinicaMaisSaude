@@ -40,8 +40,8 @@ namespace ClinicaMaisSaude.Application.DTOs.Consulta
         public Guid Id { get; set; }
         /// <summary>Id da CONTA (usuário) que cometeu a violação, apesar do nome.</summary>
         public Guid PacienteId { get; set; }
-        public string? PacienteNome { get; set; }
-        public string? PacienteCpf { get; set; }
+        public string PacienteNome { get; set; } = string.Empty;
+        public string PacienteCpf { get; set; } = string.Empty;
         public string PacienteTipo { get; set; } = string.Empty;
         public string? PacienteFotoBase64 { get; set; }
         public string TipoViolacao { get; set; } = string.Empty;

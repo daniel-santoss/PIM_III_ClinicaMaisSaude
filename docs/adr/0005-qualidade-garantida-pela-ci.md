@@ -52,3 +52,12 @@ Na primeira semana, o Dependabot abriu um PR por pacote: mais de 25 PRs, inclusi
   mobile (`open-pull-requests-limit: 0`: sem atualizações de versão, só segurança);
 - ignorar versões maiores no NuGet e no portal. Trocar de versão principal (.NET, React) é um projeto
   planejado. Os alertas continuam visíveis em Security.
+
+## Atualização (21/12/2026): homologação na CI
+O `homologar-sistema-completo.js` só rodava à mão e tinha apodrecido: parava no 6º teste desde a regra do
+e-mail institucional, e o veredito final era "100% homologado" mesmo com falhas. Agora:
+- qualquer falha conta e o script sai com código 1;
+- os horários vêm da própria API, porque a escala 12x36 não tem plantão todo dia;
+- o que depende de fora aparece como PULADO: a IA (sem chave na CI) e o atendimento, que só pode começar
+  15 minutos antes de um horário da agenda. A máquina de estados tem testes que não dependem do relógio;
+- a CI sobe a API num banco criado pelas migrations e roda o roteiro depois dos testes.

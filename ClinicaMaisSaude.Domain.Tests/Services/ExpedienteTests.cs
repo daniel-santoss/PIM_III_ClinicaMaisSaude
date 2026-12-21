@@ -59,7 +59,7 @@ namespace ClinicaMaisSaude.Domain.Tests.Services
         [Fact]
         public void Profissional_EscaladoSoNosDiasDaSuaEscala()
         {
-            var prof = new Profissional(Guid.NewGuid(), escala: EscalaTrabalho.Escala2);
+            var prof = new Profissional(new Usuario(Guid.NewGuid(), "hash", RoleUsuario.Medico), escala: EscalaTrabalho.Escala2);
             var diaEscala1 = Expediente.ReferenciaEscala;
 
             Assert.False(prof.EscaladoNoDia(diaEscala1));
@@ -74,7 +74,7 @@ namespace ClinicaMaisSaude.Domain.Tests.Services
         public void Profissional_PrimeiroPlantaoDefineAEscalaEBloqueiaOsDiasAnteriores()
         {
             var inicio = new DateTime(2026, 11, 4);
-            var prof = new Profissional(Guid.NewGuid(), inicioPlantoes: inicio.AddHours(10));
+            var prof = new Profissional(new Usuario(Guid.NewGuid(), "hash", RoleUsuario.Medico), inicioPlantoes: inicio.AddHours(10));
 
             Assert.Equal(inicio, prof.InicioPlantoes); // só a data
             Assert.Equal(Expediente.EscalaDoDia(inicio), prof.Escala);

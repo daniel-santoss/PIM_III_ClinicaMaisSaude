@@ -19,8 +19,8 @@ namespace ClinicaMaisSaude.Domain.Entities
         public DateTime? UltimoAcesso { get; private set; }
 
         // Identidade da conta (Thread B): FK para a Pessoa dona de Nome/Cpf/Email/Telefone.
-        public Guid? PessoaId { get; private set; }
-        public virtual Pessoa? Pessoa { get; private set; }
+        public Guid PessoaId { get; private set; }
+        public virtual Pessoa Pessoa { get; private set; } = null!;
 
         public int TentativasLogin { get; private set; }
         public DateTime? BloqueadoAte { get; private set; }

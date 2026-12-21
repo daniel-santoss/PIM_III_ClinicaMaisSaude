@@ -24,10 +24,9 @@ namespace ClinicaMaisSaude.Domain.Entities
         /// </summary>
         public DateTime InicioPlantoes { get; private set; } = Expediente.ReferenciaEscala;
 
-        // Identidade (Thread B). Aditivo/nulável na Fase B2a: backfill aponta para a Pessoa da conta.
-        public Guid? PessoaId { get; private set; }
-        public virtual Pessoa? Pessoa { get; private set; }
-        public void VincularPessoa(Guid pessoaId) => PessoaId = pessoaId;
+        // Identidade (Thread B): a mesma Pessoa da conta.
+        public Guid PessoaId { get; private set; }
+        public virtual Pessoa Pessoa { get; private set; } = null!;
 
         public DateTime DtCriado { get; private set; }
 
@@ -36,29 +35,20 @@ namespace ClinicaMaisSaude.Domain.Entities
 
         protected Profissional() { } // EF Core
 
+        /// <param name="usuario">Login do profissional; a Pessoa vem dele, para as duas ligações não divergirem.</param>
         /// <param name="inicioPlantoes">Primeiro plantão; define a escala. Sem ele, entra na escala
         /// informada como se já trabalhasse desde a data de referência.</param>
-        public Profissional(Guid usuarioId, string? crm = null, string? ufCrm = null,
+        public Profissional(Usuario usuario, string? crm = null, string? ufCrm = null,
             EscalaTrabalho escala = EscalaTrabalho.Escala1, DateTime? inicioPlantoes = null)
         {
             Id = SequentialGuid.Next();
-            UsuarioId = usuarioId;
+            UsuarioId = usuario.Id;
+            PessoaId = usuario.PessoaId;
             Crm = crm;
             UfCrm = ufCrm;
             DefinirInicioPlantoes(inicioPlantoes ?? Expediente.PrimeiroDiaDaEscala(escala));
             Situacao = Situacao.Ativo;
             DtCriado = Relogio.Agora;
-        }
-
-        // Construtor para HasData (onde o Id é pré-definido)
-        public Profissional(Guid id, Guid usuarioId, string? crm, string? ufCrm, DateTime dtCriado)
-        {
-            Id = id;
-            UsuarioId = usuarioId;
-            Crm = crm;
-            UfCrm = ufCrm;
-            Situacao = Situacao.Ativo;
-            DtCriado = dtCriado;
         }
 
         /// <summary>Só o estado Ativo permite operar; qualquer outro desliga o profissional.</summary>

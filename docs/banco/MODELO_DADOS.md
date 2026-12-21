@@ -61,7 +61,7 @@ erDiagram
     }
     LoginPortal {
         uniqueidentifier Id PK
-        uniqueidentifier PessoaId FK "null"
+        uniqueidentifier PessoaId FK
         int Role FK
         nvarchar SenhaHash
         datetime2 BloqueadoAte "null"
@@ -70,14 +70,14 @@ erDiagram
     }
     Paciente {
         uniqueidentifier Id PK
-        uniqueidentifier PessoaId FK "null"
+        uniqueidentifier PessoaId FK
         uniqueidentifier UsuarioId FK "null, unique filtrado"
         int Situacao FK
         bit TemProblemaMemoria
     }
     Profissional {
         uniqueidentifier Id PK
-        uniqueidentifier PessoaId FK "null"
+        uniqueidentifier PessoaId FK
         uniqueidentifier UsuarioId FK "unique"
         int Situacao FK
         nvarchar20 Crm "null"
@@ -165,7 +165,7 @@ erDiagram
         int TipoEvento FK
         int StatusAnterior FK "null"
         int StatusNovo FK "null"
-        uniqueidentifier RealizadoPor "sem FK (auditoria)"
+        uniqueidentifier RealizadoPor FK
     }
     Notificacao {
         uniqueidentifier Id PK
@@ -257,7 +257,7 @@ estrangeira, **UK** = única.
 | Coluna | Tipo | Restrições |
 |--------|------|-----------|
 | `Id` | uniqueidentifier | PK |
-| `PessoaId` | uniqueidentifier | FK → `Pessoa` (Restrict), NULL |
+| `PessoaId` | uniqueidentifier | FK → `Pessoa` (Restrict), NOT NULL |
 | `Role` | int | FK → `RoleUsuarioLookup` (Restrict), NOT NULL |
 | `SenhaHash` | nvarchar(max) | NOT NULL (BCrypt) |
 | `TentativasLogin` | int | trava de *brute-force* |
@@ -269,7 +269,7 @@ estrangeira, **UK** = única.
 | Coluna | Tipo | Restrições |
 |--------|------|-----------|
 | `Id` | uniqueidentifier | PK |
-| `PessoaId` | uniqueidentifier | FK → `Pessoa` (Restrict), NULL |
+| `PessoaId` | uniqueidentifier | FK → `Pessoa` (Restrict), NOT NULL |
 | `UsuarioId` | uniqueidentifier | FK → `LoginPortal` (**Cascade**), NULL, **UK filtrado** (`IS NOT NULL`) |
 | `Situacao` | int | FK → `SituacaoLookup` (Restrict), default 1 (Ativo) |
 | `TemProblemaMemoria` | bit | default 0 — sinal de acessibilidade (read-only ao paciente) |
@@ -280,7 +280,7 @@ estrangeira, **UK** = única.
 | Coluna | Tipo | Restrições |
 |--------|------|-----------|
 | `Id` | uniqueidentifier | PK |
-| `PessoaId` | uniqueidentifier | FK → `Pessoa` (Restrict), NULL |
+| `PessoaId` | uniqueidentifier | FK → `Pessoa` (Restrict), NOT NULL |
 | `UsuarioId` | uniqueidentifier | FK → `LoginPortal` (**Cascade**), NOT NULL, **UK** |
 | `Situacao` | int | FK → `SituacaoLookup` (Restrict), default 1 |
 | `Crm` / `UfCrm` | nvarchar(20) / nvarchar(2) | NULL |
@@ -323,7 +323,7 @@ Não há tabela de plantões: a escala do dia é derivada da data (RN08); só as
 | `TipoEvento` | int | FK → `TipoEventoHistoricoLookup` (Restrict), NOT NULL |
 | `StatusAnterior` / `StatusNovo` | int | FK → `StatusAgendamentoLookup` (Restrict), NULL |
 | `DataAnterior` / `DataNova` | datetime2 | NULL — remarcação |
-| `RealizadoPor` | uniqueidentifier | ator (sem FK — auditoria) |
+| `RealizadoPor` | uniqueidentifier | FK → `LoginPortal` (Restrict), NOT NULL — quem fez a ação |
 | `Observacao` | nvarchar(max) | NULL |
 
 ### `Notificacao`

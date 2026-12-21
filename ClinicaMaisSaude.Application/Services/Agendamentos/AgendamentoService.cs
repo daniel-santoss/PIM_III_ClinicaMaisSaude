@@ -17,6 +17,10 @@ namespace ClinicaMaisSaude.Application.Services.Agendamentos
     /// Agendar, editar e remarcar. As regras ficam nas peças vizinhas (LimitesDoPaciente,
     /// RegrasDeHorarioAgendamento, NotificacoesDeAgendamento, RespostaDeAgendamento); aqui fica só a
     /// ordem das verificações e a gravação atômica (agendamento + histórico + avisos).
+    ///
+    /// Os três seguem o mesmo roteiro: abrir a transação, travar a agenda do dia de destino, conferir se o
+    /// horário está livre e gravar. Conferir antes de travar deixaria dois pedidos simultâneos verem o
+    /// mesmo horário livre (docs/adr/0015).
     /// </summary>
     public class AgendamentoService : IAgendamentoService
     {
@@ -54,12 +58,24 @@ namespace ClinicaMaisSaude.Application.Services.Agendamentos
 
         public async Task<AgendamentoResponse> AdicionarAsync(AgendamentoRequest request, Guid usuarioLogadoId)
         {
-            var tipoProfissional = (TipoProfissional)request.TipoProfissional;
-            var tipoConsulta = (TipoConsulta)request.TipoConsulta;
-
             var paciente = await _pacientes.ObterPorIdAsync(request.PacienteId);
             if (paciente == null || !paciente.EstaAtivo)
                 throw new BusinessRuleException("Paciente inválido ou inativo.");
+
+            var (agendamento, profissional) = await _unitOfWork.ExecuteInTransactionAsync(
+                () => CriarAsync(request, paciente, usuarioLogadoId));
+
+            return await _resposta.MontarAsync(agendamento, paciente, profissional);
+        }
+
+        // Roda dentro da transação aberta por AdicionarAsync.
+        private async Task<(Agendamento Agendamento, Profissional? Profissional)> CriarAsync(
+            AgendamentoRequest request, Paciente paciente, Guid usuarioLogadoId)
+        {
+            var tipoProfissional = (TipoProfissional)request.TipoProfissional;
+            var tipoConsulta = (TipoConsulta)request.TipoConsulta;
+
+            await _repository.TravarAgendaDoDiaAsync(request.DataHoraConsulta);
 
             if (paciente.UsuarioId == usuarioLogadoId)
                 LimitesDoPaciente.VerificarNovoAgendamento(
@@ -89,29 +105,24 @@ namespace ClinicaMaisSaude.Application.Services.Agendamentos
 
             // Criação atômica: agendamento + histórico + (origem do retorno) + avisos. Se um passo falhar,
             // nada fica gravado.
-            Profissional? profissional = null;
-            await _unitOfWork.ExecuteInTransactionAsync(async () =>
+            await _repository.AdicionarAsync(agendamento);
+            await _repository.AdicionarHistoricoAsync(new AgendamentoHistorico(
+                agendamento.Id, TipoEventoHistorico.Criacao, usuarioLogadoId, statusNovo: agendamento.Status));
+
+            if (origem != null)
             {
-                await _repository.AdicionarAsync(agendamento);
+                origem.AlterarStatus(StatusAgendamento.RetornoAgendado);
+                await _repository.AtualizarAsync(origem);
                 await _repository.AdicionarHistoricoAsync(new AgendamentoHistorico(
-                    agendamento.Id, TipoEventoHistorico.Criacao, usuarioLogadoId, statusNovo: agendamento.Status));
+                    origem.Id, TipoEventoHistorico.MudancaStatus, usuarioLogadoId,
+                    statusAnterior: StatusAgendamento.AguardandoRetorno,
+                    statusNovo: StatusAgendamento.RetornoAgendado,
+                    observacao: "Agendamento de retorno vinculado."));
+            }
 
-                if (origem != null)
-                {
-                    origem.AlterarStatus(StatusAgendamento.RetornoAgendado);
-                    await _repository.AtualizarAsync(origem);
-                    await _repository.AdicionarHistoricoAsync(new AgendamentoHistorico(
-                        origem.Id, TipoEventoHistorico.MudancaStatus, usuarioLogadoId,
-                        statusAnterior: StatusAgendamento.AguardandoRetorno,
-                        statusNovo: StatusAgendamento.RetornoAgendado,
-                        observacao: "Agendamento de retorno vinculado."));
-                }
-
-                profissional = await _profissionais.ObterPorIdAsync(agendamento.ProfissionalId);
-                await _avisos.AvisarCriacaoAsync(agendamento, paciente, profissional, tipoConsulta == TipoConsulta.Retorno);
-            });
-
-            return await _resposta.MontarAsync(agendamento, paciente, profissional);
+            var profissional = await _profissionais.ObterPorIdAsync(agendamento.ProfissionalId);
+            await _avisos.AvisarCriacaoAsync(agendamento, paciente, profissional, tipoConsulta == TipoConsulta.Retorno);
+            return (agendamento, profissional);
         }
 
         // Retorno vinculado a uma consulta: fica com o mesmo profissional, que precisa estar de plantão e
@@ -144,21 +155,27 @@ namespace ClinicaMaisSaude.Application.Services.Agendamentos
 
             if (request.DataHoraConsulta <= Relogio.Agora)
                 throw new BusinessRuleException("Não é permitido reagendar para datas/horários passados.");
-            await _horarios.GarantirPacienteLivreAsync(agendamento.PacienteId, request.DataHoraConsulta, tipoConsulta, agendamento.Id);
-            RegrasDeHorarioAgendamento.ValidarExpediente(request.DataHoraConsulta, tipoConsulta);
-            await _horarios.GarantirProfissionalDePlantaoAsync(agendamento.ProfissionalId, request.DataHoraConsulta);
 
-            // O profissional continua o mesmo; a delegação só confirma que há alguém do tipo pedido de
-            // plantão e livre no horário (senão lança a mensagem dela). Comportamento herdado, mantido.
-            await _horarios.DelegarAsync(tipoProfissional, tipoConsulta, request.DataHoraConsulta, agendamento.Id, null);
+            await _unitOfWork.ExecuteInTransactionAsync(async () =>
+            {
+                await _repository.TravarAgendaDoDiaAsync(request.DataHoraConsulta);
 
-            agendamento.AlterarDataHora(request.DataHoraConsulta);
-            await _horarios.GarantirProfissionalLivreAsync(agendamento.ProfissionalId, request.DataHoraConsulta, tipoConsulta, agendamento.Id,
-                "O profissional original não possui agenda para esse reagendamento. Tente outro horário.");
+                await _horarios.GarantirPacienteLivreAsync(agendamento.PacienteId, request.DataHoraConsulta, tipoConsulta, agendamento.Id);
+                RegrasDeHorarioAgendamento.ValidarExpediente(request.DataHoraConsulta, tipoConsulta);
+                await _horarios.GarantirProfissionalDePlantaoAsync(agendamento.ProfissionalId, request.DataHoraConsulta);
 
-            var (probabilidade, _) = await _probabilidade.CalcularProbabilidadeAsync(agendamento.PacienteId, agendamento.DataHoraConsulta);
-            agendamento.AtualizarProbabilidadeFalta(probabilidade);
-            await _repository.AtualizarAsync(agendamento);
+                // O profissional continua o mesmo; a delegação só confirma que há alguém do tipo pedido de
+                // plantão e livre no horário (senão lança a mensagem dela). Comportamento herdado, mantido.
+                await _horarios.DelegarAsync(tipoProfissional, tipoConsulta, request.DataHoraConsulta, agendamento.Id, null);
+
+                agendamento.AlterarDataHora(request.DataHoraConsulta);
+                await _horarios.GarantirProfissionalLivreAsync(agendamento.ProfissionalId, request.DataHoraConsulta, tipoConsulta, agendamento.Id,
+                    "O profissional original não possui agenda para esse reagendamento. Tente outro horário.");
+
+                var (probabilidade, _) = await _probabilidade.CalcularProbabilidadeAsync(agendamento.PacienteId, agendamento.DataHoraConsulta);
+                agendamento.AtualizarProbabilidadeFalta(probabilidade);
+                await _repository.AtualizarAsync(agendamento);
+            });
 
             return await _resposta.MontarAsync(agendamento);
         }
@@ -179,20 +196,22 @@ namespace ClinicaMaisSaude.Application.Services.Agendamentos
                 LimitesDoPaciente.VerificarRemarcacao(
                     await _repository.ObterTodosPorPacienteIdAsync(agendamento.PacienteId), agendamento, request.NovaDataHora, _limites);
 
-            await _horarios.GarantirPacienteLivreAsync(agendamento.PacienteId, request.NovaDataHora, agendamento.TipoConsulta, agendamento.Id);
-            await _horarios.GarantirProfissionalLivreAsync(agendamento.ProfissionalId, request.NovaDataHora, agendamento.TipoConsulta, agendamento.Id,
-                "O profissional responsável já possui um agendamento neste horário. Escolha outro horário.");
-
-            var dataAntiga = agendamento.DataHoraConsulta;
-            agendamento.AlterarDataHora(request.NovaDataHora);
-            var (probabilidade, _) = await _probabilidade.CalcularProbabilidadeAsync(agendamento.PacienteId, agendamento.DataHoraConsulta);
-            agendamento.AtualizarProbabilidadeFalta(probabilidade);
-
             // Atômico: remarcação + histórico (de/para) + avisos ao paciente e ao profissional.
             Paciente? paciente = null;
             Profissional? profissional = null;
             await _unitOfWork.ExecuteInTransactionAsync(async () =>
             {
+                await _repository.TravarAgendaDoDiaAsync(request.NovaDataHora);
+
+                await _horarios.GarantirPacienteLivreAsync(agendamento.PacienteId, request.NovaDataHora, agendamento.TipoConsulta, agendamento.Id);
+                await _horarios.GarantirProfissionalLivreAsync(agendamento.ProfissionalId, request.NovaDataHora, agendamento.TipoConsulta, agendamento.Id,
+                    "O profissional responsável já possui um agendamento neste horário. Escolha outro horário.");
+
+                var dataAntiga = agendamento.DataHoraConsulta;
+                agendamento.AlterarDataHora(request.NovaDataHora);
+                var (probabilidade, _) = await _probabilidade.CalcularProbabilidadeAsync(agendamento.PacienteId, agendamento.DataHoraConsulta);
+                agendamento.AtualizarProbabilidadeFalta(probabilidade);
+
                 await _repository.AtualizarAsync(agendamento);
                 await _repository.AdicionarHistoricoAsync(new AgendamentoHistorico(
                     agendamento.Id, TipoEventoHistorico.Remarcacao, usuarioLogadoId,

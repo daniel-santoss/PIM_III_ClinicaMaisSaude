@@ -34,12 +34,12 @@ namespace ClinicaMaisSaude.Infrastructure.Services
             {
                 Id = prof.Id,
                 // Identidade a partir da Pessoa (fonte única — Thread B).
-                Nome = prof.Pessoa?.Nome,
+                Nome = prof.Pessoa.Nome,
                 Crm = prof.Crm,
                 UfCrm = prof.UfCrm,
                 // Categoria do profissional a partir do papel unificado (Role é a fonte única — Fase A3b).
-                TipoProfissional = prof.Usuario?.Role.ToString(),
-                Email = prof.Pessoa?.Email,
+                TipoProfissional = prof.Usuario.Role.ToString(),
+                Email = prof.Pessoa.Email,
                 Escala = (int)prof.Escala,
                 InicioPlantoes = prof.InicioPlantoes
             };
@@ -76,23 +76,20 @@ namespace ClinicaMaisSaude.Infrastructure.Services
                 .Include(p => p.Usuario) // a resposta traz o tipoProfissional, que vem do papel da conta
                 .FirstOrDefaultAsync(p => p.Id == id)
                 ?? throw new NotFoundException("Profissional não encontrado.");
-            var emailAntigo = prof.Pessoa?.Email;
+            var emailAntigo = prof.Pessoa.Email;
 
-            if (prof.Pessoa != null)
+            if (!string.IsNullOrWhiteSpace(request.Nome))
+                prof.Pessoa.AtualizarNome(request.Nome);
+            if (!string.IsNullOrWhiteSpace(request.Email))
             {
-                if (!string.IsNullOrWhiteSpace(request.Nome))
-                    prof.Pessoa.AtualizarNome(request.Nome);
-                if (!string.IsNullOrWhiteSpace(request.Email))
-                {
-                    var email = request.Email.Trim().ToLowerInvariant();
-                    // Só barra quando o e-mail muda: contas antigas fora do domínio continuam editáveis.
-                    if (email != prof.Pessoa.Email && !EmailInstitucional.EhInstitucional(email))
-                        throw new BusinessRuleException(EmailInstitucional.Exigencia);
-                    prof.Pessoa.AtualizarEmail(email);
-                }
-                if (!string.IsNullOrWhiteSpace(request.Telefone))
-                    prof.Pessoa.AtualizarTelefone(request.Telefone.Replace("(", "").Replace(")", "").Replace("-", "").Replace(" ", ""));
+                var email = request.Email.Trim().ToLowerInvariant();
+                // Só barra quando o e-mail muda: contas antigas fora do domínio continuam editáveis.
+                if (email != prof.Pessoa.Email && !EmailInstitucional.EhInstitucional(email))
+                    throw new BusinessRuleException(EmailInstitucional.Exigencia);
+                prof.Pessoa.AtualizarEmail(email);
             }
+            if (!string.IsNullOrWhiteSpace(request.Telefone))
+                prof.Pessoa.AtualizarTelefone(request.Telefone.Replace("(", "").Replace(")", "").Replace("-", "").Replace(" ", ""));
 
             if (request.InicioPlantoes.HasValue && request.InicioPlantoes.Value.Date != prof.InicioPlantoes)
             {
@@ -117,17 +114,17 @@ namespace ClinicaMaisSaude.Infrastructure.Services
 
             await _context.SaveChangesAsync();
 
-            if (prof.Pessoa != null && emailAntigo != null && prof.Pessoa.Email != emailAntigo)
+            if (prof.Pessoa.Email != emailAntigo)
                 await _avisoConta.AvisarTrocaDeEmailAsync(prof.Pessoa.Nome, emailAntigo, prof.Pessoa.Email);
 
             return new ProfissionalAtualizadoResponse
             {
                 Id = prof.Id,
-                Nome = prof.Pessoa?.Nome,
-                Cpf = prof.Pessoa?.Cpf,
-                Telefone = prof.Pessoa?.Telefone,
-                Email = prof.Pessoa?.Email,
-                TipoProfissional = prof.Usuario?.Role.ToString(),
+                Nome = prof.Pessoa.Nome,
+                Cpf = prof.Pessoa.Cpf,
+                Telefone = prof.Pessoa.Telefone,
+                Email = prof.Pessoa.Email,
+                TipoProfissional = prof.Usuario.Role.ToString(),
                 Escala = (int)prof.Escala,
                 InicioPlantoes = prof.InicioPlantoes
             };

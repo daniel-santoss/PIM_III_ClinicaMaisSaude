@@ -1,4 +1,4 @@
-import type { AgendamentoHistoricoResponse } from "../pages/AgendamentoList";
+import type { AgendamentoHistoricoResponse } from "../lib/api-contrato";
 import { MapNomesStatus, MapNomesTipoEvento } from "../constants/statusMap";
 import { X, User } from 'lucide-react';
 import { getRealDate } from '../utils/dates';

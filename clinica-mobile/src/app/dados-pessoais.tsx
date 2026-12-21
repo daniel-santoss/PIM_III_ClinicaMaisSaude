@@ -41,8 +41,8 @@ export default function DadosPessoaisScreen() {
   const [senhaAberta, setSenhaAberta] = useState(false);
 
   const preencherCampos = useCallback((p: PacientePerfil) => {
-    setNome(p.nome ?? '');
-    setEmail(p.email ?? '');
+    setNome(p.nome);
+    setEmail(p.email);
     setTelefone(mascaraTelefone(p.telefone));
   }, []);
 
@@ -68,8 +68,8 @@ export default function DadosPessoaisScreen() {
 
   const alterou =
     !!perfil &&
-    (nome.trim() !== (perfil.nome ?? '') ||
-      email.trim() !== (perfil.email ?? '') ||
+    (nome.trim() !== perfil.nome ||
+      email.trim() !== perfil.email ||
       soDigitos(telefone) !== soDigitos(perfil.telefone));
 
   const podeSalvar = alterou && nome.trim().length > 0 && email.trim().length > 0 && !salvando;
@@ -198,8 +198,8 @@ export default function DadosPessoaisScreen() {
                     </>
                   ) : (
                     <>
-                      <Linha rotulo="Nome" valor={perfil.nome ?? '—'} />
-                      <Linha rotulo="E-mail" valor={perfil.email ?? '—'} />
+                      <Linha rotulo="Nome" valor={perfil.nome} />
+                      <Linha rotulo="E-mail" valor={perfil.email} />
                       <Linha rotulo="Telefone" valor={mascaraTelefone(perfil.telefone) || '—'} />
                       <Linha rotulo="CPF" valor={mascaraCpf(perfil.cpf)} />
                       <Linha rotulo="Acompanhamento de memória" valor={perfil.temProblemaMemoria ? 'Ativo' : 'Não'} ultima />

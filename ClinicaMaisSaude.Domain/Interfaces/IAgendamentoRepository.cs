@@ -25,6 +25,10 @@ namespace ClinicaMaisSaude.Domain.Interfaces
         Task DeletarAsync(Agendamento agendamento);
         Task<bool> ExisteAgendamentoNoHorarioAsync(Guid profissionalId, DateTime dataHora);
 
+        // Trava a agenda de um dia até o fim da transação atual: quem mais quiser marcar nesse dia espera.
+        // Chamar antes de conferir se o horário está livre (docs/adr/0015).
+        Task TravarAgendaDoDiaAsync(DateTime dia);
+
         // --- Consultas filtradas no banco (evitam carregar a tabela inteira em memória) ---
         // Agendamentos ativos (não Cancelado/Finalizado/Faltou) de um profissional no dia informado — usado na checagem de conflito.
         Task<IEnumerable<Agendamento>> ObterAtivosDoProfissionalNoDiaAsync(Guid profissionalId, DateTime dia, Guid? ignorarAgendamentoId);

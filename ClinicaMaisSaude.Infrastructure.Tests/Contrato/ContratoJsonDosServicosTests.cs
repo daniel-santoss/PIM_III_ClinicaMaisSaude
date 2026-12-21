@@ -234,8 +234,7 @@ namespace ClinicaMaisSaude.Infrastructure.Tests.Contrato
         {
             var pessoa = new Pessoa("Fulano de Tal", "39053344705", "fulano@teste.com", "11987654321");
             var usuario = new Usuario(pessoa.Id, "hash", RoleUsuario.Paciente);
-            var paciente = new Paciente(usuario.Id);
-            paciente.VincularPessoa(pessoa.Id);
+            var paciente = new Paciente(usuario);
             _context.AddRange(pessoa, usuario, paciente);
             _context.SaveChanges();
             return (usuario.Id, paciente.Id);
@@ -246,8 +245,7 @@ namespace ClinicaMaisSaude.Infrastructure.Tests.Contrato
             var pessoa = new Pessoa("Ana Lima", "52998224725", "ana@clinicamaissaude.com.br", "11999998888");
             var usuario = new Usuario(pessoa.Id, "hash", papel);
             if (foto != null) usuario.AtualizarFoto(foto);
-            var profissional = new Profissional(usuario.Id, crm, uf);
-            profissional.VincularPessoa(pessoa.Id);
+            var profissional = new Profissional(usuario, crm, uf);
             _context.AddRange(pessoa, usuario, profissional);
             if (especialidade.HasValue)
                 _context.ProfissionalEspecialidades.Add(new ProfissionalEspecialidade(profissional.Id, especialidade.Value));

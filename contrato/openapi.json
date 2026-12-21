@@ -4935,20 +4935,17 @@
             "format": "uuid"
           },
           "nome": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "cpf": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "telefone": {
             "type": "string",
             "nullable": true
           },
           "email": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "usuarioId": {
             "type": "string",
@@ -5086,24 +5083,20 @@
         "type": "object",
         "properties": {
           "tipo": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "nome": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "email": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "telefone": {
             "type": "string",
             "nullable": true
           },
           "cpf": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "crm": {
             "type": "string",
@@ -5255,24 +5248,20 @@
             "format": "uuid"
           },
           "nome": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "cpf": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "telefone": {
             "type": "string",
             "nullable": true
           },
           "email": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "tipoProfissional": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "escala": {
             "type": "integer",
@@ -5355,8 +5344,7 @@
             "format": "uuid"
           },
           "nome": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "crm": {
             "type": "string",
@@ -5367,12 +5355,10 @@
             "nullable": true
           },
           "tipoProfissional": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "email": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "escala": {
             "type": "integer",
@@ -5860,16 +5846,13 @@
             "format": "uuid"
           },
           "nome": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "email": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "cpf": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "tipoUsuario": {
             "type": "string"
@@ -5940,12 +5923,10 @@
             "format": "uuid"
           },
           "pacienteNome": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "pacienteCpf": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "pacienteTipo": {
             "type": "string"

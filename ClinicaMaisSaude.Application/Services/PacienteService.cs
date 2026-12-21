@@ -50,10 +50,10 @@ namespace ClinicaMaisSaude.Application.Services
             {
                 Id = paciente.Id,
                 // Identidade a partir da Pessoa (fonte única — Thread B); a foto continua na conta.
-                Nome = paciente.Pessoa?.Nome,
-                Cpf = paciente.Pessoa?.Cpf,
-                Telefone = paciente.Pessoa?.Telefone,
-                Email = paciente.Pessoa?.Email,
+                Nome = paciente.Pessoa.Nome,
+                Cpf = paciente.Pessoa.Cpf,
+                Telefone = paciente.Pessoa.Telefone,
+                Email = paciente.Pessoa.Email,
                 TemProblemaMemoria = paciente.TemProblemaMemoria,
                 UsuarioId = paciente.UsuarioId,
                 Tipo = "Paciente",
@@ -69,10 +69,10 @@ namespace ClinicaMaisSaude.Application.Services
             var resposta = pacientes.Select(p => new PacienteResponse
             {
                 Id = p.Id,
-                Nome = p.Pessoa?.Nome,
-                Cpf = p.Pessoa?.Cpf,
-                Telefone = p.Pessoa?.Telefone,
-                Email = p.Pessoa?.Email,
+                Nome = p.Pessoa.Nome,
+                Cpf = p.Pessoa.Cpf,
+                Telefone = p.Pessoa.Telefone,
+                Email = p.Pessoa.Email,
                 TemProblemaMemoria = p.TemProblemaMemoria,
                 UsuarioId = p.UsuarioId,
                 Tipo = "Paciente",
@@ -89,11 +89,11 @@ namespace ClinicaMaisSaude.Application.Services
                 // Filtrar por nome/cpf (identidade a partir da Pessoa) se os filtros foram passados
                 if (!string.IsNullOrWhiteSpace(nome))
                 {
-                    profissionais = profissionais.Where(p => p.Pessoa != null && p.Pessoa.Nome.Contains(nome, StringComparison.OrdinalIgnoreCase));
+                    profissionais = profissionais.Where(p => p.Pessoa.Nome.Contains(nome, StringComparison.OrdinalIgnoreCase));
                 }
                 if (!string.IsNullOrWhiteSpace(cpf))
                 {
-                    profissionais = profissionais.Where(p => p.Pessoa != null && p.Pessoa.Cpf.StartsWith(cpf));
+                    profissionais = profissionais.Where(p => p.Pessoa.Cpf.StartsWith(cpf));
                 }
 
                 foreach (var prof in profissionais)
@@ -101,10 +101,10 @@ namespace ClinicaMaisSaude.Application.Services
                     resposta.Add(new PacienteResponse
                     {
                         Id = prof.Id,
-                        Nome = prof.Pessoa?.Nome,
-                        Cpf = prof.Pessoa?.Cpf,
-                        Telefone = prof.Pessoa?.Telefone ?? "-",
-                        Email = prof.Pessoa?.Email,
+                        Nome = prof.Pessoa.Nome,
+                        Cpf = prof.Pessoa.Cpf,
+                        Telefone = prof.Pessoa.Telefone ?? "-",
+                        Email = prof.Pessoa.Email,
                         UsuarioId = prof.UsuarioId,
                         Tipo = prof.Usuario?.Role.ToString() ?? string.Empty, // o Usuario sempre vem (Include + FK obrigatória)
                         UltimoAcesso = prof.Usuario?.UltimoAcesso,
@@ -126,10 +126,10 @@ namespace ClinicaMaisSaude.Application.Services
             var resposta = items.Select(p => new PacienteResponse
             {
                 Id = p.Id,
-                Nome = p.Pessoa?.Nome,
-                Cpf = p.Pessoa?.Cpf,
-                Telefone = p.Pessoa?.Telefone,
-                Email = p.Pessoa?.Email,
+                Nome = p.Pessoa.Nome,
+                Cpf = p.Pessoa.Cpf,
+                Telefone = p.Pessoa.Telefone,
+                Email = p.Pessoa.Email,
                 TemProblemaMemoria = p.TemProblemaMemoria,
                 UsuarioId = p.UsuarioId,
                 Tipo = "Paciente",
@@ -143,19 +143,19 @@ namespace ClinicaMaisSaude.Application.Services
                 var profissionais = (await _profissionalRepository.ObterTodosAsync()).Where(p => p.EstaAtivo);
 
                 if (!string.IsNullOrWhiteSpace(nome))
-                    profissionais = profissionais.Where(p => p.Pessoa != null && p.Pessoa.Nome.Contains(nome, StringComparison.OrdinalIgnoreCase));
+                    profissionais = profissionais.Where(p => p.Pessoa.Nome.Contains(nome, StringComparison.OrdinalIgnoreCase));
                 if (!string.IsNullOrWhiteSpace(cpf))
-                    profissionais = profissionais.Where(p => p.Pessoa != null && p.Pessoa.Cpf.StartsWith(cpf));
+                    profissionais = profissionais.Where(p => p.Pessoa.Cpf.StartsWith(cpf));
 
                 foreach (var prof in profissionais)
                 {
                     resposta.Add(new PacienteResponse
                     {
                         Id = prof.Id,
-                        Nome = prof.Pessoa?.Nome,
-                        Cpf = prof.Pessoa?.Cpf,
-                        Telefone = prof.Pessoa?.Telefone ?? "-",
-                        Email = prof.Pessoa?.Email,
+                        Nome = prof.Pessoa.Nome,
+                        Cpf = prof.Pessoa.Cpf,
+                        Telefone = prof.Pessoa.Telefone ?? "-",
+                        Email = prof.Pessoa.Email,
                         UsuarioId = prof.UsuarioId,
                         Tipo = prof.Usuario?.Role.ToString() ?? string.Empty, // o Usuario sempre vem (Include + FK obrigatória)
                         UltimoAcesso = prof.Usuario?.UltimoAcesso,
@@ -193,38 +193,35 @@ namespace ClinicaMaisSaude.Application.Services
         public async Task<PacienteResponse> AtualizarAsync(Guid id, PacienteRequest request)
         {
             var paciente = await BuscarPacienteAsync(id);
-            var emailAntigo = paciente.Pessoa?.Email;
+            var emailAntigo = paciente.Pessoa.Email;
 
             // Identidade (Nome/Email/Telefone) é atualizada na Pessoa (fonte única — Thread B);
             // o perfil de paciente só guarda o dado clínico.
-            if (paciente.Pessoa != null)
+            if (!string.IsNullOrWhiteSpace(request.Nome))
+                paciente.Pessoa.AtualizarNome(request.Nome);
+            if (!string.IsNullOrWhiteSpace(request.Email))
             {
-                if (!string.IsNullOrWhiteSpace(request.Nome))
-                    paciente.Pessoa.AtualizarNome(request.Nome);
-                if (!string.IsNullOrWhiteSpace(request.Email))
-                {
-                    var email = request.Email.Trim().ToLowerInvariant();
-                    if (email != paciente.Pessoa.Email && EmailInstitucional.EhInstitucional(email))
-                        throw new BusinessRuleException(EmailInstitucional.ExclusivoDaEquipe);
-                    paciente.Pessoa.AtualizarEmail(email);
-                }
-                if (!string.IsNullOrWhiteSpace(request.Telefone))
-                    paciente.Pessoa.AtualizarTelefone(request.Telefone.Replace("(", "").Replace(")", "").Replace("-", "").Replace(" ", ""));
+                var email = request.Email.Trim().ToLowerInvariant();
+                if (email != paciente.Pessoa.Email && EmailInstitucional.EhInstitucional(email))
+                    throw new BusinessRuleException(EmailInstitucional.ExclusivoDaEquipe);
+                paciente.Pessoa.AtualizarEmail(email);
             }
+            if (!string.IsNullOrWhiteSpace(request.Telefone))
+                paciente.Pessoa.AtualizarTelefone(request.Telefone.Replace("(", "").Replace(")", "").Replace("-", "").Replace(" ", ""));
             paciente.Atualizar(request.TemProblemaMemoria);
 
             await _repository.AtualizarAsync(paciente);
 
-            if (paciente.Pessoa != null && emailAntigo != null && paciente.Pessoa.Email != emailAntigo)
+            if (paciente.Pessoa.Email != emailAntigo)
                 await _avisoConta.AvisarTrocaDeEmailAsync(paciente.Pessoa.Nome, emailAntigo, paciente.Pessoa.Email);
 
             return new PacienteResponse
             {
                 Id = paciente.Id,
-                Nome = paciente.Pessoa?.Nome,
-                Cpf = paciente.Pessoa?.Cpf,
-                Telefone = paciente.Pessoa?.Telefone,
-                Email = paciente.Pessoa?.Email,
+                Nome = paciente.Pessoa.Nome,
+                Cpf = paciente.Pessoa.Cpf,
+                Telefone = paciente.Pessoa.Telefone,
+                Email = paciente.Pessoa.Email,
                 TemProblemaMemoria = paciente.TemProblemaMemoria,
                 UsuarioId = paciente.UsuarioId,
                 FotoBase64 = paciente.Usuario?.FotoBase64
@@ -251,10 +248,10 @@ namespace ClinicaMaisSaude.Application.Services
                 .Select(p => new PacienteResponse
                 {
                     Id = p.Id,
-                    Nome = p.Pessoa?.Nome,
-                    Cpf = p.Pessoa?.Cpf,
-                    Telefone = p.Pessoa?.Telefone,
-                    Email = p.Pessoa?.Email,
+                    Nome = p.Pessoa.Nome,
+                    Cpf = p.Pessoa.Cpf,
+                    Telefone = p.Pessoa.Telefone,
+                    Email = p.Pessoa.Email,
                     UsuarioId = p.UsuarioId,
                     Tipo = "Paciente",
                     FotoBase64 = p.Usuario?.FotoBase64
