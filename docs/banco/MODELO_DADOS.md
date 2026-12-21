@@ -61,7 +61,7 @@ erDiagram
     }
     LoginPortal {
         uniqueidentifier Id PK
-        uniqueidentifier PessoaId FK "null"
+        uniqueidentifier PessoaId FK
         int Role FK
         nvarchar SenhaHash
         datetime2 BloqueadoAte "null"
@@ -70,14 +70,14 @@ erDiagram
     }
     Paciente {
         uniqueidentifier Id PK
-        uniqueidentifier PessoaId FK "null"
+        uniqueidentifier PessoaId FK
         uniqueidentifier UsuarioId FK "null, unique filtrado"
         int Situacao FK
         bit TemProblemaMemoria
     }
     Profissional {
         uniqueidentifier Id PK
-        uniqueidentifier PessoaId FK "null"
+        uniqueidentifier PessoaId FK
         uniqueidentifier UsuarioId FK "unique"
         int Situacao FK
         nvarchar20 Crm "null"
@@ -257,7 +257,7 @@ estrangeira, **UK** = única.
 | Coluna | Tipo | Restrições |
 |--------|------|-----------|
 | `Id` | uniqueidentifier | PK |
-| `PessoaId` | uniqueidentifier | FK → `Pessoa` (Restrict), NULL |
+| `PessoaId` | uniqueidentifier | FK → `Pessoa` (Restrict), NOT NULL |
 | `Role` | int | FK → `RoleUsuarioLookup` (Restrict), NOT NULL |
 | `SenhaHash` | nvarchar(max) | NOT NULL (BCrypt) |
 | `TentativasLogin` | int | trava de *brute-force* |
@@ -269,7 +269,7 @@ estrangeira, **UK** = única.
 | Coluna | Tipo | Restrições |
 |--------|------|-----------|
 | `Id` | uniqueidentifier | PK |
-| `PessoaId` | uniqueidentifier | FK → `Pessoa` (Restrict), NULL |
+| `PessoaId` | uniqueidentifier | FK → `Pessoa` (Restrict), NOT NULL |
 | `UsuarioId` | uniqueidentifier | FK → `LoginPortal` (**Cascade**), NULL, **UK filtrado** (`IS NOT NULL`) |
 | `Situacao` | int | FK → `SituacaoLookup` (Restrict), default 1 (Ativo) |
 | `TemProblemaMemoria` | bit | default 0 — sinal de acessibilidade (read-only ao paciente) |
@@ -280,7 +280,7 @@ estrangeira, **UK** = única.
 | Coluna | Tipo | Restrições |
 |--------|------|-----------|
 | `Id` | uniqueidentifier | PK |
-| `PessoaId` | uniqueidentifier | FK → `Pessoa` (Restrict), NULL |
+| `PessoaId` | uniqueidentifier | FK → `Pessoa` (Restrict), NOT NULL |
 | `UsuarioId` | uniqueidentifier | FK → `LoginPortal` (**Cascade**), NOT NULL, **UK** |
 | `Situacao` | int | FK → `SituacaoLookup` (Restrict), default 1 |
 | `Crm` / `UfCrm` | nvarchar(20) / nvarchar(2) | NULL |

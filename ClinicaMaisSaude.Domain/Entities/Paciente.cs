@@ -18,11 +18,10 @@ namespace ClinicaMaisSaude.Domain.Entities
         // Conta de acesso — opcional (Fase B4). Nulo enquanto o cadastro está em análise (proponente).
         public Guid? UsuarioId { get; private set; }
 
-        // Identidade (Thread B): a Pessoa é a dona de Nome/Cpf/Email/Telefone. O proponente tem
-        // Pessoa (obrigatória) mas ainda não tem conta.
-        public Guid? PessoaId { get; private set; }
-        public virtual Pessoa? Pessoa { get; private set; }
-        public void VincularPessoa(Guid pessoaId) => PessoaId = pessoaId;
+        // Identidade (Thread B): a Pessoa é a dona de Nome/Cpf/Email/Telefone. Obrigatória: o proponente
+        // ainda não tem conta, mas já tem Pessoa.
+        public Guid PessoaId { get; private set; }
+        public virtual Pessoa Pessoa { get; private set; } = null!;
 
         public DateTime DtCriado { get; private set; }
 
@@ -37,10 +36,12 @@ namespace ClinicaMaisSaude.Domain.Entities
 
         protected Paciente() { } // EF Core
 
-        public Paciente(Guid usuarioId, bool temProblemaMemoria = false)
+        /// <summary>Paciente com conta. Recebe o login para herdar a Pessoa dele: as duas ligações não divergem.</summary>
+        public Paciente(Usuario usuario, bool temProblemaMemoria = false)
         {
             Id = SequentialGuid.Next();
-            UsuarioId = usuarioId;
+            UsuarioId = usuario.Id;
+            PessoaId = usuario.PessoaId;
             Situacao = Situacao.Ativo;
             TemProblemaMemoria = temProblemaMemoria;
             DtCriado = Relogio.Agora;
@@ -67,9 +68,12 @@ namespace ClinicaMaisSaude.Domain.Entities
         /// Ativa o proponente aprovado ao concluir o 1º acesso: vincula a conta recém-criada e
         /// passa a situação para Ativo. Só faz sentido para quem estava EmAnalise.
         /// </summary>
-        public void AtivarComConta(Guid usuarioId)
+        public void AtivarComConta(Usuario usuario)
         {
-            UsuarioId = usuarioId;
+            if (usuario.PessoaId != PessoaId)
+                throw new InvalidOperationException("A conta pertence a outra pessoa.");
+
+            UsuarioId = usuario.Id;
             Situacao = Situacao.Ativo;
         }
 

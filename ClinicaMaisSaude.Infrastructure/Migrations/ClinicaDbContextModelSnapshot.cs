@@ -17,7 +17,7 @@ namespace ClinicaMaisSaude.Infrastructure.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.5")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -512,7 +512,7 @@ namespace ClinicaMaisSaude.Infrastructure.Migrations
                         .HasColumnType("datetime2")
                         .HasColumnName("Dt_Criado");
 
-                    b.Property<Guid?>("PessoaId")
+                    b.Property<Guid>("PessoaId")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<int>("Situacao")
@@ -641,7 +641,7 @@ namespace ClinicaMaisSaude.Infrastructure.Migrations
                     b.Property<DateTime>("InicioPlantoes")
                         .HasColumnType("date");
 
-                    b.Property<Guid?>("PessoaId")
+                    b.Property<Guid>("PessoaId")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<int>("Situacao")
@@ -1295,7 +1295,7 @@ namespace ClinicaMaisSaude.Infrastructure.Migrations
                         .HasColumnType("datetime2")
                         .HasColumnName("Dt_Criado");
 
-                    b.Property<Guid?>("PessoaId")
+                    b.Property<Guid>("PessoaId")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<int>("Role")
@@ -1479,7 +1479,8 @@ namespace ClinicaMaisSaude.Infrastructure.Migrations
                     b.HasOne("ClinicaMaisSaude.Domain.Entities.Pessoa", "Pessoa")
                         .WithMany()
                         .HasForeignKey("PessoaId")
-                        .OnDelete(DeleteBehavior.Restrict);
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
 
                     b.HasOne("ClinicaMaisSaude.Domain.Entities.SituacaoLookup", null)
                         .WithMany()
@@ -1519,7 +1520,8 @@ namespace ClinicaMaisSaude.Infrastructure.Migrations
                     b.HasOne("ClinicaMaisSaude.Domain.Entities.Pessoa", "Pessoa")
                         .WithMany()
                         .HasForeignKey("PessoaId")
-                        .OnDelete(DeleteBehavior.Restrict);
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
 
                     b.HasOne("ClinicaMaisSaude.Domain.Entities.SituacaoLookup", null)
                         .WithMany()
@@ -1660,7 +1662,8 @@ namespace ClinicaMaisSaude.Infrastructure.Migrations
                     b.HasOne("ClinicaMaisSaude.Domain.Entities.Pessoa", "Pessoa")
                         .WithMany()
                         .HasForeignKey("PessoaId")
-                        .OnDelete(DeleteBehavior.Restrict);
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
 
                     b.HasOne("ClinicaMaisSaude.Domain.Entities.RoleUsuarioLookup", null)
                         .WithMany()

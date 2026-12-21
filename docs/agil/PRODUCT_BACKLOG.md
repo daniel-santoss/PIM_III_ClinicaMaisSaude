@@ -48,7 +48,8 @@ garante é o código. Caminhos possíveis:
   `UsuarioId` de paciente e profissional. Custo alto (~70 pontos do código: token, checagem de dono, notificações).
 - **Pragmático:** sai só o `PessoaId` do profissional (que sempre tem login); o paciente mantém as duas ligações
   (necessárias pelo auto-cadastro) com uma regra de consistência; `PessoaId` vira obrigatório onde cabe.
-  Custo médio-baixo.
+  Custo médio-baixo. **Feito em parte (ADR 0016):** `PessoaId` é obrigatório nas três tabelas, e o perfil
+  herda a Pessoa do login. Falta tirar a ligação repetida.
 
 **Nota (E1-09):** desenho decidido — como hoje só existe **uma** permissão extra, ela vira um campo
 `GerenciaPacientes` (sim/não) no `LoginPortal`, marcado pelo administrador na edição da enfermeira (as atuais

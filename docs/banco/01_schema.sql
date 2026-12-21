@@ -110,7 +110,7 @@ GO
 
 CREATE TABLE LoginPortal (
     Id              UNIQUEIDENTIFIER NOT NULL CONSTRAINT PK_LoginPortal PRIMARY KEY,
-    PessoaId        UNIQUEIDENTIFIER NULL,
+    PessoaId        UNIQUEIDENTIFIER NOT NULL,
     Role            INT              NOT NULL,
     SenhaHash       NVARCHAR(MAX)    NOT NULL,
     TentativasLogin INT              NOT NULL,
@@ -140,7 +140,7 @@ GO
 
 CREATE TABLE Pacientes (
     Id                 UNIQUEIDENTIFIER NOT NULL CONSTRAINT PK_Pacientes PRIMARY KEY,
-    PessoaId           UNIQUEIDENTIFIER NULL,
+    PessoaId           UNIQUEIDENTIFIER NOT NULL,
     UsuarioId          UNIQUEIDENTIFIER NULL,
     Situacao           INT              NOT NULL CONSTRAINT DF_Pacientes_Situacao DEFAULT 1,
     TemProblemaMemoria BIT              NOT NULL CONSTRAINT DF_Pacientes_TemProblemaMemoria DEFAULT 0,
@@ -159,7 +159,7 @@ GO
 
 CREATE TABLE Profissionais (
     Id              UNIQUEIDENTIFIER NOT NULL CONSTRAINT PK_Profissionais PRIMARY KEY,
-    PessoaId        UNIQUEIDENTIFIER NULL,
+    PessoaId        UNIQUEIDENTIFIER NOT NULL,
     UsuarioId       UNIQUEIDENTIFIER NOT NULL,
     Situacao        INT              NOT NULL CONSTRAINT DF_Profissionais_Situacao DEFAULT 1,
     Crm             NVARCHAR(20)     NULL,

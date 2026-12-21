@@ -61,7 +61,8 @@ Opção 2, em três etapas.
   as anotações não voltarem a mentir, atribuir nulo a campo não anulável (CS8600, CS8601, CS8603,
   CS8618, CS8625) é erro de compilação no Application e no Infrastructure.
 - O `tsc` apontou 16 pontos no web e no mobile que quebrariam com esses nulos (ex.: `p.nome.charAt(0)`);
-  todos tratados.
+  todos tratados. Atualização: o vínculo com a Pessoa virou obrigatório no ADR 0016, e parte desses
+  tratamentos deixou de ser necessária.
 
 ## Consequências
 - O Swagger descreve o corpo das 81 ações (80 schemas).

@@ -239,11 +239,11 @@ namespace ClinicaMaisSaude.Infrastructure.Services
             var pessoaIds = solicitacoes.Select(s => s.PessoaId).Distinct().ToList();
             var problemaMemoriaPorPessoa = await _context.Pacientes
                 .AsNoTracking()
-                .Where(p => p.PessoaId != null && pessoaIds.Contains(p.PessoaId.Value))
-                .ToDictionaryAsync(p => p.PessoaId!.Value, p => p.TemProblemaMemoria);
+                .Where(p => pessoaIds.Contains(p.PessoaId))
+                .ToDictionaryAsync(p => p.PessoaId, p => p.TemProblemaMemoria);
             var pessoasComConta = (await _context.Usuarios.AsNoTracking()
-                .Where(u => u.PessoaId != null && pessoaIds.Contains(u.PessoaId.Value))
-                .Select(u => u.PessoaId!.Value)
+                .Where(u => pessoaIds.Contains(u.PessoaId))
+                .Select(u => u.PessoaId)
                 .ToListAsync()).ToHashSet();
             var ultimaSolicitacaoPorPessoa = await _context.SolicitacoesCadastro.AsNoTracking()
                 .Where(s => pessoaIds.Contains(s.PessoaId))
