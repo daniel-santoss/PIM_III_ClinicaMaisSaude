@@ -46,7 +46,7 @@ export default function ViolacoesList({ buscaInicial = "", onLimparBusca }: { bu
       }
     };
     fetchViolacoes();
-  }, []);
+  }, [toast]);
 
   const removerPenalidade = async (pacienteId: string) => {
     setRemovendoPenalidade(prev => ({ ...prev, [pacienteId]: true }));
