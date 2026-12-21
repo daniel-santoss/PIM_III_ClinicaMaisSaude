@@ -89,6 +89,14 @@ namespace ClinicaMaisSaude.Infrastructure.Tests.Agendamentos
                 throw new InvalidOperationException($"Cadastro de teste falhou: {resultado.Mensagem}");
         }
 
+        /// <summary>Cadastra mais um paciente e devolve o id dele (para disputar horário com o primeiro).</summary>
+        public async Task<Guid> OutroPacienteAsync()
+        {
+            await Cadastrar("Carlos Paciente", "carlos.paciente@gmail.com", 4, PerfisUsuario.Paciente);
+            using var db = Banco.NovoContexto();
+            return db.Pacientes.Single(p => p.Id != PacienteId).Id;
+        }
+
         // Os três serviços montados como no Program.cs, cada chamada com um DbContext novo.
         public IAgendamentoService Agendamentos() => Montar().Agendamentos;
         public ICicloAgendamentoService Ciclo() => Montar().Ciclo;

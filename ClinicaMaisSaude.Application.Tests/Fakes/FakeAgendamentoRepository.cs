@@ -51,6 +51,7 @@ namespace ClinicaMaisSaude.Application.Tests.Fakes
 
         // --- Não usados por estes testes ---
         public Task AdicionarAsync(Agendamento agendamento) => throw new NotImplementedException();
+        public Task TravarAgendaDoDiaAsync(DateTime dia) => throw new NotImplementedException();
         public Task AtualizarAsync(Agendamento agendamento) => throw new NotImplementedException();
         public Task<Agendamento?> ObterPorIdAsync(Guid id) => throw new NotImplementedException();
         public Task<IEnumerable<Agendamento>> ObterTodosAsync() => throw new NotImplementedException();
