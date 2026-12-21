@@ -222,7 +222,7 @@ Se esses conceitos são novos, esta é uma ordem razoável para estudar (do mais
 ---
 
 ## 🧪 Suíte de Homologação (E2E)
-Além dos testes unitários (xUnit, executados no CI a cada push), o projeto conta com um script de **validações automáticas de ponta a ponta** — fluxos normais e tentativas de uso incorreto — contra a API em execução, exibindo um relatório no terminal.
+Além dos testes unitários (xUnit, executados no CI a cada push), o projeto conta com um script de **validações automáticas de ponta a ponta** — fluxos normais e tentativas de uso incorreto — contra a API em execução, exibindo um relatório no terminal. Qualquer falha reprova (código de saída 1); o que depende da IA ou da hora do dia aparece como PULADO. A CI também roda esse script, num banco descartável.
 
 ```bash
 homologar.bat
