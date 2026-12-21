@@ -21,3 +21,4 @@ O objetivo é guardar o "porquê", que o código sozinho não conta.
 | [0011](0011-divisao-do-agendamento-service.md) | Divisão do AgendamentoService guiada por testes de caracterização | Aceito |
 | [0012](0012-front-testes-permissoes-cliente-api.md) | Front: testes, permissões num módulo, cliente de API único e error boundary | Aceito |
 | [0013](0013-contrato-tipado-entre-api-e-fronts.md) | Contrato tipado entre a API e os fronts | Aceito |
+| [0014](0014-manter-guid-sequencial-como-chave.md) | Manter o GUID sequencial como chave, sem trocar por bigint | Aceito |
