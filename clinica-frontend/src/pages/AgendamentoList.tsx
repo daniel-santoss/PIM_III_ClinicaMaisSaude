@@ -598,7 +598,7 @@ export default function AgendamentoList({ agendamentoDestaque }: { agendamentoDe
                   {pacienteDetalhesModal.fotoBase64 ? (
                     <img src={pacienteDetalhesModal.fotoBase64} alt="avatar" className="w-full h-full object-cover" />
                   ) : (
-                    (pacienteDetalhesModal.nome ?? "?").charAt(0).toUpperCase()
+                    pacienteDetalhesModal.nome.charAt(0).toUpperCase()
                   )}
                 </div>
                 <div>

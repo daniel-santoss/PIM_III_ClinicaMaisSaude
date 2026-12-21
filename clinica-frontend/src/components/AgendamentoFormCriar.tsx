@@ -369,7 +369,7 @@ export default function AgendamentoFormCriar({
                       className="p-4 hover:bg-brand-50 cursor-pointer border-b border-line last:border-0 transition-colors flex flex-col gap-1"
                       onClick={() => {
                         setPacienteSelecionado(p.id);
-                        setBuscaPaciente(p.nome ?? "");
+                        setBuscaPaciente(p.nome);
                         setMostrarListaPacientes(false);
                       }}
                     >
