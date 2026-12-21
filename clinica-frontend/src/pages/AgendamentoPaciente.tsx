@@ -1,4 +1,8 @@
-import { API_URL, ADMIN_EMAIL, MAX_PROMPT_LENGTH, CLINIC_PHONE } from "../constants/api";
+import { api, mensagemDeErro } from "../lib/api";
+import type {
+  AgendamentoRequest, AgendamentoResponse, AgendamentoResponsePagedResult, EspecialidadeResponse, SugestaoTriagemResponse,
+} from "../lib/api-contrato";
+import { ADMIN_EMAIL, MAX_PROMPT_LENGTH, CLINIC_PHONE } from "../constants/api";
 import { useEffect, useState } from "react";
 
 import { ESPECIALIDADES } from "../constants/especialidades";
@@ -33,11 +37,11 @@ export default function AgendamentoPaciente({
 
   // Estados do Agendamento
   const [sintomas, setSintomas] = useState("");
-  const [sugestaoIA, setSugestaoIA] = useState<any>(null);
+  const [sugestaoIA, setSugestaoIA] = useState<SugestaoTriagemResponse | null>(null);
   const [analisandoIA, setAnalisandoIA] = useState(false);
   const [modoIA, setModoIA] = useState(false);
   const [modalMensagem, setModalMensagem] = useState<string | null>(null);
-  const [modalCrise, setModalCrise] = useState<{ mensagem: string; sugestao: any } | null>(null);
+  const [modalCrise, setModalCrise] = useState<{ mensagem: string; sugestao: SugestaoTriagemResponse } | null>(null);
 
   useScrollBlock(!!(modalMensagem || modalCrise || analisandoIA));
 
@@ -45,7 +49,7 @@ export default function AgendamentoPaciente({
   const [tipoConsulta, setTipoConsulta] = useState<number>(TC.consultaMedica);
   const [especialidade, setEspecialidade] = useState("");
   const [buscaEspecialidade, setBuscaEspecialidade] = useState("");
-  const [listaEspecialidades, setListaEspecialidades] = useState<{id: number, nome: string}[]>([]);
+  const [listaEspecialidades, setListaEspecialidades] = useState<EspecialidadeResponse[]>([]);
   const [especialidadesDisponiveis, setEspecialidadesDisponiveis] = useState<number[]>([]);
 
   const [dataSelecionada, setDataSelecionada] = useState("");
@@ -54,10 +58,9 @@ export default function AgendamentoPaciente({
   const [carregandoHorarios, setCarregandoHorarios] = useState(false);
 
   const [origemId, setOrigemId] = useState("");
-  const [agendamentosAnteriores, setAgendamentosAnteriores] = useState<any[]>([]);
+  const [agendamentosAnteriores, setAgendamentosAnteriores] = useState<AgendamentoResponse[]>([]);
 
   const pacienteId = localStorage.getItem("pacienteId");
-  const token = localStorage.getItem("authToken");
 
   const analisarSintomas = async () => {
     if (!sintomas.trim()) return;
@@ -65,42 +68,26 @@ export default function AgendamentoPaciente({
     setSugestaoIA(null);
 
     try {
-      const response = await fetch(`${API_URL}/api/Consultas/sugerir-tipo`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`
-        },
-        body: JSON.stringify({ sintomas })
-      });
-
-      if (response.ok) {
-        const dados = await response.json();
-        if (dados.justificativa?.includes("Detectamos uma tentativa deliberada")) {
-          window.dispatchEvent(new CustomEvent("segurancaViolada"));
-          return;
-        }
-        // Crise emocional: acolhe e pergunta se deseja agendar Psiquiatria (não preenche sozinho).
-        if (dados.crise) {
-          setModalCrise({ mensagem: dados.mensagem, sugestao: dados });
-          return;
-        }
-        setSugestaoIA(dados);
-      } else {
-        const raw = await response.text();
-        let erroMsg = raw;
-        try { const j = JSON.parse(raw); erroMsg = j.message || j.detail || j.title || raw; } catch { /* corpo não-JSON: usa texto puro */ }
-        setModalMensagem(erroMsg);
+      const dados = await api.post<SugestaoTriagemResponse>("/api/Consultas/sugerir-tipo", { sintomas });
+      if (dados.justificativa?.includes("Detectamos uma tentativa deliberada")) {
+        window.dispatchEvent(new CustomEvent("segurancaViolada"));
+        return;
       }
-    } catch (e) {
-      setModalMensagem("Falha de conexão com a Inteligência Artificial.");
+      // Crise emocional: acolhe e pergunta se deseja agendar Psiquiatria (não preenche sozinho).
+      if (dados.crise) {
+        setModalCrise({ mensagem: dados.mensagem ?? "", sugestao: dados });
+        return;
+      }
+      setSugestaoIA(dados);
+    } catch (erro) {
+      setModalMensagem(mensagemDeErro(erro, "Falha de conexão com a Inteligência Artificial."));
     } finally {
       setAnalisandoIA(false);
     }
   };
 
   // Converte a sugestão da IA (textos) para os Enums do front e avança para a seleção de Data/Hora.
-  const aplicarSugestao = (s: any) => {
+  const aplicarSugestao = (s: SugestaoTriagemResponse) => {
     let profInt: number = TP.medico;
     if (s.tipoProfissional === "Enfermeira") profInt = TP.enfermeira;
 
@@ -112,7 +99,7 @@ export default function AgendamentoPaciente({
 
     setTipoProfissional(profInt);
     setTipoConsulta(consInt);
-    setEspecialidade(s.especialidade);
+    setEspecialidade(s.especialidade ?? "");
     setPasso(3); // Pula direto para a seleção de Data/Hora
   };
 
@@ -130,21 +117,11 @@ export default function AgendamentoPaciente({
   }, [dadosPrePreenchidos]);
 
   useEffect(() => {
-    fetch(`${API_URL}/api/Especialidades/lista`, { headers: { Authorization: `Bearer ${token}` } })
-      .then(r => r.ok ? r.json() : [])
-      .then(setListaEspecialidades)
-      .catch(() => {});
-
-    fetch(`${API_URL}/api/Especialidades/disponiveis`, { headers: { Authorization: `Bearer ${token}` } })
-      .then(r => r.ok ? r.json() : [])
-      .then(setEspecialidadesDisponiveis)
-      .catch(() => {});
-
-    fetch(`${API_URL}/api/Agendamentos`, { headers: { Authorization: `Bearer ${token}` } })
-      .then(r => r.ok ? r.json() : { items: [] })
-      .then(data => setAgendamentosAnteriores(data.items ?? data))
-      .catch(() => {});
-  }, [token]);
+    const avisar = (erro: unknown) => setErro(mensagemDeErro(erro, "Erro ao carregar os dados do agendamento."));
+    api.get<EspecialidadeResponse[]>("/api/Especialidades/lista").then(setListaEspecialidades).catch(avisar);
+    api.get<number[]>("/api/Especialidades/disponiveis").then(setEspecialidadesDisponiveis).catch(avisar);
+    api.get<AgendamentoResponsePagedResult>("/api/Agendamentos").then(p => setAgendamentosAnteriores(p.items)).catch(avisar);
+  }, []);
 
   // Buscar horários
   useEffect(() => {
@@ -161,18 +138,15 @@ export default function AgendamentoPaciente({
            queryParams += `&origemId=${origemId}`;
         }
         
-        const res = await fetch(`${API_URL}/api/Agendamentos/horarios-disponiveis${queryParams}`, {
-          headers: { Authorization: `Bearer ${token}` }
-        });
-        if (res.ok) setHorariosDisponiveis(await res.json());
-      } catch (e) {
-        console.error(e);
+        setHorariosDisponiveis(await api.get<string[]>(`/api/Agendamentos/horarios-disponiveis${queryParams}`));
+      } catch (erro) {
+        setErro(mensagemDeErro(erro, "Erro ao carregar horários."));
       } finally {
         setCarregandoHorarios(false);
       }
     };
     fetchHorarios();
-  }, [dataSelecionada, tipoConsulta, especialidade, origemId, listaEspecialidades, token]);
+  }, [dataSelecionada, tipoConsulta, especialidade, origemId, listaEspecialidades]);
 
   const finalizarAgendamento = async () => {
     setCarregando(true);
@@ -184,40 +158,29 @@ export default function AgendamentoPaciente({
         if (esp) espId = esp.id;
       }
 
-      const response = await fetch(`${API_URL}/api/Agendamentos`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "Authorization": `Bearer ${token}` },
-        body: JSON.stringify({
-          pacienteId,
-          dataHoraConsulta: `${dataSelecionada}T${horarioSelecionado}:00`,
-          tipoProfissional: tipoProfissional ?? TP.medico,
-          tipoConsulta,
-          agendamentoOrigemId: origemId || null,
-          especialidadeId: espId,
-          observacao: sintomas // Usando sintomas como observação
-        })
-      });
-
-      if (!response.ok) {
-        const raw = await response.text();
-        let msg = raw;
-        try { const j = JSON.parse(raw); msg = j.message || j.detail || j.title || raw; } catch { /* corpo não-JSON: usa texto puro */ }
-        throw new Error(msg);
-      }
+      const pedido: AgendamentoRequest = {
+        pacienteId: pacienteId ?? undefined,
+        dataHoraConsulta: `${dataSelecionada}T${horarioSelecionado}:00`,
+        tipoProfissional: tipoProfissional ?? TP.medico,
+        tipoConsulta,
+        agendamentoOrigemId: origemId || null,
+        especialidadeId: espId,
+      };
       // O backend já delega e retorna o profissional responsável (nome + foto).
-      const dados = await response.json().catch(() => null);
-      if (dados?.nomeProfissional && dados.nomeProfissional !== "N/A") {
+      const dados = await api.post<AgendamentoResponse>("/api/Agendamentos", pedido);
+      if (dados.nomeProfissional && dados.nomeProfissional !== "N/A") {
         setProfConfirmado({ nome: dados.nomeProfissional, foto: dados.profissionalFotoBase64 ?? null });
       }
       setSucesso(true);
       onLimparPrePreenchidos?.();
       // Sem auto-redirect: a tela de sucesso permanece até o usuário escolher
       // "Novo agendamento" ou "Meus agendamentos".
-    } catch (err: any) {
-      if (err.message.includes("60 dias") || err.message.includes("recente") || err.message.includes("Recente")) {
-        setModalMensagem(err.message);
+    } catch (erro) {
+      const mensagem = mensagemDeErro(erro);
+      if (mensagem.includes("60 dias") || mensagem.includes("recente") || mensagem.includes("Recente")) {
+        setModalMensagem(mensagem);
       } else {
-        setErro(err.message);
+        setErro(mensagem);
       }
     } finally {
       setCarregando(false);

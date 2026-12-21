@@ -1,8 +1,12 @@
-import { API_URL, MAX_PROMPT_LENGTH } from "../constants/api";
+import { MAX_PROMPT_LENGTH } from "../constants/api";
 import { useEffect, useState } from "react";
 import { mascaraCpf } from "../utils/validators";
 import { obterMinDate, getRealDate } from "../utils/dates";
-import type { PacienteResponse } from "../lib/api-contrato";
+import { api, mensagemDeErro } from "../lib/api";
+import type {
+  AgendamentoRequest, AgendamentoResponse, AgendamentoResponsePagedResult, EspecialidadeResponse,
+  PacienteResponse, PacienteResponsePagedResult, SugestaoTriagemResponse,
+} from "../lib/api-contrato";
 import { X, Lightbulb, AlertTriangle, Search } from 'lucide-react';
 import { useScrollBlock } from "../hooks/useScrollBlock";
 import { useToast } from "../hooks/useToast";
@@ -10,7 +14,6 @@ import { perfis } from "../constants/perfis";
 import { statusAgendamento } from "../constants/status";
 import { MapNomesTipoConsulta } from "../constants/statusMap";
 import { tipoConsultaCod as TC, tipoProfissionalCod as TP } from "../constants/codigos";
-import { storageKeys } from "../constants/storage";
 import ModalPortal from "./ui/ModalPortal";
 import { termoDeBusca } from "../utils/busca";
 
@@ -46,13 +49,13 @@ export default function AgendamentoFormCriar({
   const [tipoConsulta, setTipoConsulta] = useState<number>(dadosRetorno ? TC.retorno : TC.triagem);
   const [origemId, setOrigemId] = useState(dadosRetorno?.origemId || "");
   const [especialidadeId, setEspecialidadeId] = useState<number | null>(null);
-  const [listaEspecialidades, setListaEspecialidades] = useState<{id: number, nome: string}[]>([]);
+  const [listaEspecialidades, setListaEspecialidades] = useState<EspecialidadeResponse[]>([]);
   const [especialidadesDisponiveis, setEspecialidadesDisponiveis] = useState<number[]>([]);
   const [sintomas, setSintomas] = useState("");
-  const [sugestaoIA, setSugestaoIA] = useState<any>(null);
+  const [sugestaoIA, setSugestaoIA] = useState<SugestaoTriagemResponse | null>(null);
   const [carregandoIA, setCarregandoIA] = useState(false);
   const [criando, setCriando] = useState(false);
-  const [agendamentos, setAgendamentos] = useState<any[]>([]);
+  const [agendamentos, setAgendamentos] = useState<AgendamentoResponse[]>([]);
 
   useEffect(() => {
     if (dadosRetorno) return;
@@ -64,18 +67,15 @@ export default function AgendamentoFormCriar({
 
   useEffect(() => {
     if (tipoProfissional === TP.medico && listaEspecialidades.length === 0) {
-      const token = localStorage.getItem(storageKeys.authToken);
-      fetch(`${API_URL}/api/Especialidades/lista`, { headers: { Authorization: `Bearer ${token}` } })
-        .then(r => r.ok ? r.json() : [])
+      api.get<EspecialidadeResponse[]>("/api/Especialidades/lista")
         .then(setListaEspecialidades)
-        .catch(() => {});
+        .catch(erro => toast.error(mensagemDeErro(erro, "Erro ao carregar as especialidades.")));
 
-      fetch(`${API_URL}/api/Especialidades/disponiveis`, { headers: { Authorization: `Bearer ${token}` } })
-        .then(r => r.ok ? r.json() : [])
+      api.get<number[]>("/api/Especialidades/disponiveis")
         .then(setEspecialidadesDisponiveis)
-        .catch(() => {});
+        .catch(() => { /* só marca quais têm médico; a API confere de novo ao agendar */ });
     }
-  }, [tipoProfissional]);
+  }, [tipoProfissional, listaEspecialidades.length, toast]);
 
   useEffect(() => {
     const fetchHorarios = async () => {
@@ -86,7 +86,6 @@ export default function AgendamentoFormCriar({
       }
       setCarregandoHorarios(true);
       try {
-        const token = localStorage.getItem(storageKeys.authToken);
         let queryParams = `?data=${dataSelecionada}&tipoConsulta=${tipoConsulta}`;
         if (tipoConsulta === TC.consultaMedica && especialidadeId != null) {
           queryParams += `&especialidadeId=${especialidadeId}`;
@@ -94,38 +93,29 @@ export default function AgendamentoFormCriar({
           queryParams += `&origemId=${origemId}`;
         }
 
-        const res = await fetch(`${API_URL}/api/Agendamentos/horarios-disponiveis${queryParams}`, {
-          headers: { Authorization: `Bearer ${token}` }
-        });
-        if (res.ok) {
-          setHorariosDisponiveis(await res.json());
-        }
-      } catch (e) {
-        console.error("Erro ao carregar horários", e);
+        setHorariosDisponiveis(await api.get<string[]>(`/api/Agendamentos/horarios-disponiveis${queryParams}`));
+      } catch (erro) {
+        toast.error(mensagemDeErro(erro, "Erro ao carregar horários."));
       } finally {
         setCarregandoHorarios(false);
       }
     };
     fetchHorarios();
-  }, [dataSelecionada, tipoConsulta, especialidadeId, origemId]);
+  }, [dataSelecionada, tipoConsulta, especialidadeId, origemId, toast]);
 
   // Buscar agendamentos pendentes de retorno do paciente selecionado
   useEffect(() => {
     if (!pacienteSelecionado || tipoConsulta !== TC.retorno) return;
     const fetchRetornos = async () => {
       try {
-        const token = localStorage.getItem(storageKeys.authToken);
-        const res = await fetch(`${API_URL}/api/Agendamentos?pacienteId=${pacienteSelecionado}&status=${statusAgendamento.aguardandoRetorno}`, {
-          headers: { Authorization: `Bearer ${token}` }
-        });
-        if (res.ok) {
-          const data = await res.json();
-          setAgendamentos(data.items || data);
-        }
-      } catch { /* silencioso */ }
+        const pagina = await api.get<AgendamentoResponsePagedResult>(`/api/Agendamentos?pacienteId=${pacienteSelecionado}&status=${statusAgendamento.aguardandoRetorno}`);
+        setAgendamentos(pagina.items);
+      } catch (erro) {
+        toast.error(mensagemDeErro(erro, "Erro ao buscar as consultas que aguardam retorno."));
+      }
     };
     fetchRetornos();
-  }, [pacienteSelecionado, tipoConsulta]);
+  }, [pacienteSelecionado, tipoConsulta, toast]);
 
   const buscarPacientesAPI = async () => {
     // Só a partir do 3º caractere; dígitos buscam por CPF (prefixo), letras por nome.
@@ -134,21 +124,12 @@ export default function AgendamentoFormCriar({
     setBuscandoPacientes(true);
     setMostrarListaPacientes(false);
     try {
-      const token = localStorage.getItem(storageKeys.authToken);
-      const response = await fetch(`${API_URL}/api/Pacientes?${termo.tipo}=${encodeURIComponent(termo.termo)}&pageSize=10`, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
-      if (response.ok) {
-        const data = await response.json();
-        const pacs = data.items || data;
-        setPacientesLista(pacs.filter((p: any) => p.tipo === perfis.paciente && !p.isBanidoPermanente));
-        setTotalPacientesBusca(data.totalCount || pacs.length);
-        setMostrarListaPacientes(true);
-      } else {
-        toast.error("Erro ao buscar pacientes.");
-      }
-    } catch {
-      toast.error("Falha na comunicação com o servidor.");
+      const pagina = await api.get<PacienteResponsePagedResult>(`/api/Pacientes?${termo.tipo}=${encodeURIComponent(termo.termo)}&pageSize=10`);
+      setPacientesLista(pagina.items.filter(p => p.tipo === perfis.paciente && !p.isBanidoPermanente));
+      setTotalPacientesBusca(pagina.totalCount);
+      setMostrarListaPacientes(true);
+    } catch (erro) {
+      toast.error(mensagemDeErro(erro, "Erro ao buscar pacientes."));
     } finally {
       setBuscandoPacientes(false);
     }
@@ -173,29 +154,20 @@ export default function AgendamentoFormCriar({
     setCriando(true);
 
     try {
-      const token = localStorage.getItem(storageKeys.authToken);
-      const response = await fetch(`${API_URL}/api/Agendamentos`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "Authorization": `Bearer ${token}` },
-        body: JSON.stringify({
-          pacienteId: pacienteSelecionado,
-          dataHoraConsulta: dataHoraUnida,
-          tipoProfissional: tipoProfissional,
-          tipoConsulta: tipoConsulta,
-          agendamentoOrigemId: origemId || null,
-          especialidadeId: tipoProfissional === TP.medico ? especialidadeId : null
-        })
-      });
+      const pedido: AgendamentoRequest = {
+        pacienteId: pacienteSelecionado,
+        dataHoraConsulta: dataHoraUnida,
+        tipoProfissional,
+        tipoConsulta,
+        agendamentoOrigemId: origemId || null,
+        especialidadeId: tipoProfissional === TP.medico ? especialidadeId : null,
+      };
+      await api.post("/api/Agendamentos", pedido);
 
-      if (!response.ok) {
-        toast.error(await response.text());
-        return;
-      }
-      
       toast.success("Consulta agendada com sucesso!");
       onCriado();
-    } catch (err) {
-      toast.error("Falha de conexão ao criar agendamento.");
+    } catch (erro) {
+      toast.error(mensagemDeErro(erro, "Erro ao criar agendamento."));
     } finally {
       setCriando(false);
     }
@@ -271,39 +243,31 @@ export default function AgendamentoFormCriar({
                   onClick={async () => {
                     setCarregandoIA(true); setSugestaoIA(null);
                     try {
-                      const token = localStorage.getItem(storageKeys.authToken);
-                      const res = await fetch(`${API_URL}/api/Consultas/sugerir-tipo`, {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-                        body: JSON.stringify({ sintomas })
-                      });
-                      if (res.ok) {
-                        const dados = await res.json();
-                        if (dados.justificativa?.includes("Detectamos uma tentativa deliberada")) {
-                          window.dispatchEvent(new CustomEvent("segurancaViolada"));
-                          return;
-                        }
-                        // Crise emocional: orienta o atendente e ajusta a justificativa (não vaza o marcador cru).
-                        if (dados.crise) {
-                          toast.warning("Sinais de crise emocional. Sugerido Psiquiatria — oriente o paciente ao CVV (188).");
-                          dados.justificativa = "Sinais de crise emocional identificados. Sugerido acompanhamento em Psiquiatria; oriente o paciente ao CVV (188).";
-                        }
-                        setSugestaoIA(dados);
-                        // Auto-preencher
-                        if (dados.tipoProfissional === perfis.medico) { setTipoProfissional(TP.medico); }
-                        else { setTipoProfissional(TP.enfermeira); }
-                        if (dados.tipoConsulta === "Triagem") setTipoConsulta(TC.triagem);
-                        else if (dados.tipoConsulta === "Exame") setTipoConsulta(TC.exame);
-                        else if (dados.tipoConsulta === "Vacina") setTipoConsulta(TC.vacina);
-                        else if (dados.tipoConsulta === "Consulta Médica") setTipoConsulta(TC.consultaMedica);
-                        else if (dados.tipoConsulta === "Retorno") setTipoConsulta(TC.retorno);
-                        // Auto-preencher especialidade
-                        if (dados.especialidade && listaEspecialidades.length > 0) {
-                          const match = listaEspecialidades.find(e => e.nome === dados.especialidade);
-                          if (match) setEspecialidadeId(match.id);
-                        }
-                      } else { toast.error(await res.text()); }
-                    } catch { toast.error("Falha ao consultar IA."); }
+                      const dados = await api.post<SugestaoTriagemResponse>("/api/Consultas/sugerir-tipo", { sintomas });
+                      if (dados.justificativa?.includes("Detectamos uma tentativa deliberada")) {
+                        window.dispatchEvent(new CustomEvent("segurancaViolada"));
+                        return;
+                      }
+                      // Crise emocional: orienta o atendente e ajusta a justificativa (não vaza o marcador cru).
+                      if (dados.crise) {
+                        toast.warning("Sinais de crise emocional. Sugerido Psiquiatria — oriente o paciente ao CVV (188).");
+                        dados.justificativa = "Sinais de crise emocional identificados. Sugerido acompanhamento em Psiquiatria; oriente o paciente ao CVV (188).";
+                      }
+                      setSugestaoIA(dados);
+                      // Auto-preencher
+                      if (dados.tipoProfissional === perfis.medico) { setTipoProfissional(TP.medico); }
+                      else { setTipoProfissional(TP.enfermeira); }
+                      if (dados.tipoConsulta === "Triagem") setTipoConsulta(TC.triagem);
+                      else if (dados.tipoConsulta === "Exame") setTipoConsulta(TC.exame);
+                      else if (dados.tipoConsulta === "Vacina") setTipoConsulta(TC.vacina);
+                      else if (dados.tipoConsulta === "Consulta Médica") setTipoConsulta(TC.consultaMedica);
+                      else if (dados.tipoConsulta === "Retorno") setTipoConsulta(TC.retorno);
+                      // Auto-preencher especialidade
+                      if (dados.especialidade && listaEspecialidades.length > 0) {
+                        const match = listaEspecialidades.find(e => e.nome === dados.especialidade);
+                        if (match) setEspecialidadeId(match.id);
+                      }
+                    } catch (erro) { toast.error(mensagemDeErro(erro, "Falha ao consultar IA.")); }
                     finally { setCarregandoIA(false); }
                   }}
                   className="px-5 py-2.5 bg-brand-600 text-white rounded-md text-[10px] font-black uppercase tracking-widest hover:bg-brand-800 transition-colors disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-2"

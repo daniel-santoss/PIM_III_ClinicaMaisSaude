@@ -11,15 +11,6 @@
     }
   },
   "src/components/AgendamentoFormCriar.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 3
-    },
-    "@typescript-eslint/no-unused-vars": {
-      "count": 1
-    },
-    "no-restricted-globals": {
-      "count": 7
-    },
     "react-hooks/set-state-in-effect": {
       "count": 1
     }
@@ -40,12 +31,6 @@
     }
   },
   "src/components/ModalRemarcar.tsx": {
-    "@typescript-eslint/no-unused-vars": {
-      "count": 1
-    },
-    "no-restricted-globals": {
-      "count": 2
-    },
     "react-hooks/set-state-in-effect": {
       "count": 1
     }
@@ -105,15 +90,6 @@
     }
   },
   "src/pages/AgendamentoList.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 1
-    },
-    "@typescript-eslint/no-unused-vars": {
-      "count": 3
-    },
-    "no-restricted-globals": {
-      "count": 7
-    },
     "react-hooks/immutability": {
       "count": 1
     },
@@ -122,15 +98,6 @@
     }
   },
   "src/pages/AgendamentoPaciente.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 5
-    },
-    "@typescript-eslint/no-unused-vars": {
-      "count": 1
-    },
-    "no-restricted-globals": {
-      "count": 6
-    },
     "react-hooks/set-state-in-effect": {
       "count": 1
     }
@@ -176,15 +143,6 @@
     }
   },
   "src/pages/MeusAgendamentos.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 3
-    },
-    "@typescript-eslint/no-unused-vars": {
-      "count": 1
-    },
-    "no-restricted-globals": {
-      "count": 2
-    },
     "react-hooks/set-state-in-effect": {
       "count": 2
     }

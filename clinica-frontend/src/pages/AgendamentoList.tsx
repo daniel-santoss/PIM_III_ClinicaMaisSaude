@@ -1,4 +1,3 @@
-import { API_URL } from "../constants/api";
 import { storageKeys } from "../constants/storage";
 import { perfis } from "../constants/perfis";
 import { statusAgendamento } from "../constants/status";
@@ -6,7 +5,10 @@ import { statusCod } from "../constants/codigos";
 import { useEffect, useState } from "react";
 import { mascaraCpf, mascaraTelefone } from "../utils/validators";
 import { AlertTriangle, Calendar, Plus, User, X, FileText, Mail, Phone, Pencil } from 'lucide-react';
-import type { PacienteResponse } from "../lib/api-contrato";
+import { api, mensagemDeErro } from "../lib/api";
+import type {
+  AgendamentoHistoricoResponse, AgendamentoResponse, AgendamentoResponsePagedResult, PacienteResponse,
+} from "../lib/api-contrato";
 import AgendamentoFiltros from "../components/AgendamentoFiltros";
 import AgendamentoFormCriar from "../components/AgendamentoFormCriar";
 import ModalRemarcar from "../components/ModalRemarcar";
@@ -18,43 +20,6 @@ import { useToast } from "../hooks/useToast";
 import AgendamentoVisualizador from "../components/AgendamentoVisualizador";
 import StatCard from "../components/ui/StatCard";
 
-
-export interface AgendamentoResponse {
-  id: string;
-  pacienteId: string;
-  pacienteNome: string;
-  medicoId: string;
-  profissionalId?: string;
-  dataHoraConsulta: string;
-  tipoProfissional: string;
-  tipoConsulta: string;
-  status: string;
-  agendamentoOrigemId?: string;
-  nomeProfissional: string;
-  dtCriado: string;
-  especialidade?: string;
-  nivelProbabilidadeFalta?: string;
-  probabilidadeFalta?: number;
-  exigeResultadoPosterior?: boolean;
-  resultadoDisponivel?: boolean;
-  resultadoRetirado?: boolean;
-  pacienteFotoBase64?: string;
-  profissionalFotoBase64?: string;
-}
-
-export interface AgendamentoHistoricoResponse {
-  id: string;
-  agendamentoId: string;
-  tipoEvento: string;
-  statusAnterior?: string;
-  statusNovo?: string;
-  dataAnterior?: string;
-  dataNova?: string;
-  observacao?: string;
-  realizadoPor: string;
-  nomeRealizadoPor: string;
-  dtCriado: string;
-}
 
 const EnumStatusUrl = statusCod;
 
@@ -141,9 +106,6 @@ export default function AgendamentoList({ agendamentoDestaque }: { agendamentoDe
     setCarregando(true);
     setErro(null);
     try {
-      const token = localStorage.getItem(storageKeys.authToken);
-      const headers = { "Authorization": `Bearer ${token}` };
-      
       const queryParams = new URLSearchParams();
       queryParams.append("page", page.toString());
       queryParams.append("pageSize", pageSize.toString());
@@ -153,20 +115,11 @@ export default function AgendamentoList({ agendamentoDestaque }: { agendamentoDe
       if (statusSelecionados.length > 0) queryParams.append("status", statusSelecionados.join(','));
       if (filtroRiscoApenas) queryParams.append("riscoAltoApenas", "true");
 
-      const resA = await fetch(`${API_URL}/api/Agendamentos?${queryParams.toString()}`, { headers });
-      if (!resA.ok) throw new Error("Erro ao carregar dados do servidor.");
-      
-      const dataA = await resA.json();
-      if (dataA.items) {
-          setAgendamentos(dataA.items);
-          setTotalCount(dataA.totalCount);
-          setTotalPages(dataA.totalPages || Math.ceil(dataA.totalCount / pageSize));
-      } else {
-          setAgendamentos(dataA);
-          setTotalCount(dataA.length);
-          setTotalPages(1);
-      }
-    } catch (err: any) { setErro(err.message); }
+      const pagina = await api.get<AgendamentoResponsePagedResult>(`/api/Agendamentos?${queryParams.toString()}`);
+      setAgendamentos(pagina.items);
+      setTotalCount(pagina.totalCount);
+      setTotalPages(pagina.totalPages);
+    } catch (erro) { setErro(mensagemDeErro(erro, "Erro ao carregar dados do servidor.")); }
     finally { setCarregando(false); }
   };
 
@@ -174,19 +127,11 @@ export default function AgendamentoList({ agendamentoDestaque }: { agendamentoDe
     if (!cancelarAlvo) return;
     setCancelando(true);
     try {
-      const token = localStorage.getItem(storageKeys.authToken);
-      const response = await fetch(`${API_URL}/api/Agendamentos/${cancelarAlvo.id}/status`, {
-        method: "PATCH", headers: { "Content-Type": "application/json", "Authorization": `Bearer ${token}` },
-        body: JSON.stringify(EnumStatusUrl[statusAgendamento.cancelado])
-      });
-      if (!response.ok) { 
-        if (response.status === 400) toast.error(await response.text());
-        return; 
-      }
+      await api.patch(`/api/Agendamentos/${cancelarAlvo.id}/status`, EnumStatusUrl[statusAgendamento.cancelado]);
       toast.success("Consulta cancelada com sucesso.");
       setCancelarAlvo(null);
       setRefreshContador(p => p + 1);
-    } catch (e) { toast.error("Erro de conexão ao remover agendamento."); }
+    } catch (erro) { toast.error(mensagemDeErro(erro, "Erro ao cancelar a consulta.")); }
     finally { setCancelando(false); }
   };
 
@@ -194,33 +139,17 @@ export default function AgendamentoList({ agendamentoDestaque }: { agendamentoDe
     const valorEnum = EnumStatusUrl[novoStatusString as keyof typeof EnumStatusUrl];
     if (valorEnum === undefined) return;
     try {
-      const token = localStorage.getItem(storageKeys.authToken);
-      const response = await fetch(`${API_URL}/api/Agendamentos/${id}/status`, {
-        method: "PATCH", headers: { "Content-Type": "application/json", "Authorization": `Bearer ${token}` },
-        body: JSON.stringify(valorEnum)
-      });
-      if (!response.ok) {
-        if (response.status === 400) toast.error(await response.text());
-        return;
-      }
+      await api.patch(`/api/Agendamentos/${id}/status`, valorEnum);
       toast.success("Status da consulta alterado.");
       setRefreshContador(p => p + 1);
-    } catch (err) { toast.error("Falha de conexão."); }
+    } catch (erro) { toast.error(mensagemDeErro(erro, "Erro ao alterar o status.")); }
   };
 
   const abrirHistorico = async (agendamentoId: string) => {
     setHistoricoLoading(true); setModalHistoricoAberto(true); setHistoricoAtual([]);
     try {
-      const token = localStorage.getItem(storageKeys.authToken);
-      const resp = await fetch(`${API_URL}/api/Agendamentos/${agendamentoId}/historico`, {
-        headers: { "Authorization": `Bearer ${token}` }
-      });
-      if (resp.ok) { setHistoricoAtual(await resp.json()); }
-      else { 
-        if (resp.status === 400) toast.error(await resp.text());
-        setModalHistoricoAberto(false); 
-      }
-    } catch (error) { toast.error("Falha de conexão ao buscar histórico."); setModalHistoricoAberto(false); }
+      setHistoricoAtual(await api.get<AgendamentoHistoricoResponse[]>(`/api/Agendamentos/${agendamentoId}/historico`));
+    } catch (erro) { toast.error(mensagemDeErro(erro, "Erro ao buscar histórico.")); setModalHistoricoAberto(false); }
     finally { setHistoricoLoading(false); }
   };
 
@@ -231,57 +160,29 @@ export default function AgendamentoList({ agendamentoDestaque }: { agendamentoDe
     if (!concluirExameAlvo) return;
     setConcluindoExame(true);
     try {
-      const token = localStorage.getItem(storageKeys.authToken);
-      const response = await fetch(`${API_URL}/api/Agendamentos/${concluirExameAlvo.id}/concluir-exame`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json", "Authorization": `Bearer ${token}` },
-        body: JSON.stringify(exigeResultadoPosterior)
-      });
-      if (!response.ok) {
-        const err = await response.json();
-        toast.error(err.message || err.mensagem ||"Erro ao concluir exame.");
-        return;
-      }
+      await api.patch(`/api/Agendamentos/${concluirExameAlvo.id}/concluir-exame`, exigeResultadoPosterior);
       toast.success("Exame concluído com sucesso.");
       setConcluirExameAlvo(null);
       setExigeResultadoPosterior(false);
       setRefreshContador(p => p + 1);
-    } catch { toast.error("Falha de conexão."); }
+    } catch (erro) { toast.error(mensagemDeErro(erro, "Erro ao concluir exame.")); }
     finally { setConcluindoExame(false); }
   };
 
   const marcarResultadoDisponivel = async (id: string) => {
     try {
-      const token = localStorage.getItem(storageKeys.authToken);
-      const response = await fetch(`${API_URL}/api/Agendamentos/${id}/resultado-disponivel`, {
-        method: "PATCH",
-        headers: { "Authorization": `Bearer ${token}` }
-      });
-      if (!response.ok) {
-        const err = await response.json();
-        toast.error(err.message || err.mensagem ||"Erro ao notificar resultado.");
-        return;
-      }
+      await api.patch(`/api/Agendamentos/${id}/resultado-disponivel`);
       toast.success("Paciente notificado sobre resultado pronto.");
       setRefreshContador(p => p + 1);
-    } catch { toast.error("Falha de conexão."); }
+    } catch (erro) { toast.error(mensagemDeErro(erro, "Erro ao notificar resultado.")); }
   };
 
   const marcarResultadoRetirado = async (id: string) => {
     try {
-      const token = localStorage.getItem(storageKeys.authToken);
-      const response = await fetch(`${API_URL}/api/Agendamentos/${id}/resultado-retirado`, {
-        method: "PATCH",
-        headers: { "Authorization": `Bearer ${token}` }
-      });
-      if (!response.ok) {
-        const err = await response.json();
-        toast.error(err.message || err.mensagem ||"Erro ao confirmar retirada.");
-        return;
-      }
+      await api.patch(`/api/Agendamentos/${id}/resultado-retirado`);
       toast.success("Retirada de resultado confirmada.");
       setRefreshContador(p => p + 1);
-    } catch { toast.error("Falha de conexão."); }
+    } catch (erro) { toast.error(mensagemDeErro(erro, "Erro ao confirmar retirada.")); }
   };
 
   const agendamentosFiltrados = agendamentos;
