@@ -210,6 +210,12 @@ namespace ClinicaMaisSaude.Infrastructure.Data
                     .HasForeignKey(h => h.TipoEvento)
                     .OnDelete(DeleteBehavior.Restrict);
 
+                // Quem fez a ação. Restrict: um login com histórico não pode ser apagado (RF09).
+                entidade.HasOne<Usuario>()
+                    .WithMany()
+                    .HasForeignKey(h => h.RealizadoPor)
+                    .OnDelete(DeleteBehavior.Restrict);
+
                 // StatusAnterior/StatusNovo são nullable → relação opcional.
                 entidade.HasOne<StatusAgendamentoLookup>()
                     .WithMany()

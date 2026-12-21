@@ -165,7 +165,7 @@ erDiagram
         int TipoEvento FK
         int StatusAnterior FK "null"
         int StatusNovo FK "null"
-        uniqueidentifier RealizadoPor "sem FK (auditoria)"
+        uniqueidentifier RealizadoPor FK
     }
     Notificacao {
         uniqueidentifier Id PK
@@ -323,7 +323,7 @@ Não há tabela de plantões: a escala do dia é derivada da data (RN08); só as
 | `TipoEvento` | int | FK → `TipoEventoHistoricoLookup` (Restrict), NOT NULL |
 | `StatusAnterior` / `StatusNovo` | int | FK → `StatusAgendamentoLookup` (Restrict), NULL |
 | `DataAnterior` / `DataNova` | datetime2 | NULL — remarcação |
-| `RealizadoPor` | uniqueidentifier | ator (sem FK — auditoria) |
+| `RealizadoPor` | uniqueidentifier | FK → `LoginPortal` (Restrict), NOT NULL — quem fez a ação |
 | `Observacao` | nvarchar(max) | NULL |
 
 ### `Notificacao`

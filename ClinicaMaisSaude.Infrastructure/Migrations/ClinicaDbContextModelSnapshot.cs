@@ -149,6 +149,8 @@ namespace ClinicaMaisSaude.Infrastructure.Migrations
 
                     b.HasIndex("AgendamentoId");
 
+                    b.HasIndex("RealizadoPor");
+
                     b.HasIndex("StatusAnterior");
 
                     b.HasIndex("StatusNovo");
@@ -1392,6 +1394,12 @@ namespace ClinicaMaisSaude.Infrastructure.Migrations
                     b.HasOne("ClinicaMaisSaude.Domain.Entities.Agendamento", "Agendamento")
                         .WithMany()
                         .HasForeignKey("AgendamentoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ClinicaMaisSaude.Domain.Entities.Usuario", null)
+                        .WithMany()
+                        .HasForeignKey("RealizadoPor")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 

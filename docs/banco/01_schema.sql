@@ -283,13 +283,15 @@ CREATE TABLE AgendamentoHistoricos (
     CONSTRAINT FK_Hist_Agendamento    FOREIGN KEY (AgendamentoId)  REFERENCES Agendamentos (Id)            ON DELETE NO ACTION,
     CONSTRAINT FK_Hist_StatusAnterior FOREIGN KEY (StatusAnterior) REFERENCES StatusAgendamentoLookup (Id) ON DELETE NO ACTION,
     CONSTRAINT FK_Hist_StatusNovo     FOREIGN KEY (StatusNovo)     REFERENCES StatusAgendamentoLookup (Id) ON DELETE NO ACTION,
-    CONSTRAINT FK_Hist_TipoEvento     FOREIGN KEY (TipoEvento)     REFERENCES TipoEventoHistoricoLookup (Id) ON DELETE NO ACTION
+    CONSTRAINT FK_Hist_TipoEvento     FOREIGN KEY (TipoEvento)     REFERENCES TipoEventoHistoricoLookup (Id) ON DELETE NO ACTION,
+    CONSTRAINT FK_Hist_RealizadoPor   FOREIGN KEY (RealizadoPor)   REFERENCES LoginPortal (Id)             ON DELETE NO ACTION
 );
 GO
 CREATE INDEX IX_Hist_AgendamentoId  ON AgendamentoHistoricos (AgendamentoId);
 CREATE INDEX IX_Hist_StatusAnterior ON AgendamentoHistoricos (StatusAnterior);
 CREATE INDEX IX_Hist_StatusNovo     ON AgendamentoHistoricos (StatusNovo);
 CREATE INDEX IX_Hist_TipoEvento     ON AgendamentoHistoricos (TipoEvento);
+CREATE INDEX IX_Hist_RealizadoPor   ON AgendamentoHistoricos (RealizadoPor);
 GO
 
 CREATE TABLE Notificacoes (
