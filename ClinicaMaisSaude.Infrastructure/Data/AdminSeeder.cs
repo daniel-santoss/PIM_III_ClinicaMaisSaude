@@ -60,7 +60,7 @@ namespace ClinicaMaisSaude.Infrastructure.Data
             await context.Profissionais.AddAsync(profissionalAdmin);
 
             await context.SaveChangesAsync();
-            logger.LogInformation("Administrador inicial criado ({Email}).", email);
+            logger.LogInformation("Administrador inicial criado.");
         }
     }
 }
