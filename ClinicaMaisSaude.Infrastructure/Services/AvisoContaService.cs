@@ -1,5 +1,6 @@
 using System;
 using System.Net;
+using System.Net.Mail;
 using System.Threading.Tasks;
 using ClinicaMaisSaude.Application.Interfaces;
 using ClinicaMaisSaude.Infrastructure.Email;
@@ -27,16 +28,18 @@ namespace ClinicaMaisSaude.Infrastructure.Services
             var html = CorpoTrocaDeEmail(nome, emailAntigo, emailNovo);
             var texto = TextoTrocaDeEmail(nome, emailAntigo, emailNovo);
 
-            foreach (var destino in new[] { emailAntigo, emailNovo })
+            foreach (var (endereco, qual) in new[] { (emailAntigo, "antigo"), (emailNovo, "novo") })
             {
                 try
                 {
-                    await _emailService.EnviarAsync(destino, assunto, html, texto);
+                    await _emailService.EnviarAsync(endereco, assunto, html, texto);
                 }
                 catch (Exception ex)
                 {
                     // A troca já foi gravada; o aviso é complementar e não pode desfazê-la.
-                    _logger.LogWarning(ex, "Falha ao enviar o aviso de troca de e-mail para {Destino}.", destino);
+                    // O endereço não vai para o log, nem a exceção: a resposta do servidor costuma citá-lo.
+                    var motivo = ex is SmtpException smtp ? smtp.StatusCode.ToString() : ex.GetType().Name;
+                    _logger.LogWarning("Falha ao enviar o aviso de troca de e-mail ao endereço {Qual}: {Motivo}.", qual, motivo);
                 }
             }
         }
