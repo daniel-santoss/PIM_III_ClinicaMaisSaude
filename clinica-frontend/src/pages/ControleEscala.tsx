@@ -1,7 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
 import { AlertTriangle, CalendarClock, CalendarX2, ChevronLeft, ChevronRight, Search, Stethoscope, UserX, X } from "lucide-react";
-import { API_URL } from "../constants/api";
-import { storageKeys } from "../constants/storage";
+import { api, mensagemDeErro } from "../lib/api";
+import type {
+  AusenciaResponse, ConsultaARemarcar, DiaDoProfissional, EscalaDiaResponse, EscalaDiaResumo, EscalaMesResponse,
+  EscalaProfissionalResponse, ProfissionalResumo, RegistrarAusenciaRequest, RegistrarAusenciaResponse,
+} from "../lib/api-contrato";
 import { chaveData, dataDeChave, nomeEscala, quandoTrabalha } from "../constants/escala";
 import { MapNomesTipoConsulta } from "../constants/statusMap";
 import { perfis } from "../constants/perfis";
@@ -12,22 +15,6 @@ import ModalRemarcar from "../components/ModalRemarcar";
 import AvisoBusca from "../components/ui/AvisoBusca";
 import { MIN_CARACTERES_BUSCA, termoDeBusca } from "../utils/busca";
 
-// ─── Tipos da API (/api/Escala) ───────────────────────────────────────────────
-interface DiaResumo { data: string; escala: number; medicos: number; enfermeiras: number; ausencias: number; consultasARemarcar: number }
-interface Composicao { escala: number; medicos: number; enfermeiras: number }
-interface MesGeral { dias: DiaResumo[]; hoje: DiaResumo; composicao: Composicao[] }
-interface Ausencia { id: string; profissionalId: string; profissional?: string | null; tipoProfissional?: string | null; motivo: string; registradoPor?: string | null }
-interface ProfissionalPlantao { id: string; nome: string; tipo: string; consultas: number; ausencia: Ausencia | null }
-interface ConsultaARemarcar { id: string; dataHoraConsulta: string; tipoConsulta: string; paciente: string; profissionalId: string; profissional: string; motivo: string }
-interface Dia {
-  data: string; escala: number; medicos: number; enfermeiras: number;
-  ausencias: Ausencia[]; consultasARemarcar: ConsultaARemarcar[];
-  profissionais: { itens: ProfissionalPlantao[]; total: number; pagina: number; tamanhoPagina: number };
-}
-interface ProfissionalResumo { id: string; nome: string; tipo: string }
-interface DiaDoProfissional { data: string; plantao: boolean; consultas: number; ausencia: Ausencia | null }
-interface MesDoProfissional { id: string; nome: string; tipo: string; escala: number; inicioPlantoes: string; dias: DiaDoProfissional[] }
-
 /** Destaque acionado pelos cartões: dias de uma escala ou dias com consultas pendentes. */
 type Realce = "escala1" | "escala2" | "pendencias" | null;
 /** Filtro da lista de profissionais do painel do dia (também acionado pelas caixas dos cartões). */
@@ -37,7 +24,6 @@ const NOMES_MES = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "
 const DIAS_SEMANA = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 const TAMANHO_PAGINA = 8;
 
-const authHeaders = (): HeadersInit => ({ Authorization: `Bearer ${localStorage.getItem(storageKeys.authToken)}` });
 const tipoLegivel = (tipo?: string | null) => (tipo === perfis.medico ? "Médico" : "Enfermeira");
 const dataLonga = (iso: string) => dataDeChave(iso).toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "2-digit" });
 
@@ -99,7 +85,7 @@ function FormAusencia({ onConfirmar, onCancelar, salvando }: { onConfirmar: (mot
   );
 }
 
-function LinhaAusencia({ ausencia, mostrarNome, onRemover, salvando }: { ausencia: Ausencia; mostrarNome: boolean; onRemover: () => void; salvando: boolean }) {
+function LinhaAusencia({ ausencia, mostrarNome, onRemover, salvando }: { ausencia: AusenciaResponse; mostrarNome: boolean; onRemover: () => void; salvando: boolean }) {
   return (
     <div className="flex items-start justify-between gap-3 rounded-md border border-warning-border bg-warning-tint/50 px-3 py-2.5">
       <div className="min-w-0 text-sm">
@@ -126,8 +112,8 @@ export default function ControleEscala() {
   const [buscaAberta, setBuscaAberta] = useState(false);
   const [buscando, setBuscando] = useState(false);
 
-  const [mesGeral, setMesGeral] = useState<MesGeral | null>(null);
-  const [mesProf, setMesProf] = useState<MesDoProfissional | null>(null);
+  const [mesGeral, setMesGeral] = useState<EscalaMesResponse | null>(null);
+  const [mesProf, setMesProf] = useState<EscalaProfissionalResponse | null>(null);
   const [carregando, setCarregando] = useState(true);
 
   const [diaSel, setDiaSel] = useState(hojeK);
@@ -143,19 +129,16 @@ export default function ControleEscala() {
     (async () => {
       setCarregando(true);
       try {
-        const res = await fetch(`${API_URL}/api/Escala/mes?ano=${ano}&mes=${mes}`, { headers: authHeaders() });
-        if (!res.ok) { toast.error("Erro ao carregar a escala."); return; }
-        const dados: MesGeral = await res.json();
+        const dados = await api.get<EscalaMesResponse>(`/api/Escala/mes?ano=${ano}&mes=${mes}`);
         if (!cancelado) setMesGeral(dados);
-      } catch {
-        toast.error("Falha de conexão ao carregar a escala.");
+      } catch (erro) {
+        toast.error(mensagemDeErro(erro, "Erro ao carregar a escala."));
       } finally {
         if (!cancelado) setCarregando(false);
       }
     })();
     return () => { cancelado = true; };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ano, mes, versao]);
+  }, [ano, mes, versao, toast]);
 
   // ── Mês do profissional filtrado ────────────────────────────────────────────
   useEffect(() => {
@@ -163,17 +146,14 @@ export default function ControleEscala() {
     let cancelado = false;
     (async () => {
       try {
-        const res = await fetch(`${API_URL}/api/Escala/profissionais/${profissional.id}?ano=${ano}&mes=${mes}`, { headers: authHeaders() });
-        if (!res.ok) { toast.error("Erro ao carregar a escala do profissional."); return; }
-        const dados: MesDoProfissional = await res.json();
+        const dados = await api.get<EscalaProfissionalResponse>(`/api/Escala/profissionais/${profissional.id}?ano=${ano}&mes=${mes}`);
         if (!cancelado) setMesProf(dados);
-      } catch {
-        toast.error("Falha de conexão ao carregar a escala do profissional.");
+      } catch (erro) {
+        toast.error(mensagemDeErro(erro, "Erro ao carregar a escala do profissional."));
       }
     })();
     return () => { cancelado = true; };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ano, mes, profissional, versao]);
+  }, [ano, mes, profissional, versao, toast]);
 
   // ── Busca do filtro (servidor devolve no máximo 10 nomes) ────────────────────
   const termoProfissional = termoDeBusca(busca)?.termo ?? "";
@@ -183,13 +163,13 @@ export default function ControleEscala() {
     setBuscando(true);
     const t = setTimeout(async () => {
       try {
-        const res = await fetch(`${API_URL}/api/Escala/profissionais?busca=${encodeURIComponent(termoProfissional)}`, { headers: authHeaders() });
-        if (res.ok && !cancelado) setSugestoes(await res.json());
-      } catch { /* a lista só fica vazia */ }
+        const nomes = await api.get<ProfissionalResumo[]>(`/api/Escala/profissionais?busca=${encodeURIComponent(termoProfissional)}`);
+        if (!cancelado) setSugestoes(nomes);
+      } catch (erro) { if (!cancelado) toast.error(mensagemDeErro(erro, "Erro ao buscar profissionais.")); }
       finally { if (!cancelado) setBuscando(false); }
     }, 250);
     return () => { cancelado = true; clearTimeout(t); };
-  }, [termoProfissional, buscaAberta]);
+  }, [termoProfissional, buscaAberta, toast]);
 
   const irPara = (k: string) => {
     const d = dataDeChave(k);
@@ -246,7 +226,7 @@ export default function ControleEscala() {
   const composicao = (e: number) => mesGeral?.composicao.find(c => c.escala === e);
   const resumoHoje = mesGeral?.hoje;
 
-  const destacado = (d?: DiaResumo) =>
+  const destacado = (d?: EscalaDiaResumo) =>
     !realce || !d ? true
       : realce === "pendencias" ? d.consultasARemarcar > 0
       : d.escala === (realce === "escala1" ? 1 : 2);
@@ -466,20 +446,15 @@ function useAusencias(onAlterou: () => void) {
     if (!motivo.trim()) { toast.warning("Informe o motivo da ausência."); return false; }
     setSalvando(true);
     try {
-      const res = await fetch(`${API_URL}/api/Escala/ausencias`, {
-        method: "POST",
-        headers: { ...authHeaders(), "Content-Type": "application/json" },
-        body: JSON.stringify({ profissionalId, data, motivo: motivo.trim() }),
-      });
-      if (!res.ok) { toast.error(await res.text()); return false; }
-      const { consultasARemarcar } = await res.json();
+      const pedido: RegistrarAusenciaRequest = { profissionalId, data, motivo: motivo.trim() };
+      const { consultasARemarcar } = await api.post<RegistrarAusenciaResponse>("/api/Escala/ausencias", pedido);
       toast.success(consultasARemarcar > 0
         ? `Ausência lançada. ${consultasARemarcar} consulta(s) precisam ser remarcadas.`
         : "Ausência lançada.");
       onAlterou();
       return true;
-    } catch {
-      toast.error("Falha de conexão ao lançar a ausência.");
+    } catch (erro) {
+      toast.error(mensagemDeErro(erro, "Erro ao lançar a ausência."));
       return false;
     } finally {
       setSalvando(false);
@@ -489,12 +464,11 @@ function useAusencias(onAlterou: () => void) {
   const remover = async (ausenciaId: string) => {
     setSalvando(true);
     try {
-      const res = await fetch(`${API_URL}/api/Escala/ausencias/${ausenciaId}`, { method: "DELETE", headers: authHeaders() });
-      if (!res.ok) { toast.error(await res.text()); return; }
+      await api.delete(`/api/Escala/ausencias/${ausenciaId}`);
       toast.success("Ausência removida.");
       onAlterou();
-    } catch {
-      toast.error("Falha de conexão ao remover a ausência.");
+    } catch (erro) {
+      toast.error(mensagemDeErro(erro, "Erro ao remover a ausência."));
     } finally {
       setSalvando(false);
     }
@@ -521,7 +495,7 @@ function PainelDia({ data, versao, filtro, onFiltro, onRemarcar, onAlterou }: {
   onRemarcar: (c: ConsultaARemarcar) => void; onAlterou: () => void;
 }) {
   const toast = useToast();
-  const [dia, setDia] = useState<Dia | null>(null);
+  const [dia, setDia] = useState<EscalaDiaResponse | null>(null);
   const [busca, setBusca] = useState("");
   const termo = termoDeBusca(busca)?.termo ?? ""; // só a partir do 3º caractere
   const [pagina, setPagina] = useState(1);
@@ -534,14 +508,11 @@ function PainelDia({ data, versao, filtro, onFiltro, onRemarcar, onAlterou }: {
       if (termo) q.set("busca", termo);
       if (filtro === "Medico" || filtro === "Enfermeira") q.set("tipo", filtro);
       if (filtro === "ausentes") q.set("somenteAusentes", "true");
-      const res = await fetch(`${API_URL}/api/Escala/dia?${q}`, { headers: authHeaders() });
-      if (!res.ok) { toast.error("Erro ao carregar o plantão do dia."); return; }
-      setDia(await res.json());
-    } catch {
-      toast.error("Falha de conexão ao carregar o plantão.");
+      setDia(await api.get<EscalaDiaResponse>(`/api/Escala/dia?${q}`));
+    } catch (erro) {
+      toast.error(mensagemDeErro(erro, "Erro ao carregar o plantão do dia."));
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [data, pagina, termo, filtro]);
+  }, [data, pagina, termo, filtro, toast]);
 
   useEffect(() => { const t = setTimeout(carregar, termo ? 250 : 0); return () => clearTimeout(t); }, [carregar, versao, termo]);
   useEffect(() => { setPagina(1); }, [termo, filtro]);
@@ -650,7 +621,7 @@ function PainelDia({ data, versao, filtro, onFiltro, onRemarcar, onAlterou }: {
 
 // ─── Painel de um dia do profissional filtrado ───────────────────────────────
 function PainelDiaDoProfissional({ profissional, dia, onAlterou }: {
-  profissional: MesDoProfissional; dia: DiaDoProfissional; onAlterou: () => void;
+  profissional: EscalaProfissionalResponse; dia: DiaDoProfissional; onAlterou: () => void;
 }) {
   const { lancar, remover, salvando } = useAusencias(onAlterou);
   const data = dia.data.slice(0, 10);
