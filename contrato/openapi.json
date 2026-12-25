@@ -14,17 +14,29 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/AgendamentoRequest"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/AgendamentoRequest"
+                  }
+                ]
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/AgendamentoRequest"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/AgendamentoRequest"
+                  }
+                ]
               }
             },
             "application/*+json": {
               "schema": {
-                "$ref": "#/components/schemas/AgendamentoRequest"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/AgendamentoRequest"
+                  }
+                ]
               }
             }
           }
@@ -195,17 +207,29 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/AgendamentoRequest"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/AgendamentoRequest"
+                  }
+                ]
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/AgendamentoRequest"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/AgendamentoRequest"
+                  }
+                ]
               }
             },
             "application/*+json": {
               "schema": {
-                "$ref": "#/components/schemas/AgendamentoRequest"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/AgendamentoRequest"
+                  }
+                ]
               }
             }
           }
@@ -505,17 +529,29 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/RemarcarAgendamentoRequest"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/RemarcarAgendamentoRequest"
+                  }
+                ]
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/RemarcarAgendamentoRequest"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/RemarcarAgendamentoRequest"
+                  }
+                ]
               }
             },
             "application/*+json": {
               "schema": {
-                "$ref": "#/components/schemas/RemarcarAgendamentoRequest"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/RemarcarAgendamentoRequest"
+                  }
+                ]
               }
             }
           }
@@ -781,17 +817,29 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/LoginRequest"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/LoginRequest"
+                  }
+                ]
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/LoginRequest"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/LoginRequest"
+                  }
+                ]
               }
             },
             "application/*+json": {
               "schema": {
-                "$ref": "#/components/schemas/LoginRequest"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/LoginRequest"
+                  }
+                ]
               }
             }
           }
@@ -829,17 +877,29 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/RefreshTokenRequest"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/RefreshTokenRequest"
+                  }
+                ]
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/RefreshTokenRequest"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/RefreshTokenRequest"
+                  }
+                ]
               }
             },
             "application/*+json": {
               "schema": {
-                "$ref": "#/components/schemas/RefreshTokenRequest"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/RefreshTokenRequest"
+                  }
+                ]
               }
             }
           }
@@ -877,17 +937,29 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SolicitarRecuperacaoRequest"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/SolicitarRecuperacaoRequest"
+                  }
+                ]
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/SolicitarRecuperacaoRequest"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/SolicitarRecuperacaoRequest"
+                  }
+                ]
               }
             },
             "application/*+json": {
               "schema": {
-                "$ref": "#/components/schemas/SolicitarRecuperacaoRequest"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/SolicitarRecuperacaoRequest"
+                  }
+                ]
               }
             }
           }
@@ -925,17 +997,29 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ValidarCodigoRequest"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/ValidarCodigoRequest"
+                  }
+                ]
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/ValidarCodigoRequest"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/ValidarCodigoRequest"
+                  }
+                ]
               }
             },
             "application/*+json": {
               "schema": {
-                "$ref": "#/components/schemas/ValidarCodigoRequest"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/ValidarCodigoRequest"
+                  }
+                ]
               }
             }
           }
@@ -973,17 +1057,29 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/RedefinirSenhaRequest"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/RedefinirSenhaRequest"
+                  }
+                ]
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/RedefinirSenhaRequest"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/RedefinirSenhaRequest"
+                  }
+                ]
               }
             },
             "application/*+json": {
               "schema": {
-                "$ref": "#/components/schemas/RedefinirSenhaRequest"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/RedefinirSenhaRequest"
+                  }
+                ]
               }
             }
           }
@@ -1050,17 +1146,29 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SolicitarVerificacaoEmailRequest"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/SolicitarVerificacaoEmailRequest"
+                  }
+                ]
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/SolicitarVerificacaoEmailRequest"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/SolicitarVerificacaoEmailRequest"
+                  }
+                ]
               }
             },
             "application/*+json": {
               "schema": {
-                "$ref": "#/components/schemas/SolicitarVerificacaoEmailRequest"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/SolicitarVerificacaoEmailRequest"
+                  }
+                ]
               }
             }
           }
@@ -1098,17 +1206,29 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ConfirmarVerificacaoEmailRequest"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/ConfirmarVerificacaoEmailRequest"
+                  }
+                ]
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/ConfirmarVerificacaoEmailRequest"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/ConfirmarVerificacaoEmailRequest"
+                  }
+                ]
               }
             },
             "application/*+json": {
               "schema": {
-                "$ref": "#/components/schemas/ConfirmarVerificacaoEmailRequest"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/ConfirmarVerificacaoEmailRequest"
+                  }
+                ]
               }
             }
           }
@@ -1146,17 +1266,29 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SolicitacaoCadastroRequest"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/SolicitacaoCadastroRequest"
+                  }
+                ]
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/SolicitacaoCadastroRequest"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/SolicitacaoCadastroRequest"
+                  }
+                ]
               }
             },
             "application/*+json": {
               "schema": {
-                "$ref": "#/components/schemas/SolicitacaoCadastroRequest"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/SolicitacaoCadastroRequest"
+                  }
+                ]
               }
             }
           }
@@ -1308,17 +1440,29 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/RecusarSolicitacaoRequest"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/RecusarSolicitacaoRequest"
+                  }
+                ]
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/RecusarSolicitacaoRequest"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/RecusarSolicitacaoRequest"
+                  }
+                ]
               }
             },
             "application/*+json": {
               "schema": {
-                "$ref": "#/components/schemas/RecusarSolicitacaoRequest"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/RecusarSolicitacaoRequest"
+                  }
+                ]
               }
             }
           }
@@ -1367,17 +1511,29 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/RetificarSolicitacaoRequest"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/RetificarSolicitacaoRequest"
+                  }
+                ]
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/RetificarSolicitacaoRequest"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/RetificarSolicitacaoRequest"
+                  }
+                ]
               }
             },
             "application/*+json": {
               "schema": {
-                "$ref": "#/components/schemas/RetificarSolicitacaoRequest"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/RetificarSolicitacaoRequest"
+                  }
+                ]
               }
             }
           }
@@ -1415,17 +1571,29 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SolicitarPrimeiroAcessoRequest"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/SolicitarPrimeiroAcessoRequest"
+                  }
+                ]
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/SolicitarPrimeiroAcessoRequest"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/SolicitarPrimeiroAcessoRequest"
+                  }
+                ]
               }
             },
             "application/*+json": {
               "schema": {
-                "$ref": "#/components/schemas/SolicitarPrimeiroAcessoRequest"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/SolicitarPrimeiroAcessoRequest"
+                  }
+                ]
               }
             }
           }
@@ -1463,17 +1631,29 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ConfirmarPrimeiroAcessoRequest"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/ConfirmarPrimeiroAcessoRequest"
+                  }
+                ]
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/ConfirmarPrimeiroAcessoRequest"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/ConfirmarPrimeiroAcessoRequest"
+                  }
+                ]
               }
             },
             "application/*+json": {
               "schema": {
-                "$ref": "#/components/schemas/ConfirmarPrimeiroAcessoRequest"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/ConfirmarPrimeiroAcessoRequest"
+                  }
+                ]
               }
             }
           }
@@ -1511,17 +1691,29 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/DefinirSenhaPrimeiroAcessoRequest"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/DefinirSenhaPrimeiroAcessoRequest"
+                  }
+                ]
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/DefinirSenhaPrimeiroAcessoRequest"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/DefinirSenhaPrimeiroAcessoRequest"
+                  }
+                ]
               }
             },
             "application/*+json": {
               "schema": {
-                "$ref": "#/components/schemas/DefinirSenhaPrimeiroAcessoRequest"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/DefinirSenhaPrimeiroAcessoRequest"
+                  }
+                ]
               }
             }
           }
@@ -1559,17 +1751,29 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SugerirTipoRequest"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/SugerirTipoRequest"
+                  }
+                ]
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/SugerirTipoRequest"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/SugerirTipoRequest"
+                  }
+                ]
               }
             },
             "application/*+json": {
               "schema": {
-                "$ref": "#/components/schemas/SugerirTipoRequest"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/SugerirTipoRequest"
+                  }
+                ]
               }
             }
           }
@@ -2006,17 +2210,29 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CriarModeloRequest"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/CriarModeloRequest"
+                  }
+                ]
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/CriarModeloRequest"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/CriarModeloRequest"
+                  }
+                ]
               }
             },
             "application/*+json": {
               "schema": {
-                "$ref": "#/components/schemas/CriarModeloRequest"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/CriarModeloRequest"
+                  }
+                ]
               }
             }
           }
@@ -2103,17 +2319,29 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/RenomearModeloRequest"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/RenomearModeloRequest"
+                  }
+                ]
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/RenomearModeloRequest"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/RenomearModeloRequest"
+                  }
+                ]
               }
             },
             "application/*+json": {
               "schema": {
-                "$ref": "#/components/schemas/RenomearModeloRequest"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/RenomearModeloRequest"
+                  }
+                ]
               }
             }
           }
@@ -2206,17 +2434,29 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/PerguntaRequest"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/PerguntaRequest"
+                  }
+                ]
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/PerguntaRequest"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/PerguntaRequest"
+                  }
+                ]
               }
             },
             "application/*+json": {
               "schema": {
-                "$ref": "#/components/schemas/PerguntaRequest"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/PerguntaRequest"
+                  }
+                ]
               }
             }
           }
@@ -2265,17 +2505,29 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/PerguntasLoteRequest"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/PerguntasLoteRequest"
+                  }
+                ]
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/PerguntasLoteRequest"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/PerguntasLoteRequest"
+                  }
+                ]
               }
             },
             "application/*+json": {
               "schema": {
-                "$ref": "#/components/schemas/PerguntasLoteRequest"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/PerguntasLoteRequest"
+                  }
+                ]
               }
             }
           }
@@ -2333,17 +2585,29 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/PerguntaRequest"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/PerguntaRequest"
+                  }
+                ]
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/PerguntaRequest"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/PerguntaRequest"
+                  }
+                ]
               }
             },
             "application/*+json": {
               "schema": {
-                "$ref": "#/components/schemas/PerguntaRequest"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/PerguntaRequest"
+                  }
+                ]
               }
             }
           }
@@ -2668,17 +2932,29 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/RegistrarAusenciaRequest"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/RegistrarAusenciaRequest"
+                  }
+                ]
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/RegistrarAusenciaRequest"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/RegistrarAusenciaRequest"
+                  }
+                ]
               }
             },
             "application/*+json": {
               "schema": {
-                "$ref": "#/components/schemas/RegistrarAusenciaRequest"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/RegistrarAusenciaRequest"
+                  }
+                ]
               }
             }
           }
@@ -2923,17 +3199,29 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CadastroRequest"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/CadastroRequest"
+                  }
+                ]
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/CadastroRequest"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/CadastroRequest"
+                  }
+                ]
               }
             },
             "application/*+json": {
               "schema": {
-                "$ref": "#/components/schemas/CadastroRequest"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/CadastroRequest"
+                  }
+                ]
               }
             }
           }
@@ -3020,17 +3308,29 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ResetSenhaRequest"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/ResetSenhaRequest"
+                  }
+                ]
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/ResetSenhaRequest"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/ResetSenhaRequest"
+                  }
+                ]
               }
             },
             "application/*+json": {
               "schema": {
-                "$ref": "#/components/schemas/ResetSenhaRequest"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/ResetSenhaRequest"
+                  }
+                ]
               }
             }
           }
@@ -3181,17 +3481,29 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/PacienteRequest"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/PacienteRequest"
+                  }
+                ]
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/PacienteRequest"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/PacienteRequest"
+                  }
+                ]
               }
             },
             "application/*+json": {
               "schema": {
-                "$ref": "#/components/schemas/PacienteRequest"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/PacienteRequest"
+                  }
+                ]
               }
             }
           }
@@ -3339,17 +3651,29 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/PacienteRequest"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/PacienteRequest"
+                  }
+                ]
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/PacienteRequest"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/PacienteRequest"
+                  }
+                ]
               }
             },
             "application/*+json": {
               "schema": {
-                "$ref": "#/components/schemas/PacienteRequest"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/PacienteRequest"
+                  }
+                ]
               }
             }
           }
@@ -3484,17 +3808,29 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/PerfilUpdateRequest"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/PerfilUpdateRequest"
+                  }
+                ]
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/PerfilUpdateRequest"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/PerfilUpdateRequest"
+                  }
+                ]
               }
             },
             "application/*+json": {
               "schema": {
-                "$ref": "#/components/schemas/PerfilUpdateRequest"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/PerfilUpdateRequest"
+                  }
+                ]
               }
             }
           }
@@ -3530,17 +3866,29 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ExcluirContaRequest"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/ExcluirContaRequest"
+                  }
+                ]
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/ExcluirContaRequest"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/ExcluirContaRequest"
+                  }
+                ]
               }
             },
             "application/*+json": {
               "schema": {
-                "$ref": "#/components/schemas/ExcluirContaRequest"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/ExcluirContaRequest"
+                  }
+                ]
               }
             }
           }
@@ -3578,17 +3926,29 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/AlterarSenhaRequest"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/AlterarSenhaRequest"
+                  }
+                ]
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/AlterarSenhaRequest"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/AlterarSenhaRequest"
+                  }
+                ]
               }
             },
             "application/*+json": {
               "schema": {
-                "$ref": "#/components/schemas/AlterarSenhaRequest"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/AlterarSenhaRequest"
+                  }
+                ]
               }
             }
           }
@@ -3751,17 +4111,29 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ProfissionalUpdateRequest"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/ProfissionalUpdateRequest"
+                  }
+                ]
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/ProfissionalUpdateRequest"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/ProfissionalUpdateRequest"
+                  }
+                ]
               }
             },
             "application/*+json": {
               "schema": {
-                "$ref": "#/components/schemas/ProfissionalUpdateRequest"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/ProfissionalUpdateRequest"
+                  }
+                ]
               }
             }
           }
@@ -4332,10 +4704,19 @@
             "nullable": true
           },
           "fluxoExames": {
-            "$ref": "#/components/schemas/FluxoExamesDto"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FluxoExamesDto"
+              }
+            ]
           },
           "auditoriaIA": {
-            "$ref": "#/components/schemas/AuditoriaIADto"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AuditoriaIADto"
+              }
+            ],
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -4396,7 +4777,12 @@
             "format": "int32"
           },
           "ausencia": {
-            "$ref": "#/components/schemas/AusenciaResponse"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AusenciaResponse"
+              }
+            ],
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -4442,7 +4828,11 @@
             }
           },
           "profissionais": {
-            "$ref": "#/components/schemas/PaginaProfissionaisPlantao"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PaginaProfissionaisPlantao"
+              }
+            ]
           }
         },
         "additionalProperties": false
@@ -4510,7 +4900,11 @@
             }
           },
           "hoje": {
-            "$ref": "#/components/schemas/EscalaDiaResumo"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EscalaDiaResumo"
+              }
+            ]
           },
           "composicao": {
             "type": "array",
@@ -5321,7 +5715,12 @@
             "format": "int32"
           },
           "ausencia": {
-            "$ref": "#/components/schemas/AusenciaResponse"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AusenciaResponse"
+              }
+            ],
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -5473,7 +5872,11 @@
         "type": "object",
         "properties": {
           "ausencia": {
-            "$ref": "#/components/schemas/AusenciaResponse"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AusenciaResponse"
+              }
+            ]
           },
           "consultasARemarcar": {
             "type": "integer",

@@ -3216,7 +3216,7 @@ export interface components {
             pacientesNovosVsRecorrentes: components["schemas"]["PacientesNovosVsRecorrentesDto"][];
             agendamentosPorProfissional: components["schemas"]["ProfissionalCargaDto"][] | null;
             fluxoExames: components["schemas"]["FluxoExamesDto"];
-            auditoriaIA: components["schemas"]["AuditoriaIADto"];
+            auditoriaIA: components["schemas"]["AuditoriaIADto"] | null;
         };
         DefinirSenhaPrimeiroAcessoRequest: {
             resetToken?: string;
@@ -3234,7 +3234,7 @@ export interface components {
             plantao: boolean;
             /** Format: int32 */
             consultas: number;
-            ausencia: components["schemas"]["AusenciaResponse"];
+            ausencia: components["schemas"]["AusenciaResponse"] | null;
         };
         EscalaDiaResponse: {
             /** Format: date-time */
@@ -3504,7 +3504,7 @@ export interface components {
             tipo: string;
             /** Format: int32 */
             consultas: number;
-            ausencia: components["schemas"]["AusenciaResponse"];
+            ausencia: components["schemas"]["AusenciaResponse"] | null;
         };
         ProfissionalResponse: {
             /** Format: uuid */
