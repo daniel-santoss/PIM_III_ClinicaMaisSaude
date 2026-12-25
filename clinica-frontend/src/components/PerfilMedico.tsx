@@ -80,44 +80,43 @@ export default function PerfilMedico() {
   };
 
   const salvarTudo = async () => {
+    if (editSenha) {
+      if (!formEdit.novaSenha || !formEdit.senhaAtual || !formEdit.confirmarSenha) {
+        toast.warning("Preencha todos os campos de senha.");
+        return;
+      }
+      if (formEdit.novaSenha !== formEdit.confirmarSenha) {
+        toast.error("As senhas não coincidem.");
+        return;
+      }
+    }
+
     setSalvandoPerfil(true);
     try {
-      // 1. Salvar Perfil (Nome/Email)
+      // A senha vai primeiro: é o passo que mais falha (senha atual errada), e aí nada mais foi gravado.
+      if (editSenha) {
+        const senha: AlterarSenhaRequest = { senhaAtual: formEdit.senhaAtual, novaSenha: formEdit.novaSenha };
+        await api.patch("/api/Perfil/senha", senha);
+        // Já trocou: se um passo seguinte falhar, tentar de novo não pode reenviar a senha antiga.
+        setEditSenha(false);
+        setFormEdit(f => ({ ...f, senhaAtual: "", novaSenha: "", confirmarSenha: "" }));
+      }
+
       const dados: PerfilUpdateRequest = { nome: formEdit.nome, email: formEdit.email, telefone: formEdit.telefone };
       await api.patch("/api/Perfil", dados);
 
-      // 2. Salvar Senha se necessário
-      if (editSenha) {
-        if (!formEdit.novaSenha || !formEdit.senhaAtual || !formEdit.confirmarSenha) {
-          toast.warning("Preencha todos os campos de senha.");
-          setSalvandoPerfil(false);
-          return;
-        }
-        if (formEdit.novaSenha !== formEdit.confirmarSenha) {
-          toast.error("As senhas não coincidem.");
-          setSalvandoPerfil(false);
-          return;
-        }
-
-        const senha: AlterarSenhaRequest = { senhaAtual: formEdit.senhaAtual, novaSenha: formEdit.novaSenha };
-        await api.patch("/api/Perfil/senha", senha);
-      }
-
-      // 3. Salvar Especialidades (apenas médicos)
       if (temEspecialidades) {
         setEspecialidades(await api.put<EspecialidadeResponse[]>("/api/Especialidades/minhas", especialidades.map(e => e.id)));
       }
 
       toast.success("Dados atualizados com sucesso!");
       setEditMode(false);
-      setEditSenha(false);
       setBusca("");
-      setFormEdit(f => ({ ...f, senhaAtual: "", novaSenha: "", confirmarSenha: "" }));
       carregar();
     } catch (erro) {
       toast.error(mensagemDeErro(erro, "Erro ao salvar o perfil."));
-    } finally { 
-      setSalvandoPerfil(false); 
+    } finally {
+      setSalvandoPerfil(false);
     }
   };
 
