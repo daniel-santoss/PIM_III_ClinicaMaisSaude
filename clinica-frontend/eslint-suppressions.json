@@ -36,15 +36,6 @@
     }
   },
   "src/components/PerfilMedico.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 2
-    },
-    "@typescript-eslint/no-unused-vars": {
-      "count": 1
-    },
-    "no-restricted-globals": {
-      "count": 5
-    },
     "react-hooks/set-state-in-effect": {
       "count": 1
     }
@@ -119,17 +110,11 @@
     }
   },
   "src/pages/ControleEscala.tsx": {
-    "no-restricted-globals": {
-      "count": 6
-    },
     "react-hooks/set-state-in-effect": {
       "count": 3
     }
   },
   "src/pages/DeclaracaoSaudeEditor.tsx": {
-    "no-restricted-globals": {
-      "count": 11
-    },
     "react-hooks/set-state-in-effect": {
       "count": 2
     }

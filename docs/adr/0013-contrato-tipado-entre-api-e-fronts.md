@@ -78,3 +78,9 @@ Opção 2, em três etapas.
 - O `Microsoft.OpenApi` ficou fixado na versão que o gerador carrega (2.13.0). Se uma atualização do
   gerador pedir outra versão, o build falha e a CI mostra; basta alinhar a versão.
 - O Swagger servido pela API em desenvolvimento é igual, byte a byte, ao arquivo gerado no build.
+
+## Atualização (25/12/2026): objetos aninhados que podem vir nulos
+O contrato dizia que `ausencia` (na escala) e `auditoriaIA` (no dashboard) vinham sempre, mas os três campos
+podem ser nulos: no OpenAPI 3.0, um `$ref` puro não aceita `nullable`. O `UseAllOfToExtendReferenceSchemas`
+do Swashbuckle resolve, embrulhando as referências em `allOf`. O arquivo cresce, mas nos tipos dos fronts só
+esses três campos mudam (`| null`).

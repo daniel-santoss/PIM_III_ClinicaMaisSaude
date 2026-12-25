@@ -121,6 +121,9 @@ builder.Services.AddSwaggerGen(c =>
     // e só pode vir null o que o C# declara anulável (string?, int?...).
     c.SchemaFilter<CamposSempreEnviadosSchemaFilter>();
     c.SupportNonNullableReferenceTypes();
+    // Sem isto, um objeto anulável (AusenciaResponse?) sai no contrato como se viesse sempre: no OpenAPI 3.0
+    // um $ref puro não aceita "nullable".
+    c.UseAllOfToExtendReferenceSchemas();
 });
 
 // Formato único de erro (docs/adr/0006): exceções, validação, 401/403/404/429 e conta bloqueada

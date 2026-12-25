@@ -1,5 +1,9 @@
 import { useEffect, useState } from "react";
-import { API_URL } from "../constants/api";
+import { api, mensagemDeErro } from "../lib/api";
+import type {
+  CriarModeloRequest, ModeloDetalheResponse, ModeloResumoResponse, PerguntaAdminResponse,
+  PerguntaRequest, PerguntasLoteRequest, RenomearModeloRequest,
+} from "../lib/api-contrato";
 import {
   ClipboardList, Plus, Star, Lock, Trash2, Pencil, ChevronUp, ChevronDown,
   Check, X, FileText, ListChecks,
@@ -9,34 +13,12 @@ import ConfirmModal from "../components/ConfirmModal";
 import Badge from "../components/ui/Badge";
 import Button from "../components/ui/Button";
 
-type ModeloResumo = {
-  id: string;
-  nome: string;
-  modeloPadrao: boolean;
-  qtdPerguntas: number;
-  possuiSolicitacoes: boolean;
-  dtCriado: string;
-};
-type PerguntaAdmin = { id: string; pergunta: string; ordem: number };
-type ModeloDetalhe = {
-  id: string;
-  nome: string;
-  modeloPadrao: boolean;
-  possuiSolicitacoes: boolean;
-  perguntas: PerguntaAdmin[];
-};
-
-const authHeaders = () => ({
-  Authorization: `Bearer ${localStorage.getItem("authToken")}`,
-  "Content-Type": "application/json",
-});
-
 export default function DeclaracaoSaudeEditor() {
   const toast = useToast();
-  const [modelos, setModelos] = useState<ModeloResumo[]>([]);
+  const [modelos, setModelos] = useState<ModeloResumoResponse[]>([]);
   const [carregando, setCarregando] = useState(true);
   const [selecionadoId, setSelecionadoId] = useState<string | null>(null);
-  const [detalhe, setDetalhe] = useState<ModeloDetalhe | null>(null);
+  const [detalhe, setDetalhe] = useState<ModeloDetalheResponse | null>(null);
   const [carregandoDetalhe, setCarregandoDetalhe] = useState(false);
 
   // criação de modelo
@@ -59,19 +41,17 @@ export default function DeclaracaoSaudeEditor() {
 
   // confirmações
   const [confirmExcluirModelo, setConfirmExcluirModelo] = useState(false);
-  const [confirmExcluirPergunta, setConfirmExcluirPergunta] = useState<PerguntaAdmin | null>(null);
+  const [confirmExcluirPergunta, setConfirmExcluirPergunta] = useState<PerguntaAdminResponse | null>(null);
 
   const carregarModelos = async () => {
     setCarregando(true);
     try {
-      const res = await fetch(`${API_URL}/api/DeclaracaoSaude/modelos`, { headers: authHeaders() });
-      if (!res.ok) { toast.error("Erro ao carregar modelos."); return; }
-      const data: ModeloResumo[] = await res.json();
+      const data = await api.get<ModeloResumoResponse[]>("/api/DeclaracaoSaude/modelos");
       setModelos(data);
       // Seleciona o primeiro só se nada estiver selecionado (o efeito carrega o detalhe).
       setSelecionadoId(prev => prev ?? data[0]?.id ?? null);
-    } catch {
-      toast.error("Erro de conexão ao carregar modelos.");
+    } catch (erro) {
+      toast.error(mensagemDeErro(erro, "Erro ao carregar modelos."));
     } finally {
       setCarregando(false);
     }
@@ -82,11 +62,9 @@ export default function DeclaracaoSaudeEditor() {
     setEditandoNome(false);
     setEditandoPerguntaId(null);
     try {
-      const res = await fetch(`${API_URL}/api/DeclaracaoSaude/modelos/${id}`, { headers: authHeaders() });
-      if (!res.ok) { toast.error("Erro ao carregar o modelo."); return; }
-      setDetalhe(await res.json());
-    } catch {
-      toast.error("Erro de conexão ao carregar o modelo.");
+      setDetalhe(await api.get<ModeloDetalheResponse>(`/api/DeclaracaoSaude/modelos/${id}`));
+    } catch (erro) {
+      toast.error(mensagemDeErro(erro, "Erro ao carregar o modelo."));
     } finally {
       setCarregandoDetalhe(false);
     }
@@ -103,16 +81,13 @@ export default function DeclaracaoSaudeEditor() {
     if (!nome) return;
     setSalvando(true);
     try {
-      const res = await fetch(`${API_URL}/api/DeclaracaoSaude/modelos`, {
-        method: "POST", headers: authHeaders(), body: JSON.stringify({ nome, definirComoPadrao: false }),
-      });
-      if (!res.ok) { toast.error(await res.text()); return; }
-      const criado: ModeloDetalhe = await res.json();
+      const novo: CriarModeloRequest = { nome, definirComoPadrao: false };
+      const criado = await api.post<ModeloDetalheResponse>("/api/DeclaracaoSaude/modelos", novo);
       setNovoNome(""); setCriando(false);
       toast.success("Modelo criado.");
       await carregarModelos();
       setSelecionadoId(criado.id);
-    } catch { toast.error("Erro de conexão."); }
+    } catch (erro) { toast.error(mensagemDeErro(erro, "Erro ao criar o modelo.")); }
     finally { setSalvando(false); }
   };
 
@@ -121,42 +96,34 @@ export default function DeclaracaoSaudeEditor() {
     const nome = nomeEdit.trim();
     if (!nome) return;
     try {
-      const res = await fetch(`${API_URL}/api/DeclaracaoSaude/modelos/${detalhe.id}`, {
-        method: "PUT", headers: authHeaders(), body: JSON.stringify({ nome }),
-      });
-      if (!res.ok) { toast.error(await res.text()); return; }
+      const dados: RenomearModeloRequest = { nome };
+      await api.put(`/api/DeclaracaoSaude/modelos/${detalhe.id}`, dados);
       setDetalhe({ ...detalhe, nome });
       setModelos(prev => prev.map(m => m.id === detalhe.id ? { ...m, nome } : m));
       setEditandoNome(false);
       toast.success("Modelo renomeado.");
-    } catch { toast.error("Erro de conexão."); }
+    } catch (erro) { toast.error(mensagemDeErro(erro, "Erro ao renomear o modelo.")); }
   };
 
   const definirPadrao = async () => {
     if (!detalhe) return;
     try {
-      const res = await fetch(`${API_URL}/api/DeclaracaoSaude/modelos/${detalhe.id}/definir-padrao`, {
-        method: "POST", headers: authHeaders(),
-      });
-      if (!res.ok) { toast.error(await res.text()); return; }
+      await api.post(`/api/DeclaracaoSaude/modelos/${detalhe.id}/definir-padrao`);
       toast.success("Modelo definido como vigente.");
       await carregarModelos();
       setDetalhe({ ...detalhe, modeloPadrao: true });
-    } catch { toast.error("Erro de conexão."); }
+    } catch (erro) { toast.error(mensagemDeErro(erro, "Erro ao definir o modelo vigente.")); }
   };
 
   const excluirModelo = async () => {
     if (!detalhe) return;
     try {
-      const res = await fetch(`${API_URL}/api/DeclaracaoSaude/modelos/${detalhe.id}`, {
-        method: "DELETE", headers: authHeaders(),
-      });
-      if (!res.ok) { toast.error(await res.text()); return; }
+      await api.delete(`/api/DeclaracaoSaude/modelos/${detalhe.id}`);
       toast.success("Modelo excluído.");
       setConfirmExcluirModelo(false);
       setDetalhe(null); setSelecionadoId(null);
       await carregarModelos();
-    } catch { toast.error("Erro de conexão."); }
+    } catch (erro) { toast.error(mensagemDeErro(erro, "Erro ao excluir o modelo.")); }
   };
 
   // ── Ações de pergunta ───────────────────────────────────────────────────────
@@ -166,15 +133,12 @@ export default function DeclaracaoSaudeEditor() {
     if (!pergunta) return;
     setSalvando(true);
     try {
-      const res = await fetch(`${API_URL}/api/DeclaracaoSaude/modelos/${detalhe.id}/perguntas`, {
-        method: "POST", headers: authHeaders(), body: JSON.stringify({ pergunta }),
-      });
-      if (!res.ok) { toast.error(await res.text()); return; }
-      const criada: PerguntaAdmin = await res.json();
+      const nova: PerguntaRequest = { pergunta };
+      const criada = await api.post<PerguntaAdminResponse>(`/api/DeclaracaoSaude/modelos/${detalhe.id}/perguntas`, nova);
       setDetalhe({ ...detalhe, perguntas: [...detalhe.perguntas, criada] });
       setModelos(prev => prev.map(m => m.id === detalhe.id ? { ...m, qtdPerguntas: m.qtdPerguntas + 1 } : m));
       setNovaPergunta("");
-    } catch { toast.error("Erro de conexão."); }
+    } catch (erro) { toast.error(mensagemDeErro(erro, "Erro ao adicionar a pergunta.")); }
     finally { setSalvando(false); }
   };
 
@@ -184,44 +148,36 @@ export default function DeclaracaoSaudeEditor() {
     if (perguntas.length === 0) { toast.error("Cole ao menos uma pergunta (uma por linha)."); return; }
     setSalvando(true);
     try {
-      const res = await fetch(`${API_URL}/api/DeclaracaoSaude/modelos/${detalhe.id}/perguntas/lote`, {
-        method: "POST", headers: authHeaders(), body: JSON.stringify({ perguntas }),
-      });
-      if (!res.ok) { toast.error(await res.text()); return; }
-      const criadas: PerguntaAdmin[] = await res.json();
+      const lote: PerguntasLoteRequest = { perguntas };
+      const criadas = await api.post<PerguntaAdminResponse[]>(`/api/DeclaracaoSaude/modelos/${detalhe.id}/perguntas/lote`, lote);
       setDetalhe({ ...detalhe, perguntas: [...detalhe.perguntas, ...criadas] });
       setModelos(prev => prev.map(m => m.id === detalhe.id ? { ...m, qtdPerguntas: m.qtdPerguntas + criadas.length } : m));
       setPerguntasLote(""); setModoLote(false);
       toast.success(`${criadas.length} pergunta${criadas.length === 1 ? "" : "s"} adicionada${criadas.length === 1 ? "" : "s"}.`);
-    } catch { toast.error("Erro de conexão."); }
+    } catch (erro) { toast.error(mensagemDeErro(erro, "Erro ao adicionar as perguntas.")); }
     finally { setSalvando(false); }
   };
 
-  const salvarEdicaoPergunta = async (p: PerguntaAdmin) => {
+  const salvarEdicaoPergunta = async (p: PerguntaAdminResponse) => {
     if (!detalhe) return;
     const pergunta = perguntaEdit.trim();
     if (!pergunta) return;
     try {
-      const res = await fetch(`${API_URL}/api/DeclaracaoSaude/perguntas/${p.id}`, {
-        method: "PUT", headers: authHeaders(), body: JSON.stringify({ pergunta }),
-      });
-      if (!res.ok) { toast.error(await res.text()); return; }
+      const dados: PerguntaRequest = { pergunta };
+      await api.put(`/api/DeclaracaoSaude/perguntas/${p.id}`, dados);
       setDetalhe({ ...detalhe, perguntas: detalhe.perguntas.map(x => x.id === p.id ? { ...x, pergunta } : x) });
       setEditandoPerguntaId(null);
-    } catch { toast.error("Erro de conexão."); }
+    } catch (erro) { toast.error(mensagemDeErro(erro, "Erro ao salvar a pergunta.")); }
   };
 
-  const excluirPergunta = async (p: PerguntaAdmin) => {
+  const excluirPergunta = async (p: PerguntaAdminResponse) => {
     if (!detalhe) return;
     try {
-      const res = await fetch(`${API_URL}/api/DeclaracaoSaude/perguntas/${p.id}`, {
-        method: "DELETE", headers: authHeaders(),
-      });
-      if (!res.ok) { toast.error(await res.text()); return; }
+      await api.delete(`/api/DeclaracaoSaude/perguntas/${p.id}`);
       setDetalhe({ ...detalhe, perguntas: detalhe.perguntas.filter(x => x.id !== p.id) });
       setModelos(prev => prev.map(m => m.id === detalhe.id ? { ...m, qtdPerguntas: Math.max(0, m.qtdPerguntas - 1) } : m));
       setConfirmExcluirPergunta(null);
-    } catch { toast.error("Erro de conexão."); }
+    } catch (erro) { toast.error(mensagemDeErro(erro, "Erro ao excluir a pergunta.")); }
   };
 
   const mover = async (index: number, dir: -1 | 1) => {
@@ -233,11 +189,8 @@ export default function DeclaracaoSaudeEditor() {
     const reordenada = nova.map((p, i) => ({ ...p, ordem: i + 1 }));
     setDetalhe({ ...detalhe, perguntas: reordenada }); // otimista
     try {
-      const res = await fetch(`${API_URL}/api/DeclaracaoSaude/modelos/${detalhe.id}/perguntas/ordem`, {
-        method: "PUT", headers: authHeaders(), body: JSON.stringify(reordenada.map(p => p.id)),
-      });
-      if (!res.ok) { toast.error(await res.text()); carregarDetalhe(detalhe.id); }
-    } catch { toast.error("Erro de conexão."); carregarDetalhe(detalhe.id); }
+      await api.put(`/api/DeclaracaoSaude/modelos/${detalhe.id}/perguntas/ordem`, reordenada.map(p => p.id));
+    } catch (erro) { toast.error(mensagemDeErro(erro, "Erro ao reordenar as perguntas.")); carregarDetalhe(detalhe.id); }
   };
 
   // ── Render ──────────────────────────────────────────────────────────────────
