@@ -127,9 +127,6 @@
     }
   },
   "src/pages/DeclaracaoSaudeEditor.tsx": {
-    "no-restricted-globals": {
-      "count": 11
-    },
     "react-hooks/set-state-in-effect": {
       "count": 2
     }
