@@ -1,4 +1,7 @@
-import { API_URL } from "../constants/api";
+import { api, mensagemDeErro } from "../lib/api";
+import type {
+  AlterarSenhaRequest, EspecialidadeResponse, PerfilResponse, PerfilUpdateRequest,
+} from "../lib/api-contrato";
 import { useEffect, useState } from "react";
 import { ESPECIALIDADES } from "../constants/especialidades";
 import { mascaraCpf, mascaraTelefone } from "../utils/validators";
@@ -10,10 +13,10 @@ import { storageKeys } from "../constants/storage";
 import { perfis } from "../constants/perfis";
 
 export default function PerfilMedico() {
-  const [medico, setMedico] = useState<any>(null);
+  const [medico, setMedico] = useState<PerfilResponse | null>(null);
   const [carregando, setCarregando] = useState(true);
   const [busca, setBusca] = useState("");
-  const [especialidades, setEspecialidades] = useState<{ id: number, nome: string }[]>([]);
+  const [especialidades, setEspecialidades] = useState<EspecialidadeResponse[]>([]);
   const [focado, setFocado] = useState(false);
   const [fotoBase64, setFotoBase64] = useState<string | null>(localStorage.getItem(storageKeys.fotoBase64));
 
@@ -31,7 +34,6 @@ export default function PerfilMedico() {
   const toast = useToast();
 
   const profissionalId = localStorage.getItem(storageKeys.profissionalId);
-  const token = localStorage.getItem(storageKeys.authToken);
   const isEnfermeira = localStorage.getItem(storageKeys.tipoUsuario) === perfis.enfermeira;
   // Admin não é profissional de atendimento: não tem especialidades.
   const isAdmin = localStorage.getItem(storageKeys.tipoUsuario) === perfis.admin;
@@ -41,30 +43,27 @@ export default function PerfilMedico() {
 
   const carregar = async () => {
     try {
-      const [resPerfil, resEsp] = await Promise.all([
-        fetch(`${API_URL}/api/Perfil`, { headers: { Authorization: `Bearer ${token}` } }),
-        isEnfermeira ? Promise.resolve(null) : fetch(`${API_URL}/api/Especialidades/minhas`, { headers: { Authorization: `Bearer ${token}` } })
+      const [dados, minhas] = await Promise.all([
+        api.get<PerfilResponse>("/api/Perfil"),
+        temEspecialidades ? api.get<EspecialidadeResponse[]>("/api/Especialidades/minhas") : [],
       ]);
-      if (resPerfil.ok) {
-        const dados = await resPerfil.json();
-        setMedico(dados);
-        if (dados.fotoBase64) {
-          setFotoBase64(dados.fotoBase64);
-          localStorage.setItem(storageKeys.fotoBase64, dados.fotoBase64);
-        }
-        setFormEdit(f => ({ ...f, nome: dados.nome || "", email: dados.email || "", telefone: dados.telefone || "" }));
+      setMedico(dados);
+      if (dados.fotoBase64) {
+        setFotoBase64(dados.fotoBase64);
+        localStorage.setItem(storageKeys.fotoBase64, dados.fotoBase64);
       }
-      if (resEsp && resEsp.ok) setEspecialidades(await resEsp.json());
-    } catch (e) { console.error(e); }
+      setFormEdit(f => ({ ...f, nome: dados.nome, email: dados.email, telefone: dados.telefone || "" }));
+      setEspecialidades(minhas);
+    } catch (erro) { toast.error(mensagemDeErro(erro, "Erro ao carregar o perfil.")); }
     finally { setCarregando(false); }
   };
 
   useEffect(() => {
     if (profissionalId) carregar();
-  }, [profissionalId, token]);
+  }, [profissionalId]);
 
   const adicionarEspecialidade = (esp: string) => {
-    const idx = ESPECIALIDADES.indexOf(esp as any);
+    const idx = ESPECIALIDADES.findIndex(e => e === esp);
     if (idx >= 0 && !especialidades.some(e => e.nome === esp)) {
       if (especialidades.length >= 2) {
         toast.warning("Médicos podem ter no máximo 2 especialidades.");
@@ -84,17 +83,8 @@ export default function PerfilMedico() {
     setSalvandoPerfil(true);
     try {
       // 1. Salvar Perfil (Nome/Email)
-      const resPerfil = await fetch(`${API_URL}/api/Perfil`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ nome: formEdit.nome, email: formEdit.email, telefone: formEdit.telefone })
-      });
-
-      if (!resPerfil.ok) {
-        toast.error(await resPerfil.text());
-        setSalvandoPerfil(false);
-        return;
-      }
+      const dados: PerfilUpdateRequest = { nome: formEdit.nome, email: formEdit.email, telefone: formEdit.telefone };
+      await api.patch("/api/Perfil", dados);
 
       // 2. Salvar Senha se necessário
       if (editSenha) {
@@ -109,32 +99,13 @@ export default function PerfilMedico() {
           return;
         }
 
-        const resSenha = await fetch(`${API_URL}/api/Perfil/senha`, {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-          body: JSON.stringify({ senhaAtual: formEdit.senhaAtual, novaSenha: formEdit.novaSenha })
-        });
-
-        if (!resSenha.ok) {
-          toast.error(await resSenha.text());
-          setSalvandoPerfil(false);
-          return;
-        }
+        const senha: AlterarSenhaRequest = { senhaAtual: formEdit.senhaAtual, novaSenha: formEdit.novaSenha };
+        await api.patch("/api/Perfil/senha", senha);
       }
 
       // 3. Salvar Especialidades (apenas médicos)
       if (temEspecialidades) {
-        const resEsp = await fetch(`${API_URL}/api/Especialidades/minhas`, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-          body: JSON.stringify(especialidades.map(e => e.id))
-        });
-        if (!resEsp.ok) {
-          toast.error(await resEsp.text() || "Erro ao salvar especialidades.");
-          setSalvandoPerfil(false);
-          return;
-        }
-        setEspecialidades(await resEsp.json());
+        setEspecialidades(await api.put<EspecialidadeResponse[]>("/api/Especialidades/minhas", especialidades.map(e => e.id)));
       }
 
       toast.success("Dados atualizados com sucesso!");
@@ -143,8 +114,8 @@ export default function PerfilMedico() {
       setBusca("");
       setFormEdit(f => ({ ...f, senhaAtual: "", novaSenha: "", confirmarSenha: "" }));
       carregar();
-    } catch (e) { 
-      toast.error("Erro de conexão."); 
+    } catch (erro) {
+      toast.error(mensagemDeErro(erro, "Erro ao salvar o perfil."));
     } finally { 
       setSalvandoPerfil(false); 
     }
